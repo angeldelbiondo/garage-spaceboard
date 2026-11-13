@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-PA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ec">
+  <title>Garage Spaceboard · Prototipo</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script defer src="garaje.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="cabecera">
+      <div class="marca"><span class="sello" aria-hidden="true">G</span> Garage Spaceboard</div>
+      <span class="demo">Datos de ejemplo</span>
+    </header>
+
+    <main>
+      <section id="garaje" aria-labelledby="titulo-garaje">
+        <div class="portada">
+          <img src="civic.webp" alt="Honda Civic gris en un taller" width="1100" height="733">
+          <div class="ficha">
+            <div>
+              <p class="modelo">Honda · 1998</p>
+              <h1 id="titulo-garaje">Civic Coupé</h1>
+            </div>
+            <div class="odometro"><strong id="odometro">124,680</strong><span>km registrados</span></div>
+          </div>
+        </div>
+
+        <div class="bloque servicio">
+          <div class="indicador" aria-hidden="true">↗</div>
+          <div class="servicio-contenido">
+            <p class="etiqueta">Próximo servicio</p>
+            <h2>Cambio de aceite</h2>
+            <p id="distancia"></p>
+            <progress id="progreso" aria-label="Avance desde el último cambio de aceite" max="5000"></progress>
+          </div>
+        </div>
+
+        <div class="resumen">
+          <div><span>Combustible registrado</span><strong id="combustible"></strong></div>
+          <div><span>Último cambio</span><strong id="ultimo-cambio"></strong></div>
+        </div>
+
+        <div class="seccion"><h2>Actividad reciente</h2><button type="button" class="texto" data-vista="historial">Ver historial <span aria-hidden="true">↗</span></button></div>
+        <ul id="recientes" class="registros"></ul>
+      </section>
+
+      <section id="historial" aria-labelledby="titulo-historial" hidden>
+        <div class="seccion seccion-historial"><h1 id="titulo-historial">Historial</h1></div>
+        <div class="filtros" aria-label="Filtrar registros">
+          <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-filtro="servicio" aria-pressed="false">Servicios</button>
+          <button type="button" data-filtro="pieza" aria-pressed="false">Piezas</button>
+          <button type="button" data-filtro="combustible" aria-pressed="false">Combustible</button>
+          <button type="button" data-filtro="falla" aria-pressed="false">Fallas</button>
+        </div>
+        <p id="sin-registros" class="vacio" hidden>Aún no hay registros de este tipo. Puedes agregar uno cuando ocurra.</p>
+        <ul id="lista" class="registros"></ul>
+      </section>
+      <p class="estado" id="estado" role="status"></p>
+    </main>
+
+    <nav class="navegacion" aria-label="Navegación del garaje">
+      <button type="button" data-vista="garaje" aria-current="page">Garaje</button>
+      <button type="button" data-vista="historial">Historial</button>
+      <button type="button" id="registrar" class="primario"><span aria-hidden="true">+</span> Registrar</button>
+    </nav>
+  </div>
+
+  <dialog id="editor" aria-labelledby="titulo-editor">
+    <form id="formulario">
+      <div class="seccion"><h2 id="titulo-editor">Nuevo registro</h2><button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></div>
+      <label for="tipo">Tipo de registro</label>
+      <select id="tipo" name="tipo">
+        <option value="combustible">Combustible</option>
+        <option value="servicio">Servicio</option>
+        <option value="pieza">Pieza</option>
+        <option value="falla">Falla</option>
+      </select>
+      <div id="campo-titulo">
+        <label for="detalle">¿Qué pasó?</label>
+        <input id="detalle" name="detalle" maxlength="65" placeholder="Ej. Cambio de filtro de aire">
+      </div>
+      <div class="campos">
+        <div><label for="monto">Monto en USD</label><input id="monto" name="monto" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+        <div><label for="km">Odómetro en km</label><input id="km" name="km" type="number" inputmode="numeric" min="0" max="9999999" step="1" required></div>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+      <div class="acciones"><button type="button" data-cerrar>Cancelar</button><button type="submit" class="primario">Guardar registro</button></div>
+    </form>
+  </dialog>
+
+  <template id="fila">
+    <li><button type="button" class="registro"><span class="icono" aria-hidden="true"></span><span class="registro-texto"><strong></strong><small></small></span><span class="registro-monto"></span><span class="flecha" aria-hidden="true">›</span></button></li>
+  </template>
+</body>
+</html>
