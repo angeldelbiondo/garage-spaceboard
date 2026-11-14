@@ -3,32 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f3ec">
+  <meta name="theme-color" content="#fff">
   <title>Garage Spaceboard · Prototipo</title>
   <link rel="stylesheet" href="estilos.css">
   <script defer src="garaje.js"></script>
 </head>
 <body>
-  <div class="app">
+  <svg class="simbolos" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-garaje" viewBox="0 0 32 32"><path d="M4 14 16 4l12 10v14H4Z"/><path d="M10 28V17h12v11M10 22h12"/></symbol>
+    <symbol id="i-ruta" viewBox="0 0 32 32"><circle cx="8" cy="7" r="3"/><circle cx="24" cy="25" r="3"/><path d="M8 10v6h16v6M14 6h12M20 3l6 3-6 3"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 32 32"><path d="M7 13a9 9 0 0 1 18 0v8l3 3H4l3-3ZM12 28h8M16 2v2"/></symbol>
+    <symbol id="i-ia" viewBox="0 0 32 32"><path d="M5 7h22v17H15l-7 5v-5H5Z"/><path d="m16 10 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/></symbol>
+    <symbol id="i-km" viewBox="0 0 32 32"><path d="M5 25a13 13 0 1 1 22 0ZM16 8v3M6 16h3M23 16h3M16 22l6-9"/></symbol>
+    <symbol id="i-reparacion" viewBox="0 0 32 32"><path d="m21 4-4 7 4 4 7-4a9 9 0 0 1-11 10L8 29l-5-5 9-9A9 9 0 0 1 21 4Z"/></symbol>
+    <symbol id="i-combustible" viewBox="0 0 32 32"><path d="M5 28V5h15v23M3 28h19M9 9h7v7H9ZM20 13h4v10a2 2 0 0 0 4 0V10l-4-4"/></symbol>
+  </defs></svg>
+  <main class="inicio" id="inicio" aria-label="Primeros pasos">
+    <section class="paso bienvenida" id="bienvenida" aria-labelledby="titulo-bienvenida">
+      <header class="marca-inicio"><span class="sello" aria-hidden="true">G</span> Garage Spaceboard</header>
+      <div class="paso-contenido">
+        <figure class="ilustracion"><img src="carro-naranja.png" alt="" width="853" height="640"></figure>
+        <h1 id="titulo-bienvenida" tabindex="-1">Cada cambio cuenta</h1>
+        <p>Guarda lo que le haces a tu carro y ten claro qué toca después.</p>
+      </div>
+      <div class="paso-acciones">
+        <button type="button" class="primario" data-entrar="personal">Empezar mi historial</button>
+        <button type="button" class="secundario" id="empezar">Probar con un ejemplo</button>
+      </div>
+    </section>
+
+    <section class="paso" id="practica" aria-labelledby="titulo-practica" hidden>
+      <header class="cabecera-paso">
+        <button type="button" class="atras" id="volver" aria-label="Volver">‹</button>
+        <progress value="1" max="2" aria-label="Paso 1 de 2"></progress>
+      </header>
+      <div class="paso-contenido">
+        <div class="icono-practica" aria-hidden="true"><span class="surtidor"></span></div>
+        <h1 id="titulo-practica" tabindex="-1">Tu primera carga</h1>
+        <p>Prueba cómo queda una carga en el historial.</p>
+        <div class="muestra">
+          <div><strong>Gasolina</strong><small>Carga de ejemplo</small></div>
+          <strong>$27.50</strong>
+        </div>
+      </div>
+      <div class="paso-acciones">
+        <button type="button" class="primario" id="guardar-ejemplo">Guardar carga de ejemplo</button>
+        <button type="button" class="secundario" data-entrar="ejemplo">Ver el garaje de ejemplo</button>
+      </div>
+    </section>
+
+    <section class="paso" id="resultado" aria-labelledby="titulo-resultado" hidden>
+      <header class="cabecera-paso terminada"><progress value="2" max="2" aria-label="Paso 2 de 2"></progress></header>
+      <div class="paso-contenido">
+        <div class="celebracion" aria-hidden="true"><span>✓</span></div>
+        <h1 id="titulo-resultado" tabindex="-1">¡Carga guardada!</h1>
+        <p>Puedes verla en el historial de ejemplo.</p>
+        <div class="muestra"><div><strong>Gasolina</strong><small>Carga de ejemplo</small></div><strong>$27.50</strong></div>
+      </div>
+      <div class="paso-acciones">
+        <button type="button" class="primario" data-entrar="personal">Ir a mi garaje</button>
+        <button type="button" class="secundario" data-entrar="ejemplo">Ver el garaje de ejemplo</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="app" id="app" hidden>
     <header class="cabecera">
       <div class="marca"><span class="sello" aria-hidden="true">G</span> Garage Spaceboard</div>
-      <span class="demo">Datos de ejemplo</span>
+      <button type="button" class="texto" id="cambiar-garaje">Ver ejemplo</button>
     </header>
 
-    <main>
+    <main class="contenido-garaje">
       <section id="garaje" aria-labelledby="titulo-garaje">
         <div class="portada">
-          <img src="civic.webp" alt="Honda Civic gris en un taller" width="1100" height="733">
+          <img id="carro-ejemplo" src="civic.webp" alt="Honda Civic gris en un taller" width="1100" height="733" hidden>
+          <img id="carro-personal" src="carro-naranja.png" alt="" width="853" height="640">
           <div class="ficha">
             <div>
-              <p class="modelo">Honda · 1998</p>
-              <h1 id="titulo-garaje">Civic Coupé</h1>
+              <p class="modelo" id="modelo" hidden>Honda · 1998</p>
+              <h1 id="titulo-garaje" tabindex="-1">Mi garaje</h1>
             </div>
-            <div class="odometro"><strong id="odometro">124,680</strong><span>km registrados</span></div>
+            <div class="odometro" id="lectura" hidden><strong id="odometro"></strong><span>km registrados</span></div>
           </div>
         </div>
 
-        <div class="bloque servicio">
+        <div class="bloque servicio" id="servicio-ejemplo" hidden>
           <div class="indicador" aria-hidden="true">↗</div>
           <div class="servicio-contenido">
             <p class="etiqueta">Próximo servicio</p>
@@ -44,31 +103,72 @@
         </div>
 
         <div class="seccion"><h2>Actividad reciente</h2><button type="button" class="texto" data-vista="historial">Ver historial <span aria-hidden="true">↗</span></button></div>
+        <p id="sin-actividad" class="vacio" hidden>Registra una carga o un cambio para empezar el historial de tu carro.</p>
         <ul id="recientes" class="registros"></ul>
       </section>
 
       <section id="historial" aria-labelledby="titulo-historial" hidden>
-        <div class="seccion seccion-historial"><h1 id="titulo-historial">Historial</h1></div>
+        <button type="button" class="texto" data-vista="garaje">‹ Volver al garaje</button>
+        <div class="seccion seccion-historial"><h1 id="titulo-historial" tabindex="-1">Historial</h1></div>
         <div class="filtros" aria-label="Filtrar registros">
           <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
           <button type="button" data-filtro="servicio" aria-pressed="false">Servicios</button>
           <button type="button" data-filtro="pieza" aria-pressed="false">Piezas</button>
           <button type="button" data-filtro="combustible" aria-pressed="false">Combustible</button>
           <button type="button" data-filtro="falla" aria-pressed="false">Fallas</button>
+          <button type="button" data-filtro="reparacion" aria-pressed="false">Reparaciones</button>
+          <button type="button" data-filtro="odometro" aria-pressed="false">Kilometraje</button>
+          <button type="button" data-filtro="viaje" aria-pressed="false">Viajes</button>
         </div>
         <p id="sin-registros" class="vacio" hidden>Aún no hay registros de este tipo. Puedes agregar uno cuando ocurra.</p>
         <ul id="lista" class="registros"></ul>
       </section>
+      <section id="rutas" class="destino" aria-labelledby="titulo-rutas" hidden>
+        <h1 id="titulo-rutas" tabindex="-1">Rutas</h1>
+        <p class="intro">Cada viaje tiene su historia.</p>
+        <div class="estado-vacio" id="sin-viajes"><svg aria-hidden="true"><use href="#i-ruta"/></svg><h2>¿A dónde fuiste?</h2><p>Guarda tu primer viaje y vuelve a encontrarlo aquí.</p></div>
+        <ul id="lista-viajes" class="registros"></ul>
+        <p class="nota-alcance">Por ahora, los viajes se registran a mano. El GPS aún no está disponible.</p>
+      </section>
+      <section id="recordatorios" class="destino" aria-labelledby="titulo-recordatorios" hidden>
+        <h1 id="titulo-recordatorios" tabindex="-1">Recordatorios</h1>
+        <p class="intro">Dale un lugar a lo que viene.</p>
+        <div class="estado-vacio" id="sin-recordatorios"><svg aria-hidden="true"><use href="#i-campana"/></svg><h2>Una cosa menos en la cabeza</h2><p>Apunta lo que toca hacer y la fecha para revisarlo.</p></div>
+        <ul id="lista-recordatorios" class="registros"></ul>
+        <p class="nota-alcance">Los recordatorios se guardan aquí. Este boceto todavía no envía notificaciones.</p>
+      </section>
+      <section id="ia" class="destino" aria-labelledby="titulo-ia" hidden>
+        <h1 id="titulo-ia" tabindex="-1">IA</h1>
+        <p class="intro">Un espacio para tus dudas del carro.</p>
+        <div class="estado-vacio"><svg aria-hidden="true"><use href="#i-ia"/></svg><h2>Primero, conocer tu carro</h2><p>Aquí podrás hacer preguntas con el contexto de tu historial.</p></div>
+        <p class="nota-alcance">Vista previa. El asistente aún no está conectado y no responde consultas.</p>
+      </section>
+      <p id="error-historial" class="error" role="alert" hidden>El navegador no pudo abrir tu historial. Recarga la página para volver a intentar.</p>
       <p class="estado" id="estado" role="status"></p>
     </main>
 
-    <nav class="navegacion" aria-label="Navegación del garaje">
-      <button type="button" data-vista="garaje" aria-current="page">Garaje</button>
-      <button type="button" data-vista="historial">Historial</button>
-      <button type="button" id="registrar" class="primario"><span aria-hidden="true">+</span> Registrar</button>
-    </nav>
+    <footer class="pie-app">
+      <div class="acceso-registro"><button type="button" id="registrar" class="primario"><span aria-hidden="true">+</span> Registrar</button></div>
+      <nav class="navegacion" aria-label="Navegación del garaje">
+        <button type="button" data-vista="garaje" aria-current="page"><svg aria-hidden="true"><use href="#i-garaje"/></svg><span>Garaje</span></button>
+        <button type="button" data-vista="rutas"><svg aria-hidden="true"><use href="#i-ruta"/></svg><span>Rutas</span></button>
+        <button type="button" data-vista="recordatorios"><svg aria-hidden="true"><use href="#i-campana"/></svg><span>Recordatorios</span></button>
+        <button type="button" data-vista="ia"><svg aria-hidden="true"><use href="#i-ia"/></svg><span>IA</span></button>
+      </nav>
+    </footer>
   </div>
 
+  <dialog id="selector-registro" aria-labelledby="titulo-selector">
+    <div class="seccion"><h2 id="titulo-selector">¿Qué quieres registrar?</h2><button type="button" class="cerrar" id="cerrar-selector" aria-label="Cerrar">×</button></div>
+    <p class="intro">Un paso más en la historia de tu carro.</p>
+    <div class="opciones-registro">
+      <button type="button" data-registrar="viaje"><svg aria-hidden="true"><use href="#i-ruta"/></svg><span>Viaje<small>¿A dónde te llevó tu carro?</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" data-registrar="odometro"><svg aria-hidden="true"><use href="#i-km"/></svg><span>Kilometraje / odómetro<small>La lectura de tu tablero</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" data-registrar="recordatorio"><svg aria-hidden="true"><use href="#i-campana"/></svg><span>Recordatorio<small>Algo que no quieres olvidar</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" data-registrar="reparacion"><svg aria-hidden="true"><use href="#i-reparacion"/></svg><span>Reparación<small>Lo que arreglaste o cambiaste</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" data-registrar="combustible"><svg aria-hidden="true"><use href="#i-combustible"/></svg><span>Combustible<small>Tu última carga</small></span><span aria-hidden="true">›</span></button>
+    </div>
+  </dialog>
   <dialog id="editor" aria-labelledby="titulo-editor">
     <form id="formulario">
       <div class="seccion"><h2 id="titulo-editor">Nuevo registro</h2><button type="button" class="cerrar" aria-label="Cerrar" data-cerrar>×</button></div>
@@ -78,15 +178,23 @@
         <option value="servicio">Servicio</option>
         <option value="pieza">Pieza</option>
         <option value="falla">Falla</option>
+        <option value="viaje">Viaje</option>
+        <option value="odometro">Kilometraje / odómetro</option>
+        <option value="recordatorio">Recordatorio</option>
+        <option value="reparacion">Reparación</option>
       </select>
       <div id="campo-titulo">
         <label for="detalle">¿Qué pasó?</label>
         <input id="detalle" name="detalle" maxlength="65" placeholder="Ej. Cambio de filtro de aire">
       </div>
-      <div class="campos">
-        <div><label for="monto">Monto en USD</label><input id="monto" name="monto" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
-        <div><label for="km">Odómetro en km</label><input id="km" name="km" type="number" inputmode="numeric" min="0" max="9999999" step="1" required></div>
-      </div>
+      <div id="campo-monto"><label for="monto">Monto en USD</label><input id="monto" name="monto" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+      <details id="datos-opcionales">
+        <summary>Detalles opcionales</summary>
+        <div id="campo-fecha"><label for="fecha" id="etiqueta-fecha">Fecha del registro</label><input id="fecha" name="fecha" type="date"></div>
+        <div id="monto-opcional"></div>
+        <div id="campo-km"><label for="km">Odómetro en km</label><input id="km" name="km" type="number" inputmode="numeric" min="0" max="9999999" step="1"></div>
+      </details>
+      <p id="ayuda-registro" class="nota-alcance" hidden></p>
       <p id="error" class="error" role="alert"></p>
       <div class="acciones"><button type="button" data-cerrar>Cancelar</button><button type="submit" class="primario">Guardar registro</button></div>
     </form>

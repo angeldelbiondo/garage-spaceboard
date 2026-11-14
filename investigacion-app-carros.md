@@ -1,5 +1,7 @@
 # App para aficionados a los carros
 
+La [auditoría del 13 de noviembre](auditoria-producto.md) contrasta esta investigación con testimonios, SteerLog y pruebas de navegador. Define qué probar primero en la siguiente iteración.
+
 Investigación y propuesta de validación · Panamá · 13 de noviembre de 2026
 
 ## Qué empezaría a probar
@@ -36,13 +38,15 @@ Para comprobar la diferencia de flujo en iPhone, usaría cuatro apps y los mismo
 |---|---|---|
 | **Historia del carro** | Foto real del carro. Cada servicio, pieza o falla queda en una línea de tiempo con fecha, km y costo cuando exista. Una falla se puede vincular al servicio que la atendió. | Prototipo y beta. |
 | **Próximo paso visible** | La ficha muestra «Faltan 2,400 km para tu próximo servicio» si hay una meta y una lectura útiles. Sin lectura suficiente muestra la fecha disponible o pide actualizar km. El recordatorio lo configura el dueño con base en su manual o taller. | Prototipo y beta. |
-| **Carga rápida** | Guardar monto y odómetro. Los litros y el indicador de tanque lleno permiten medir consumo de lleno a lleno. Si falta volumen, se muestra gasto y se explica qué dato hace falta para calcular km/L. | Beta. La meta de 10 segundos aplica al flujo rápido, en condiciones de prueba definidas. |
+| **Carga rápida** | Guardar el monto. Fecha de hoy por defecto, con edición opcional. Odómetro, litros y estado de tanque se pueden completar cuando se conozcan. Mostrar gasto y calcular km/L solo en tramos con distancia y volumen suficientes. | Probar la fecha y el gasto en el boceto. La meta de 10 segundos aplica al flujo rápido, en condiciones de prueba definidas. [Método de Fuelio](https://fuel.io/faq/fuel-consumption/) |
 | **Antes y después** | Dos fotos, pieza instalada y costo real. Compartir una tarjeta opcional con vista previa, sin VIN, placa, ubicación ni recibos en la tarjeta generada. | Mostrarlo en el prototipo. Implementarlo si la gente pide llevarse o compartir el registro. |
 | **Proyecto por etapas** | «Suspensión» reúne piezas pendientes, instaladas y gasto acumulado. El dueño puede registrar una pieza sin haber planificado todo el proyecto. | Prototipo alternativo para aficionados que modifican su carro. |
 | **Preparar la visita al taller** | Ver cuándo empezó el síntoma y qué se cambió desde entonces. Una consulta asistida puede resumir esos hechos y preparar preguntas para el mecánico. | Probar primero el resumen armado con los registros. Comparar después con asistencia IA. |
 | **Zona o viaje** | Localidad elegida para contextualizar gasto. Como prueba posterior, iniciar un viaje voluntariamente y guardar distancia estimada. | La zona y los viajes se prueban por separado porque resuelven tareas diferentes. |
 
 ### Qué tomar de Duolingo y Supercell
+
+Duolingo es la referencia principal. Su [investigación dedicada](investigacion-duolingo.md) conecta diseño, psicología e ingeniería con pruebas del primer registro, el historial y la vuelta tras otro evento real.
 
 - **Una acción clara y una respuesta inmediata.** El botón «Registrar» abre la tarea elegida. Al guardar, el registro aparece en el historial y queda disponible para corregirlo. Una animación breve puede señalar qué cambió. Respeta la preferencia de movimiento reducido. [Diseño de Duolingo, Apple](https://developer.apple.com/news/?id=jhkvppla) · [Guía de movimiento, Apple](https://developer.apple.com/design/human-interface-guidelines/motion)
 - **Avance de corto y largo plazo.** Una carga puede tomar segundos. Después de varias cargas, aparece una tendencia útil. Una reparación resuelve una falla y completa un capítulo de la historia del carro. La ficha inicial puede mostrar un solo próximo paso y dejar el detalle a un toque. [Antti Summala, GDC](https://www.gdcvault.com/play/1025751/Designing-Two-Tasty-Cores-Three)
@@ -53,7 +57,7 @@ Para comprobar la diferencia de flujo en iPhone, usaría cuatro apps y los mismo
 | Necesidad | Primer método | Condición para avanzar |
 |---|---|---|
 | **Saber cuánto falta para el servicio** | Odómetro registrado y fecha objetivo. Estimar la fecha solo con dos o más lecturas reales separadas al menos 14 días, como sugiere el brief. Marcar la fecha como aproximada y pedir una lectura cuando quede vieja. | Comparar las estimaciones con lecturas posteriores antes de automatizar avisos por km. |
-| **Usar precios de la zona** | Localidad manual. Una tabla de topes con fuente y vigencia permite mostrar una referencia. Si el usuario pagó un monto sin indicar litros, calcular el volumen solo cuando se conozcan grado y referencia vigente, y marcarlo como estimado. | Antes de añadir ubicación, comprobar que la selección manual causa fricción. Una ubicación aproximada puede sugerir la localidad, que la persona confirma. [Histórico de precios tope, SNE](https://www.energia.gob.pa/wp-content/uploads/2026/09/Historico-Precio-Tope-30.09.2026.pdf) |
+| **Usar precios de la zona** | Localidad manual. Una tabla de topes con fuente, grado y vigencia permite mostrar una referencia. Para obtener litros a partir del monto se necesita el precio unitario pagado. Con el monto solo, conservar el gasto. | Antes de añadir ubicación, comprobar que la selección manual causa fricción. Una ubicación aproximada puede sugerir la localidad, que la persona confirma. [Histórico de precios tope, SNE](https://www.energia.gob.pa/wp-content/uploads/2026/09/Historico-Precio-Tope-30.09.2026.pdf) |
 | **Registrar distancia de un viaje** | Piloto voluntario en iPhone. Medir con la app en uso, comparar contra el odómetro en trayectos cortos y largos, y guardar solo distancia agregada. | Registrar error absoluto y porcentual, viajes incompletos, efecto de bloqueo y batería. La ubicación reducida en iOS suele estar a **1–20 km** de la posición real y se actualiza pocas veces por hora. [Precisión reducida de Apple](https://developer.apple.com/documentation/CoreLocation/kCLLocationAccuracyReduced?changes=__9&language=objc) · [Expo Location](https://docs.expo.dev/versions/v58.0.0/sdk/location/) |
 
 Para km/L, usar distancia real entre dos llenos y dividirla por los litros registrados después del primer lleno hasta el segundo, incluidas las cargas parciales. Si falta una carga o hay litros inferidos, presentar el tramo como incompleto o el rendimiento como estimado según corresponda. El odómetro real y la distancia estimada deben seguir visibles por separado.

@@ -2,18 +2,30 @@
 
 Bitácora para aficionados a los carros en Panamá. La hipótesis inicial es que ver qué cambió y qué toca después hará que el dueño registre el siguiente evento real de su carro.
 
+El primer corte móvil ya está en [movil/](movil/README.md). Abre [Rutas en Windows](http://localhost:8766/rutas) con Metro iniciado. El [plan de inicio](PLAN-INICIO.md) organiza la prueba en iPhone, la bitácora, el seguimiento con pantalla bloqueada y los resúmenes de hábitos.
+
 ## Probar el boceto
 
 Abre `prototipo/index.html` en un navegador de Windows. También puedes servirlo desde la raíz con `python -m http.server 8765 --bind 127.0.0.1` y abrir `http://127.0.0.1:8765/prototipo/`.
 
-Prueba guardar una carga, filtrar el historial y editar un registro. El prototipo abre con un solo carro ficticio. Usa formularios, diálogo y almacenamiento del navegador. Al abrirlo como archivo, la persistencia depende de cómo el navegador trate los archivos locales. La imagen es un recurso de prueba.
+Puedes empezar un historial vacío o probar una carga guiada de ejemplo. La demostración queda separada de tus registros y totales. Al volver, el navegador abre tu garaje si pudo guardar la visita. Añade `?inicio` a la dirección para repetir la bienvenida. El prototipo usa almacenamiento local del navegador; si borras sus datos, puedes perder el historial. Si lo abres como archivo, la persistencia depende del navegador.
+
+La barra inferior contiene **Garaje, Rutas, Recordatorios e IA**, en ese orden. **Registrar**, compacto a la derecha y encima de la barra, abre Viaje, Kilometraje / odómetro, Recordatorio, Reparación y Combustible. Los cinco tipos se guardan localmente y se pueden editar. El historial se abre desde Garaje; los viajes también aparecen en Rutas y los recordatorios tienen su propia lista por fecha. Las fechas futuras de recordatorios no cuentan como actividad realizada ni alteran el odómetro. Rutas admite un nombre de recorrido manual; GPS, notificaciones y respuestas de IA están pendientes y se indican en pantalla.
+
+La bienvenida usa una ilustración propia y Nunito, distribuida con su [licencia OFL](prototipo/nunito-OFL.txt). La secuencia se inspira en el recorrido guiado y la confirmación de Duolingo. Separa la primera acción de los detalles que se pueden añadir después. [Duolingo en Behind the Design](https://developer.apple.com/news/?id=jhkvppla) · [Guía de incorporación de Apple](https://developer.apple.com/design/human-interface-guidelines/onboarding) · [Estudio de Tuch y colegas sobre complejidad visual](https://research.google/pubs/the-role-of-visual-complexity-and-prototypicality-regarding-first-impression-of-websites-working-towards-understanding-aesthetic-judgments/)
+
+La dirección actual usa naranja, blanco y grafito, con verde para confirmar. La [investigación de color y uso con una mano](investigacion-color-ergonomia.md) documenta la evidencia y la prueba pendiente en iPhone.
+
+La [guía de diseño del proyecto](DISENO.md) reúne los patrones que se reutilizan, el método de revisión visual y las herramientas candidatas.
+
+El [stack móvil revisado](herramientas-moviles.md#stack-revisado-al-13-de-noviembre-de-2026) explica la selección técnica. El primer corte se instaló en movil y falta comprobarlo en el iPhone.
 
 ## De la idea al primer iPhone
 
 1. **Contexto y narrativa.** Una nota viva en Obsidian conecta decisiones, evidencia y estado. El repositorio contiene la [investigación de mercado](investigacion-app-carros.md) y lo necesario para reproducir el prototipo.
 2. **Descubrimiento y prueba.** Mostrar el boceto y pedir que alguien registre un cambio y lo recupere. Probar la hipótesis de uso con eventos reales antes de ampliar el alcance. [Discovery](https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works) · [Alpha](https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works)
 3. **Primer corte nativo.** React Native + Expo + TypeScript es la recomendación inicial. Comparte lógica e interfaz con Android y permite añadir módulos Swift cuando una capacidad de iOS lo requiera. Flutter también comparte plataformas con Dart. SwiftUI entrega integración directa con iOS y requiere otra implementación de interfaz para Android. [React Native por plataforma](https://reactnative.dev/docs/platform-specific-code) · [Expo Modules](https://docs.expo.dev/modules/overview/) · [Flutter para iOS](https://docs.flutter.dev/platform-integration/ios/setup)
-4. **Prueba de dispositivo.** Windows puede mostrar el boceto con ancho de iPhone. La app nativa se verifica en el iPhone con una compilación de EAS y TestFlight, o en un simulador macOS. Los simuladores remotos de Expo requieren acceso al plan compatible. En iPhone se comprobarán teclado, texto grande, VoiceOver, movimiento reducido, guardado y retorno desde segundo plano. [Simulador de iOS](https://docs.expo.dev/workflow/ios-simulator/) · [EAS a TestFlight](https://docs.expo.dev/submit/testflight/) · [Precios Expo](https://expo.dev/pricing)
+4. **Prueba de dispositivo.** Probar primero Expo Go compatible con el SDK en el iPhone. Usar EAS para una compilación de desarrollo firmada y TestFlight al distribuir la beta. Para Android, repetir el flujo en el emulador local. En iPhone se comprobarán teclado, texto grande, VoiceOver, movimiento reducido y persistencia tras cerrar. El [flujo móvil con agentes](herramientas-moviles.md) incluye herramientas, verificación, costos y alternativas.
 
 | Necesidad | Primera opción |
 |---|---|
