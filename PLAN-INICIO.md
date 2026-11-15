@@ -10,6 +10,26 @@
 | 4. Contexto y hábitos | Resúmenes semanales, rutas frecuentes, tiempos habituales y desviaciones respecto a tus propios viajes. Confirmar qué trayectos pertenecen al carro antes de agruparlos. | Comparar patrones con registros confirmados por la persona. Mostrar cuántos viajes respaldan cada comparación y ofrecer borrar o corregir un viaje. |
 | 5. Llegada y velocidad de vía | Evaluar destinos, tráfico y cobertura de límites por separado, con costo y cobertura local antes de elegir proveedor. | Contrastar ETA y límites en rutas reales de Panamá. Mostrar fecha o ausencia del dato y evitar indicaciones que requieran mirar o manejar el teléfono conduciendo. |
 
+## Alcance del lanzamiento público (decidido con Angel, 14 de noviembre de 2026)
+
+La primera impresión pública ocurre una vez, así que el lanzamiento en tiendas llega con los cinco pilares funcionando juntos. Las etapas anteriores se prueban en privado (Expo Go o TestFlight) con personas que saben que la app está en construcción.
+
+| Pilar | Qué incluye en la versión 1 |
+|---|---|
+| Garaje | Varios carros por persona. Historial de mantenimientos con lista de trabajos y costo (servicio de 25,000 km: aceite, filtro) y reparaciones con piezas y costo. Fotos guardadas en el teléfono. |
+| Registrar | Botón que despliega los tipos de registro hacia arriba. |
+| Recordatorios | Por fecha o por km, con tono amable y periódico (presión de llantas una vez al mes). Un mantenimiento registrado actualiza el siguiente recordatorio. |
+| Rutas | Viajes automáticos, resumen semanal y combustible estimado. El consumo empieza con un estimado por modelo y motor, marcado como estimado, y se ajusta con las cargas reales de la persona. |
+| IA | Expediente del carro por voz o texto y consultas sobre el vehículo. Voz a texto en el teléfono. Tope de costo de API por suscriptor al mes. Sin enviar ubicación al proveedor. |
+
+**Datos y privacidad.** Sin cuenta, sin servidor y sin base de datos propia en la versión 1. Los datos y fotos viven en el teléfono y se respaldan con el respaldo del sistema de la persona (iCloud en iOS; respaldo automático de Google en Android, límite de 25 MB por app) más un botón para exportar e importar el garaje. Comprobar la restauración en un teléfono antes de lanzar. La suscripción va atada a la cuenta de la tienda. La analítica es anónima, sin ubicación ni contenido de registros, declarada en la etiqueta de privacidad y desactivable. Revisión legal liviana antes de lanzar, porque el mercado es América en inglés, español y portugués.
+
+**Después del lanzamiento.** Cuenta y sincronización en la nube como función de pago cuando los ingresos la cubran.
+
+**Orden de construcción.** 1) Garaje, Registrar y Recordatorios en Expo Go. 2) Rutas con GPS en segundo plano (requiere Apple Developer y compilación propia). 3) IA con expediente y voz. 4) Notificaciones al estilo Duolingo sobre los datos anteriores. Cada paso se prueba con un grupo privado antes del siguiente.
+
+**Precio a evaluar.** US$3.99/mes. Con la comisión de 15% de pequeñas empresas y un tope de IA de US$0.50, quedan unos US$2.89 por suscriptor antes de impuestos; US$500/mes requieren unos 173 suscriptores.
+
 ## Cómo lo hizo o lo haría Duolingo
 
 | Decisión del ciclo | Referencia y adaptación |
