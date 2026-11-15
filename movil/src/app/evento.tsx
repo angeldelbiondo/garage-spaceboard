@@ -11,7 +11,7 @@ import {
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, Opcionales, useLectura } from "../garaje-ui";
-import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos, universoDe } from "../visual";
 
 const dineroTexto = (costo: number | null | undefined) => costo == null ? "" : (costo / 100).toFixed(2);
 
@@ -101,7 +101,7 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
   const fotosCampo = (que: string) => <Adjuntos editor={fotos} que={que} />;
 
   return (
-    <Editor titulo={evento ? `Editar ${tiposEvento[tipo].toLowerCase()}` : tiposEvento[tipo]} subtitulo={`${carro.apodo}. ${explicacion[tipo]}`}
+    <Editor universo={universoDe[tipo]} titulo={evento ? `Editar ${tiposEvento[tipo].toLowerCase()}` : tiposEvento[tipo]} subtitulo={`${carro.apodo}. ${explicacion[tipo]}`}
       sucio={tocados || fotos.cambio}
       guardar={async () => {
         const limpiar = await fotos.persistir((archivos) => guardarEvento(db, {
@@ -133,7 +133,7 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
               <Texto style={local.rotulo}>¿Llenaste el tanque?</Texto>
               <Texto style={estilos.nota}>Si llenas y anotas los km, calculamos cuántos km haces por litro.</Texto>
             </View>
-            <Switch accessibilityLabel="¿Llenaste el tanque?" value={lleno === 1} trackColor={{ true: tonos.enlace }}
+            <Switch accessibilityLabel="¿Llenaste el tanque?" value={lleno === 1} trackColor={{ true: tonos.universos[universoDe[tipo]].tinta }}
               onValueChange={(valor) => { cambiarLleno(valor ? 1 : null); tocar(true); }} />
           </View>
           {km}

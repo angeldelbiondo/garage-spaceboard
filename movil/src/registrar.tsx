@@ -1,14 +1,16 @@
 import * as Haptics from "expo-haptics";
+import { BlurView, type BlurViewProps } from "expo-blur";
+import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useRouter } from "expo-router";
 import { Bell, Droplet, Fuel, Gauge, Plus, Wrench } from "lucide-react-native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, View, useColorScheme } from "react-native";
 import { useGaraje } from "./garaje-contexto";
 import { crearEstilos, paletas, Texto, tonos, universoDe } from "./visual";
 
 /*
  * Registrar como menú del botón (FAB menu de Material 3): se abre desde el mismo botón, pegado a la
- * derecha, sin hoja ni fondo oscuro. El «+» gira hasta «×» y las opciones salen de la esquina superior
+ * derecha, con un velo que enfoca las opciones. El «+» gira hasta «×» y las opciones salen de la esquina superior
  * del botón, la más cercana primero. Orden de abajo hacia arriba por frecuencia esperada: lo que se
  * registra más seguido queda más cerca del pulgar. https://m3.material.io/components/fab-menu/guidelines
  */
@@ -22,6 +24,19 @@ const opciones = [
 
 type Rect = { x: number; y: number; w: number; h: number };
 const resorte = { useNativeDriver: true, damping: 20, stiffness: 420, mass: 0.6 } as const;
+const vidrioNativo = Platform.OS === "ios" && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
+
+function Vidrio({ fondo, boton = false }: { fondo?: BlurViewProps["blurTarget"]; boton?: boolean }) {
+  const modo = useColorScheme() === "dark" ? "dark" : "light";
+  const forma = [StyleSheet.absoluteFill, { borderRadius: boton ? 18 : 999, overflow: "hidden" as const }];
+  return <View testID="vidrio-registrar" pointerEvents="none" accessible={false} style={forma}>
+    {vidrioNativo
+      ? <GlassView glassEffectStyle="regular" colorScheme={modo} style={forma} />
+      : <BlurView tint={modo} intensity={65} blurTarget={Platform.OS === "android" ? fondo : undefined}
+          blurMethod={Platform.OS === "android" ? "dimezisBlurView" : undefined} style={forma} />}
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: tonos.vidrio.fondo }]} />
+  </View>;
+}
 
 function useMovimientoReducido() {
   const [reducido, cambiar] = useState(false);
@@ -34,7 +49,7 @@ function useMovimientoReducido() {
   return reducido;
 }
 
-export function Registrar() {
+export function Registrar({ fondoVidrio }: { fondoVidrio?: BlurViewProps["blurTarget"] }) {
   const router = useRouter();
   const { activo, cargando, fallo } = useGaraje();
   const reducido = useMovimientoReducido();
@@ -110,7 +125,8 @@ export function Registrar() {
                 const valor = salidas[i];
                 return (
                   <Animated.View key={tipo} style={{
-                    opacity: valor.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: "clamp" }),
+                    // Liquid Glass necesita opacidad 1 en sus ancestros; conserva el resorte por transformación.
+                    opacity: vidrioNativo ? 1 : valor.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: "clamp" }),
                     transformOrigin: "right bottom",
                     transform: [
                       { translateY: valor.interpolate({ inputRange: [0, 1], outputRange: [28 + i * 6, 0] }) },
@@ -119,6 +135,7 @@ export function Registrar() {
                   }}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${titulo} en ${activo.apodo}`} onPress={() => elegir(tipo)}
                       style={({ pressed }) => [local.opcion, pressed && local.presionado]}>
+                      <Vidrio fondo={fondoVidrio} />
                       <View style={[local.icono, { backgroundColor: tonos.universos[universoDe[tipo]].suave }]}><Icono color={tonos[tipo]} size={20} strokeWidth={2.5} /></View>
                       <Texto style={local.opcionTexto}>{titulo}</Texto>
                     </Pressable>
@@ -129,15 +146,16 @@ export function Registrar() {
             <Animated.View style={[local.clon, { left: rect.x, top: rect.y, width: rect.w, height: rect.h },
               { transform: [{ scale: giro.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.9, 1] }) }] }]}>
               <Pressable accessibilityRole="button" accessibilityLabel="Cerrar opciones de registro" accessibilityState={{ expanded: true }}
-                onPress={cerrar} style={[local.boton, { flex: 1 }]}>
+                onPress={cerrar} style={[local.boton, local.cerrar, { flex: 1 }]}>
+                <Vidrio fondo={fondoVidrio} boton />
                 <Animated.View style={{ transform: [{ rotate: giro.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "135deg"] }) }] }}>
-                  <Plus color={tonos.sobreAccion} size={22} strokeWidth={3} />
+                  <Plus color={tonos.texto} size={22} strokeWidth={3} />
                 </Animated.View>
                 <View>
-                  <Animated.Text style={[local.etiqueta, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
+                  <Animated.Text style={[local.etiqueta, local.cerrarTexto, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
                     Registrar
                   </Animated.Text>
-                  <Animated.Text style={[local.etiqueta, StyleSheet.absoluteFill, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) }]}>
+                  <Animated.Text style={[local.etiqueta, local.cerrarTexto, StyleSheet.absoluteFill, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) }]}>
                     Cerrar
                   </Animated.Text>
                 </View>
@@ -150,11 +168,6 @@ export function Registrar() {
   );
 }
 
-const sombra = Platform.select({
-  web: { boxShadow: "0 6px 18px rgba(41,41,41,0.16)" },
-  default: { shadowColor: "#292929", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-});
-
 const local = crearEstilos(() => ({
   ancla: { alignSelf: "flex-end" },
   boton: {
@@ -163,14 +176,17 @@ const local = crearEstilos(() => ({
   },
   presionado: { transform: [{ translateY: 2 }], borderBottomWidth: 3 },
   etiqueta: { color: tonos.sobreAccion, fontFamily: "Nunito", fontWeight: "900", fontSize: 16, textAlign: "center" },
+  cerrar: { backgroundColor: undefined, borderColor: tonos.vidrio.borde, borderBottomWidth: 1 },
+  cerrarTexto: { color: tonos.texto },
   clon: { position: "absolute", borderRadius: 18 },
   columna: { position: "absolute", left: 0, top: 0, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
-  velo: { backgroundColor: "rgba(18, 18, 18, 0.68)" },
+  velo: { backgroundColor: tonos.velo },
   contexto: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: paletas.claro.texto, maxWidth: 240 },
   contextoTexto: { color: paletas.claro.fondo, fontWeight: "800", fontSize: 14 },
   opcion: {
     width: 210, minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 8, paddingRight: 18,
-    borderRadius: 999, borderWidth: 1, borderBottomWidth: 3, borderColor: tonos.linea, backgroundColor: tonos.fondo, ...sombra,
+    borderRadius: 999, borderWidth: 1, borderColor: tonos.vidrio.borde,
+    boxShadow: `0 6px 18px ${tonos.sombra}`,
   },
   icono: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tonos.suave },
   opcionTexto: { fontWeight: "900", fontSize: 16 },

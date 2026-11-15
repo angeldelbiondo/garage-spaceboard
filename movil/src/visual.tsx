@@ -1,5 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { Appearance, Pressable, ScrollView, StyleSheet, Text, View, type ColorSchemeName, type ImageStyle, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { Appearance, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorSchemeName, type ImageStyle, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { paletas, universoDe, type NombreUniverso, type Tonos } from "./tema";
@@ -48,11 +48,24 @@ export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
 }
 
 /** Encabezado de color de un universo (Garaje, Rutas, Recordatorios, IA): dice dónde estás. */
+const ilustraciones = {
+  garaje: require("../assets/ilustraciones/garaje.png"),
+  rutas: require("../assets/ilustraciones/rutas.png"),
+  recordatorios: require("../assets/ilustraciones/recordatorios.png"),
+  ia: require("../assets/ilustraciones/ia.png"),
+};
+
 export function Universo({ nombre, titulo, bajada, children }: PropsWithChildren<{ nombre: NombreUniverso; titulo: string; bajada?: string }>) {
   const u = tonos.universos[nombre];
+  const { width } = useWindowDimensions();
+  const estrecho = width < 360;
   return (
-    <View style={[estilos.universo, { backgroundColor: u.color }]}>
-      <Texto accessibilityRole="header" style={[estilos.titulo, { color: u.sobre }]}>{titulo}</Texto>
+    <View testID={`universo-${nombre}`} style={[estilos.universo, { backgroundColor: u.color }]}>
+      <View style={estilos.encabezadoUniverso}>
+        <Texto accessibilityRole="header" style={[estilos.titulo, estilos.tituloUniverso, estrecho && estilos.tituloEstrecho, { color: u.sobre }]}>{titulo}</Texto>
+        <Image testID={`ilustracion-${nombre}`} source={ilustraciones[nombre]} accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          resizeMode="contain" style={estrecho ? estilos.ilustracionEstrecha : estilos.ilustracion} />
+      </View>
       {!!bajada && <Texto style={[estilos.bajada, { color: u.sobre }]}>{bajada}</Texto>}
       {children}
     </View>
@@ -87,6 +100,11 @@ export const estilos = crearEstilos(() => ({
   aviso: { color: tonos.error, fontSize: 15, lineHeight: 22 },
   correcto: { color: tonos.verde, fontWeight: "800" },
   universo: { padding: 20, borderRadius: 24, gap: 10 },
+  encabezadoUniverso: { flexDirection: "row", alignItems: "center", gap: 10 },
+  tituloUniverso: { flex: 1, minWidth: 0 },
+  tituloEstrecho: { fontSize: 26, lineHeight: 32 },
+  ilustracion: { width: 64, height: 64 },
+  ilustracionEstrecha: { width: 44, height: 44 },
   tarjeta: { padding: 16, borderRadius: 20, borderWidth: 2, borderColor: tonos.linea, gap: 8 },
   boton: {
     minHeight: 52, alignItems: "center", justifyContent: "center", borderRadius: 16,

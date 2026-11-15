@@ -28,6 +28,8 @@ const claro = {
   fondo: "#FFFFFF", texto: "#1F1F22", secundario: "#5E5E62", linea: "#E4E3DF", borde: "#77777C",
   accion: "#1F1F22", sobreAccion: "#FFFFFF", relieve: "#000000", enlace: "#1F1F22", suave: "#F2F1ED",
   verde: "#2E6B1A", verdeSuave: "#E6F4DD", error: "#B52A27",
+  velo: "rgba(18, 18, 18, 0.68)", sombra: "rgba(0, 0, 0, 0.16)",
+  vidrio: { fondo: "#FFFFFF99", borde: "#FFFFFF99" },
   combustible: universosClaro.rutas.tinta, odometro: universosClaro.rutas.tinta,
   mantenimiento: universosClaro.garaje.tinta, reparacion: universosClaro.garaje.tinta,
   recordatorio: universosClaro.recordatorios.tinta,
@@ -38,6 +40,8 @@ const oscuro: Tonos = {
   fondo: "#141416", texto: "#F2F2F2", secundario: "#ABABAF", linea: "#2E2E33", borde: "#8C8C91",
   accion: "#F2F2F2", sobreAccion: "#141416", relieve: "#8A8A8F", enlace: "#F2F2F2", suave: "#26262A",
   verde: "#86D27A", verdeSuave: "#1C2E19", error: "#FF8178",
+  velo: "rgba(18, 18, 18, 0.68)", sombra: "rgba(0, 0, 0, 0.32)",
+  vidrio: { fondo: "#141416B3", borde: "#FFFFFF33" },
   combustible: universosOscuro.rutas.tinta, odometro: universosOscuro.rutas.tinta,
   mantenimiento: universosOscuro.garaje.tinta, reparacion: universosOscuro.garaje.tinta,
   recordatorio: universosOscuro.recordatorios.tinta,
@@ -47,4 +51,5 @@ export const paletas = { claro, oscuro };
 export type NombreUniverso = keyof Universos;
 export const universoDe = {
   combustible: "rutas", odometro: "rutas", mantenimiento: "garaje", reparacion: "garaje", recordatorio: "recordatorios",
+  falla: "garaje", nota: "garaje",
 } as const satisfies Record<string, NombreUniverso>;

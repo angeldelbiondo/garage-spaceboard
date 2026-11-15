@@ -11,7 +11,7 @@ import {
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Editor, EstadoLectura, Fila, Opcion, Opciones, useLectura } from "../garaje-ui";
-import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "../visual";
 
 /*
  * Agregar un carro, una pregunta por pantalla como la incorporación de Duolingo: marca → modelo → año →
@@ -160,7 +160,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   const sucio = marca !== (carro?.marca ?? "") || modelo !== (carro?.modelo ?? "") || anio !== (carro?.anio ?? null)
     || combustible !== carro?.combustible || motor !== (carro?.motor ?? null) || apodo !== personalizado || fotos.cambio;
   return (
-    <Editor titulo="Editar carro" subtitulo={datos(null).apodo} sucio={sucio}
+    <Editor universo="garaje" titulo="Editar carro" subtitulo={datos(null).apodo} sucio={sucio}
       guardar={async () => {
         const limpiar = await fotos.persistir((archivos) => guardarCarro(db, datos(archivos[0] ?? null), true));
         void recargar(id);
@@ -198,8 +198,7 @@ function Pregunta({ paso, nuevo, titulo, ayuda, atras, pie, children }: PropsWit
           <View style={[local.relleno, { width: `${(numero / orden.length) * 100}%` }]} />
         </View>}
       </View>
-      <Texto accessibilityRole="header" style={estilos.titulo}>{titulo}</Texto>
-      {!!ayuda && <Texto style={estilos.bajada}>{ayuda}</Texto>}
+      <Universo nombre="garaje" titulo={titulo} bajada={ayuda} />
       {children}
     </Pantalla>
   );
@@ -257,7 +256,7 @@ const local = crearEstilos(() => ({
   barra: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   atras: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -10 },
   progreso: { flex: 1, height: 14, borderRadius: 7, backgroundColor: tonos.linea, overflow: "hidden" },
-  relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.accion },
+  relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.universos.garaje.color },
   rotulo: { fontWeight: "800" },
   exito: { width: 62, height: 62, borderRadius: 20, backgroundColor: tonos.verdeSuave, alignItems: "center", justifyContent: "center" },
 }));

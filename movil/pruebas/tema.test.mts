@@ -30,3 +30,15 @@ test("claro y oscuro tienen los mismos tonos y todo texto se lee", () => {
     }
   }
 });
+
+test("el vidrio mantiene contraste incluso sobre los fondos extremos", () => {
+  for (const [modo, t] of Object.entries(paletas)) {
+    const alfa = parseInt(t.vidrio.fondo.slice(7, 9), 16) / 255;
+    for (const fondo of [0, 255]) {
+      const mezcla = "#" + [1, 3, 5].map((i) => Math.round(
+        parseInt(t.vidrio.fondo.slice(i, i + 2), 16) * alfa + fondo * (1 - alfa)
+      ).toString(16).padStart(2, "0")).join("");
+      assert.ok(contraste(t.texto, mezcla) >= 4.5, `${modo}, vidrio sobre ${fondo}: ${contraste(t.texto, mezcla).toFixed(2)}:1`);
+    }
+  }
+});

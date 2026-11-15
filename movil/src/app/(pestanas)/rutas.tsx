@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { Route } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { leerViajes, type Viaje } from "../../rutas/datos";
 import { duracion, numero } from "../../rutas/resumen";
@@ -31,7 +30,6 @@ export default function Rutas() {
   return (
     <Pantalla flotante>
       <Universo nombre="rutas" titulo="Rutas" bajada="Guarda cuánto recorriste y mira cuánto pudo costarte en combustible.">
-        <Route color={tonos.universos.rutas.sobre} size={36} />
         <Boton titulo="Registrar con GPS" alPulsar={() => router.push("/viaje?modo=gps")} />
         <Boton titulo="Ver un ejemplo" secundario alPulsar={() => router.push("/viaje?modo=ejemplo")} />
       </Universo>

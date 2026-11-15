@@ -62,7 +62,7 @@ function NuevoAviso({ carro, km }: { carro: Carro; km: number | null }) {
   ].filter(Boolean).join(" o ");
 
   return (
-    <Editor titulo="Nuevo recordatorio" subtitulo={carro.apodo} destino="/recordatorios" sucio={Boolean(titulo || modo)}
+    <Editor universo="recordatorios" titulo="Nuevo recordatorio" subtitulo={carro.apodo} destino="/recordatorios" sucio={Boolean(titulo || modo)}
       guardar={async () => {
         if (!modo) throw new Error("Elige cada cuánto te lo recordamos.");
         if (modo === "unico" && !vence) throw new Error("Escribe qué día vence.");

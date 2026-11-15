@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from "react";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { Check, ChevronRight } from "lucide-react-native";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "./visual";
+import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos, type NombreUniverso } from "./visual";
 import { useGaraje } from "./garaje-contexto";
 import { fechaDMA, fechaLegible, hoyLocal, leerFechaDMA, sumarDias } from "./datos/bitacora";
 
@@ -41,11 +41,14 @@ export function SelectorCarro() {
   );
 }
 
+const ContextoUniverso = createContext<NombreUniverso>("garaje");
+
 export function Opcion({ rotulo, activa, cambiar }: { rotulo: string; activa: boolean; cambiar: () => void }) {
+  const u = tonos.universos[useContext(ContextoUniverso)];
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: activa }} onPress={cambiar}
-      style={[local.opcion, activa && local.activa]}>
-      <Texto style={local.rotulo}>{activa ? "✓ " : ""}{rotulo}</Texto>
+      style={[local.opcion, activa && { borderColor: u.tinta, backgroundColor: u.suave }]}>
+      <Texto style={[local.rotulo, activa && { color: u.tinta }]}>{activa ? "✓ " : ""}{rotulo}</Texto>
     </Pressable>
   );
 }
@@ -127,9 +130,9 @@ export function Opcionales({ titulo, children, abierto = false }: PropsWithChild
 
 type Confirmacion = { titulo: string; detalle: string; limpiar?: () => Promise<void> };
 
-export function Editor({ titulo, subtitulo, destino = "/", guardar, borrar, advertencia, children, sucio }: PropsWithChildren<{
+export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, borrar, advertencia, children, sucio }: PropsWithChildren<{
   titulo: string; subtitulo?: string; destino?: Href; guardar: () => Promise<Confirmacion>;
-  borrar?: () => Promise<Confirmacion>; advertencia?: string; sucio: boolean;
+  borrar?: () => Promise<Confirmacion>; advertencia?: string; sucio: boolean; universo?: NombreUniverso;
 }>) {
   const router = useRouter();
   const [error, ponerError] = useState("");
@@ -179,17 +182,21 @@ export function Editor({ titulo, subtitulo, destino = "/", guardar, borrar, adve
       <Boton titulo="Listo" bloqueado={ocupado || Boolean(error)} alPulsar={() => router.dismissTo(destino)} />
     </>}>
       <View style={local.exito}><Check size={30} color={tonos.verde} /></View>
-      <Texto accessibilityRole="header" style={estilos.titulo}>{confirmacion.titulo}</Texto>
+      {universo ? <Universo nombre={universo} titulo={confirmacion.titulo} />
+        : <Texto accessibilityRole="header" style={estilos.titulo}>{confirmacion.titulo}</Texto>}
       <Texto style={estilos.correcto}>{confirmacion.detalle}</Texto>
       {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
     </Pantalla>
   );
 
   return (
+    <ContextoUniverso.Provider value={universo ?? "garaje"}>
     <KeyboardAvoidingView style={estilos.fondo} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Pantalla completa>
-        <Texto accessibilityRole="header" style={estilos.titulo}>{titulo}</Texto>
-        {!!subtitulo && <Texto style={estilos.bajada}>{subtitulo}</Texto>}
+        {universo ? <Universo nombre={universo} titulo={titulo} bajada={subtitulo} /> : <>
+          <Texto accessibilityRole="header" style={estilos.titulo}>{titulo}</Texto>
+          {!!subtitulo && <Texto style={estilos.bajada}>{subtitulo}</Texto>}
+        </>}
         {children}
         {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
         {pregunta ? <>
@@ -206,6 +213,7 @@ export function Editor({ titulo, subtitulo, destino = "/", guardar, borrar, adve
         </>}
       </Pantalla>
     </KeyboardAvoidingView>
+    </ContextoUniverso.Provider>
   );
 }
 
@@ -216,7 +224,6 @@ const local = crearEstilos(() => ({
   grande: { fontSize: 28, fontWeight: "800", minHeight: 60 },
   rotulo: { fontWeight: "800" },
   opcion: { padding: 10, minHeight: 44, justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
-  activa: { borderColor: tonos.enlace, backgroundColor: tonos.suave },
   fila: { minHeight: 56, padding: 12, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: 1, borderBottomColor: tonos.linea },
   exito: { width: 62, height: 62, borderRadius: 20, backgroundColor: tonos.verdeSuave, alignItems: "center", justifyContent: "center" },
 }));

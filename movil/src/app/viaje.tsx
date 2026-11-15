@@ -3,12 +3,13 @@ import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
-import { Check, Route } from "lucide-react-native";
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { esquemaViaje, guardarViaje, leerViaje, type Viaje } from "../rutas/datos";
 import { Costo, Lecturas } from "../rutas/resumen";
 import { useSeguimiento } from "../rutas/seguimiento";
-import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { Campo } from "../garaje-ui";
+import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "../visual";
 
 type Borrador = Pick<Viaje, "inicioMs" | "segundos" | "metros" | "maximaKmh" | "origen" | "parcial">;
 
@@ -23,7 +24,7 @@ export default function PantallaViaje() {
     return (
       <Pantalla completa pie={<Boton titulo="Volver a Rutas" alPulsar={() => router.dismissTo("/rutas")} />}>
         <Texto style={estilos.nota}>Viaje de ejemplo</Texto>
-        <Texto accessibilityRole="header" style={estilos.titulo}>Una vuelta a El Valle</Texto>
+        <Universo nombre="rutas" titulo="Una vuelta a El Valle" />
         <Lecturas metros={24000} segundos={1860} kmh={76} etiquetaVelocidad="Vel. máxima" />
         <Costo metros={24000} kmLitro={12} precioLitro={1.1} />
         <Texto style={estilos.nota}>Son datos ficticios. El ejemplo no usa tu ubicación ni aparece en tu historial.</Texto>
@@ -33,7 +34,7 @@ export default function PantallaViaje() {
 
   return (
     <Pantalla completa pie={<Boton titulo="Volver a Rutas" secundario alPulsar={() => router.dismissTo("/rutas")} />}>
-      <Texto accessibilityRole="header" style={estilos.titulo}>Registrar un viaje</Texto>
+      <Universo nombre="rutas" titulo="Registrar un viaje" />
       <Boton titulo="Con GPS" alPulsar={() => router.replace("/viaje?modo=gps")} />
       <Boton titulo="A mano" secundario alPulsar={() => router.replace("/viaje?modo=manual")} />
     </Pantalla>
@@ -60,7 +61,7 @@ function ViajeGuiado() {
     const medicion = viaje.sesion?.medicion;
     return (
       <Pantalla completa pie={<Boton titulo="Terminar viaje" compacto alPulsar={() => viaje.terminar()} />}>
-        <Texto accessibilityRole="header" style={estilos.titulo}>Viaje en curso</Texto>
+        <Universo nombre="rutas" titulo="Viaje en curso" />
         <Texto accessibilityLiveRegion="polite" style={estilos.correcto}>{viaje.estadoSenal}</Texto>
         <Lecturas metros={medicion?.metros ?? null} segundos={viaje.segundos} kmh={viaje.velocidadKmh} etiquetaVelocidad="Velocidad GPS" />
         <Texto style={estilos.nota}>Distancia GPS estimada. Si sales de la app, se detiene el registro.</Texto>
@@ -74,9 +75,8 @@ function ViajeGuiado() {
       <Boton titulo={viaje.fase === "permiso" ? "Esperando permiso…" : "Iniciar viaje"} bloqueado={viaje.fase === "permiso"} compacto alPulsar={() => void viaje.iniciar()} />
       <Boton titulo="Volver" secundario alPulsar={() => router.dismissTo("/rutas")} />
     </>}>
-      <Route color={tonos.enlace} size={48} />
-      <Texto accessibilityRole="header" style={estilos.titulo}>Registra tu recorrido</Texto>
-      <Texto style={estilos.bajada}>Usamos tu ubicación para estimar distancia y velocidad mientras tienes el viaje abierto.</Texto>
+      <Universo nombre="rutas" titulo="Registra tu recorrido"
+        bajada="Usamos tu ubicación para estimar distancia y velocidad mientras tienes el viaje abierto." />
       <Texto style={estilos.nota}>Inicia antes de salir. Al terminar, tú decides si guardas el resumen. Guarda el viaje antes de cerrar la app.</Texto>
       {!!viaje.aviso && <Texto accessibilityRole="alert" style={estilos.aviso}>{viaje.aviso}</Texto>}
       <Boton titulo="Registrar a mano" secundario bloqueado={viaje.fase === "permiso"} alPulsar={() => router.replace("/viaje?modo=manual")} />
@@ -104,9 +104,7 @@ function EditarViaje({ id }: { id: string }) {
 
   return (
     <Pantalla completa>
-      <Texto accessibilityRole="header" style={estilos.titulo}>
-        {fallo ? "No pudimos abrir este viaje" : viaje === null ? "No encontramos este viaje" : "Abriendo viaje…"}
-      </Texto>
+      <Universo nombre="rutas" titulo={fallo ? "No pudimos abrir este viaje" : viaje === null ? "No encontramos este viaje" : "Abriendo viaje…"} />
       {fallo && <Boton titulo="Volver a intentar" alPulsar={() => { marcarFallo(false); reintentar(intento + 1); }} />}
       <Boton titulo="Volver a Rutas" secundario alPulsar={() => router.dismissTo("/rutas")} />
     </Pantalla>
@@ -200,9 +198,7 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
     return (
       <Pantalla completa pie={<Boton titulo="Ver mis rutas" alPulsar={() => router.dismissTo("/rutas")} />}>
         <View style={local.confirmacion}><Check color={tonos.verde} size={44} strokeWidth={3} /></View>
-        <Texto accessibilityRole="header" accessibilityLiveRegion="polite" style={estilos.titulo}>
-          {registro ? "Cambios guardados" : "¡Viaje guardado!"}
-        </Texto>
+        <View accessibilityLiveRegion="polite"><Universo nombre="rutas" titulo={registro ? "Cambios guardados" : "¡Viaje guardado!"} /></View>
         <Texto style={estilos.bajada}>{nombre.trim()} está en tus rutas.</Texto>
       </Pantalla>
     );
@@ -211,23 +207,27 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={estilos.fondo}>
       <Pantalla completa>
-        <Texto accessibilityRole="header" style={estilos.titulo}>{registro ? "Editar viaje" : gps ? "Tu recorrido" : "Registrar a mano"}</Texto>
+        <Universo nombre="rutas" titulo={registro ? "Editar viaje" : gps ? "Tu recorrido" : "Registrar a mano"} />
         {!!aviso && <Texto accessibilityLiveRegion="polite" style={estilos.nota}>{aviso}</Texto>}
         {!!base?.parcial && <Texto style={estilos.nota}>Registro parcial. El costo solo cubre el tramo registrado.</Texto>}
         {gps && <Lecturas metros={metros} segundos={segundos} kmh={base.maximaKmh} etiquetaVelocidad="Vel. máxima GPS" />}
-        <Campo etiqueta="Nombre del viaje" valor={nombre} cambiar={cambiarNombre} ejemplo="Ej. A El Valle" maxLength={65} />
+        <Campo etiqueta="¿Cómo se llama este viaje?" ayuda="Un nombre para encontrarlo después, por ejemplo: A El Valle."
+          valor={nombre} cambiar={cambiarNombre} maximo={65} />
         {!gps && <>
-          <Campo etiqueta="Distancia en km" valor={km} cambiar={cambiarKm} decimal />
-          <Campo etiqueta="Duración en minutos" valor={minutos} cambiar={cambiarMinutos} decimal />
+          <Campo etiqueta="¿Cuántos km recorriste?" ayuda="La distancia de este viaje. Puedes guardar solo la duración si no la sabes."
+            valor={km} cambiar={cambiarKm} modo="decimal" maximo={16} />
+          <Campo etiqueta="¿Cuántos minutos duró?" ayuda="La duración del viaje, por ejemplo: 30. Puedes guardar solo la distancia."
+            valor={minutos} cambiar={cambiarMinutos} modo="decimal" maximo={16} />
         </>}
         <Costo metros={metros} kmLitro={kmLitro !== null && kmLitro >= 0.1 && kmLitro <= 1000 ? kmLitro : null}
           precioLitro={precioLitro !== null && precioLitro >= 0.01 && precioLitro <= 1000 ? precioLitro : null}
           parcial={base?.parcial} />
         <Boton titulo={detalles ? "Ocultar datos de combustible" : "Ajustar estimado"} secundario alPulsar={() => mostrarDetalles(!detalles)} />
         {detalles && <>
-          <Campo etiqueta="Rendimiento en km/L" valor={rendimiento} cambiar={cambiarRendimiento} ejemplo="Ej. 12" decimal />
-          <Campo etiqueta="Precio en dólares por litro" valor={precio} cambiar={cambiarPrecio} ejemplo="Ej. 1.10" decimal />
-          <Texto style={estilos.nota}>Usa el rendimiento de tu carro y el precio por litro de tu recibo.</Texto>
+          <Campo etiqueta="¿Cuántos km hace tu carro por litro?" ayuda="Tu rendimiento en km/L, por ejemplo: 12. Se usa para estimar el costo."
+            valor={rendimiento} cambiar={cambiarRendimiento} modo="decimal" maximo={16} />
+          <Campo etiqueta="¿Cuánto cuesta el litro de combustible?" ayuda="En dólares por litro, como dice el recibo, por ejemplo: 1.10."
+            valor={precio} cambiar={cambiarPrecio} modo="decimal" maximo={16} />
         </>}
         {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
         {salida ? <>
@@ -243,34 +243,6 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
   );
 }
 
-function Campo({ etiqueta, valor, cambiar, ejemplo, decimal, maxLength = 16 }: {
-  etiqueta: string;
-  valor: string;
-  cambiar: (valor: string) => void;
-  ejemplo?: string;
-  decimal?: boolean;
-  maxLength?: number;
-}) {
-  return (
-    <View style={local.campo}>
-      <Texto style={local.etiqueta}>{etiqueta}</Texto>
-      <TextInput
-        accessibilityLabel={etiqueta}
-        value={valor}
-        onChangeText={cambiar}
-        placeholder={ejemplo}
-        placeholderTextColor={tonos.secundario}
-        keyboardType={decimal ? "decimal-pad" : "default"}
-        maxLength={maxLength}
-        style={[estilos.texto, local.entrada]}
-      />
-    </View>
-  );
-}
-
 const local = crearEstilos(() => ({
-  campo: { gap: 6 },
-  etiqueta: { fontWeight: "800" },
-  entrada: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tonos.borde, padding: 10, backgroundColor: tonos.fondo },
   confirmacion: { width: 80, height: 80, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: tonos.verdeSuave },
 }));
