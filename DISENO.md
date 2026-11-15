@@ -58,6 +58,27 @@ Duolingo probó cuatro direcciones para sus pestañas y refinó jerarquía, tipo
 
 La app sigue el modo del teléfono. Los colores viven en `movil/src/tema.ts` con nombres por función (fondo, texto, acción, enlace…) y una versión clara y otra oscura de cada uno; nadie escribe un color fijo en una pantalla. Lenguaje de color por universo (Angel, 15 de noviembre): Garaje azul, Rutas verde, Recordatorios ámbar, IA magenta, cada uno con encabezado de su color para saber dónde estás, sin arcoíris. Las acciones globales (Registrar, botón principal) van en grafito. Los tipos de registro usan el color de su universo (combustible y kilometraje → Rutas; mantenimiento y reparación → Garaje). IA evita el violeta, cliché de las apps de IA. Base: una sección, un color, aplicado igual en todas partes y siempre con rótulo ([patrón de secciones con color](https://www.mit.edu/~jtidwell/language/color-coded_sections.html), [estudio de iconos con color, 2022](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.1040533/full)). `movil/pruebas/tema.test.mts` exige 4.5:1 en los pares de texto y de cada universo de texto en ambos modos. La barra nativa toma su color del sistema (Liquid Glass en iOS 26).
 
+## Mi garaje v2: narrativa y elementos gráficos (15 de noviembre de 2026)
+
+Angel probó la app y la encontró simplona y genérica: faltan elementos gráficos que acompañen y elementos transaccionales en la navegación. Dio el problema, no la solución. La solución es que **el carro sea el protagonista**, como el búho en Duolingo:
+
+1. **El carro en escena.** Una ilustración grande del carro según su carrocería (sedán, SUV, hatchback, pickup, coupé, convertible, MPV o familiar), pintada en el color que elija la persona. Va sobre un escenario del universo Garaje: piso con sombra suave y fondo azul con degradado sutil. Si hay foto propia, se puede alternar a la foto. Al guardar un registro, el carro hace un rebote corto (con movimiento reducido no se mueve).
+2. **Elegir el color.** De 10 a 12 muestras (blanco, negro, plata, gris, rojo, azul, verde, amarillo, naranja, vino y beige) en el alta, después del modelo, y en Editar carro. Se ve el cambio en vivo. Se guarda en el carro.
+3. **Panel de datos tipo bento** debajo del escenario:
+   - Kilometraje actual.
+   - Próximo servicio, con un anillo de progreso de los km o días que faltan.
+   - Gasto del mes.
+   - Consumo km/L, con la etiqueta «estimado» o «medido».
+   
+   Cada tarjeta lleva un icono en color de su universo y se toca para ir a su detalle. Si falta el dato, la tarjeta dice qué registrar para obtenerlo, en vez de mostrar un 0.
+4. **Siguiente acción visible** (Duolingo): una tarjeta destacada «Te toca…» con el recordatorio más próximo y su botón, o «Registra tu primera carga» si no hay datos.
+5. **Accesos rápidos transaccionales**: tres tarjetas ilustradas (cargar combustible, anotar km, servicio) que llevan directo al formulario.
+6. **Línea de tiempo con iconos** del color de su universo y la fecha agrupada («Esta semana», «Noviembre»).
+
+**Alta de carro**: marcas con insignia de iniciales en color (sin logos de terceros hasta revisar licencias); modelos ordenados por popularidad; la ilustración aparece en cuanto se elige el modelo; paso nuevo de color.
+
+**Datos**: catálogo combinado de VehiclesDB (CC BY 4.0, popularidad y carrocería, se atribuye) y Wikidata (CC0, cobertura de marcas chinas y de Latinoamérica). Si un modelo no tiene carrocería, se pregunta «¿Qué forma tiene?» con las siluetas. No hay fotos reales de todos los modelos con licencia abierta; las apps que las muestran pagan una API comercial.
+
 ## Valores visuales y movimiento
 
 | Elemento | Base del prototipo | Regla al extenderlo |
