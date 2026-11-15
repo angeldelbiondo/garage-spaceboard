@@ -20,7 +20,8 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 | Registrar | Botón que despliega los tipos de registro hacia arriba. |
 | Recordatorios | Por fecha o por km, con tono amable y periódico (presión de llantas una vez al mes). Un mantenimiento registrado actualiza el siguiente recordatorio. |
 | Rutas | Viajes automáticos, resumen semanal y combustible estimado. El consumo empieza con un estimado por modelo y motor, marcado como estimado, y se ajusta con las cargas reales de la persona. |
-| IA | Expediente del carro por voz o texto y consultas sobre el vehículo. Voz a texto en el teléfono. Tope de costo de API por suscriptor al mes. Sin enviar ubicación al proveedor. |
+| IA | Expediente del carro por voz o texto y consultas sobre el vehículo. Voz a texto en el teléfono. Tope de US$0.25 de API por suscriptor en cada ciclo de cobro (DeepSeek: unas 200–400 consultas con los supuestos de la investigación). Sin enviar ubicación al proveedor. |
+| Mascota | Un personaje propio de la app al estilo de Duolingo: acompaña confirmaciones, progreso y avisos sin interrumpir ni añadir ruido. |
 
 **Datos y privacidad.** Sin cuenta, sin servidor y sin base de datos propia en la versión 1. Los datos y fotos viven en el teléfono y se respaldan con el respaldo del sistema de la persona (iCloud en iOS; respaldo automático de Google en Android, límite de 25 MB por app) más un botón para exportar e importar el garaje. Comprobar la restauración en un teléfono antes de lanzar. La suscripción va atada a la cuenta de la tienda. La analítica es anónima, sin ubicación ni contenido de registros, declarada en la etiqueta de privacidad y desactivable. Revisión legal liviana antes de lanzar, porque el mercado es América en inglés, español y portugués.
 
@@ -28,7 +29,7 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 
 **Orden de construcción.** 1) Garaje, Registrar y Recordatorios en Expo Go. 2) Rutas con GPS en segundo plano (requiere Apple Developer y compilación propia). 3) IA con expediente y voz. 4) Notificaciones al estilo Duolingo sobre los datos anteriores. Cada paso se prueba con un grupo privado antes del siguiente.
 
-**Precio a evaluar.** US$3.99/mes. Con la comisión de 15% de pequeñas empresas y un tope de IA de US$0.50, quedan unos US$2.89 por suscriptor antes de impuestos; US$500/mes requieren unos 173 suscriptores.
+**Precio a evaluar.** US$3.99/mes. Con la comisión de 15% de pequeñas empresas y el tope de IA de US$0.25, quedan unos US$3.14 por suscriptor antes de impuestos; US$500/mes requieren unos 160 suscriptores.
 
 ## Cómo lo hizo o lo haría Duolingo
 
