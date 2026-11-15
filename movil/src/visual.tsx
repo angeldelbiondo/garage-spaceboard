@@ -34,13 +34,15 @@ export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
   );
 }
 
-export function Pantalla({ children, pie, completa }: PropsWithChildren<{
+export function Pantalla({ children, pie, completa, flotante }: PropsWithChildren<{
   pie?: ReactNode;
   completa?: boolean;
+  /** Deja espacio al final para que Registrar flotante no tape el último contenido. */
+  flotante?: boolean;
 }>) {
   return (
     <SafeAreaView edges={completa ? ["top", "right", "bottom", "left"] : ["top", "right", "left"]} style={estilos.fondo}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.contenido}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[estilos.contenido, flotante && { paddingBottom: 96 }]}>
         {children}
       </ScrollView>
       {pie && <View style={estilos.pie}>{pie}</View>}

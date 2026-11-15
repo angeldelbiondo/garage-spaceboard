@@ -16,7 +16,7 @@ export default function Recordatorios() {
   const visible = useIsFocused();
   if (!visible) return null;
   return (
-    <Pantalla>
+    <Pantalla flotante>
       <Texto accessibilityRole="header" style={estilos.titulo}>Recordatorios</Texto>
       {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
         <SelectorCarro />

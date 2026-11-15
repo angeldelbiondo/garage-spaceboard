@@ -29,7 +29,7 @@ export default function Rutas() {
   }, [db, intento]));
 
   return (
-    <Pantalla>
+    <Pantalla flotante>
       <Texto accessibilityRole="header" style={estilos.titulo}>Rutas</Texto>
       <View style={[estilos.tarjeta, { backgroundColor: tonos.suave, borderColor: tonos.suave }]}>
         <Route color={tonos.enlace} size={36} />

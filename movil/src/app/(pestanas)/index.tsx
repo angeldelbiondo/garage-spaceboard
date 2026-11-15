@@ -19,7 +19,7 @@ export default function Garaje() {
   const { activo, cargando, fallo, recargar } = useGaraje();
   if (!visible) return null;
   return (
-    <Pantalla>
+    <Pantalla flotante>
       <Texto accessibilityRole="header" style={estilos.titulo}>Mi garaje</Texto>
       {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
         <SelectorCarro />
