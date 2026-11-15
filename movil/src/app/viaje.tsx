@@ -8,7 +8,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from "rea
 import { esquemaViaje, guardarViaje, leerViaje, type Viaje } from "../rutas/datos";
 import { Costo, Lecturas } from "../rutas/resumen";
 import { useSeguimiento } from "../rutas/seguimiento";
-import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 
 type Borrador = Pick<Viaje, "inicioMs" | "segundos" | "metros" | "maximaKmh" | "origen" | "parcial">;
 
@@ -268,9 +268,9 @@ function Campo({ etiqueta, valor, cambiar, ejemplo, decimal, maxLength = 16 }: {
   );
 }
 
-const local = StyleSheet.create({
+const local = crearEstilos(() => ({
   campo: { gap: 6 },
   etiqueta: { fontWeight: "800" },
-  entrada: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: "#777777", padding: 10, backgroundColor: tonos.blanco },
+  entrada: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tonos.borde, padding: 10, backgroundColor: tonos.fondo },
   confirmacion: { width: 80, height: 80, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: tonos.verdeSuave },
-});
+}));

@@ -11,7 +11,7 @@ import {
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, Opcionales, useLectura } from "../garaje-ui";
-import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 
 const dineroTexto = (costo: number | null | undefined) => costo == null ? "" : (costo / 100).toFixed(2);
 
@@ -230,11 +230,11 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
   );
 }
 
-const local = StyleSheet.create({
+const local = crearEstilos(() => ({
   rotulo: { fontWeight: "800" },
   fila: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   trabajo: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: tonos.linea },
-  entrada: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: "#777777", paddingHorizontal: 10 },
-  monto: { width: 104, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 10, borderWidth: 1, borderColor: "#777777", paddingHorizontal: 10 },
+  entrada: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: tonos.borde, paddingHorizontal: 10 },
+  monto: { width: 104, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 10, borderWidth: 1, borderColor: tonos.borde, paddingHorizontal: 10 },
   quitar: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-});
+}));

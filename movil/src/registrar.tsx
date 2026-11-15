@@ -4,7 +4,7 @@ import { Bell, Droplet, Fuel, Gauge, Plus, Wrench } from "lucide-react-native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useGaraje } from "./garaje-contexto";
-import { Texto, tonos } from "./visual";
+import { crearEstilos, paletas, Texto, tonos } from "./visual";
 
 /*
  * Registrar como menú del botón (FAB menu de Material 3): se abre desde el mismo botón, pegado a la
@@ -91,7 +91,7 @@ export function Registrar() {
           accessibilityHint={activo ? "Abre los tipos de registro" : "Agrega tu primer carro"}
           accessibilityState={{ expanded: false, disabled: cargando || fallo }} disabled={cargando || fallo} onPress={mostrar}
           style={({ pressed }) => [local.boton, pressed && local.presionado, (cargando || fallo) && { opacity: 0.58 }]}>
-          <Plus color={tonos.grafito} size={22} strokeWidth={3} />
+          <Plus color={tonos.sobreAccion} size={22} strokeWidth={3} />
           <Texto style={local.etiqueta}>Registrar</Texto>
         </Pressable>
       </View>
@@ -119,7 +119,7 @@ export function Registrar() {
                   }}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${titulo} en ${activo.apodo}`} onPress={() => elegir(tipo)}
                       style={({ pressed }) => [local.opcion, pressed && local.presionado]}>
-                      <View style={local.icono}><Icono color={tonos.enlace} size={20} strokeWidth={2.5} /></View>
+                      <View style={[local.icono, { backgroundColor: tonos.suave }]}><Icono color={tonos[tipo]} size={20} strokeWidth={2.5} /></View>
                       <Texto style={local.opcionTexto}>{titulo}</Texto>
                     </Pressable>
                   </Animated.View>
@@ -131,7 +131,7 @@ export function Registrar() {
               <Pressable accessibilityRole="button" accessibilityLabel="Cerrar opciones de registro" accessibilityState={{ expanded: true }}
                 onPress={cerrar} style={[local.boton, { flex: 1 }]}>
                 <Animated.View style={{ transform: [{ rotate: giro.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "135deg"] }) }] }}>
-                  <Plus color={tonos.grafito} size={22} strokeWidth={3} />
+                  <Plus color={tonos.sobreAccion} size={22} strokeWidth={3} />
                 </Animated.View>
                 <View>
                   <Animated.Text style={[local.etiqueta, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
@@ -155,23 +155,23 @@ const sombra = Platform.select({
   default: { shadowColor: "#292929", shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
 });
 
-const local = StyleSheet.create({
+const local = crearEstilos(() => ({
   ancla: { alignSelf: "flex-end" },
   boton: {
     minHeight: 56, minWidth: 148, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
-    borderRadius: 18, borderWidth: 1, borderBottomWidth: 5, borderColor: tonos.relieve, backgroundColor: tonos.naranja, paddingHorizontal: 18,
+    borderRadius: 18, borderWidth: 1, borderBottomWidth: 5, borderColor: tonos.relieve, backgroundColor: tonos.accion, paddingHorizontal: 18,
   },
   presionado: { transform: [{ translateY: 2 }], borderBottomWidth: 3 },
-  etiqueta: { color: tonos.grafito, fontFamily: "Nunito", fontWeight: "900", fontSize: 16, textAlign: "center" },
+  etiqueta: { color: tonos.sobreAccion, fontFamily: "Nunito", fontWeight: "900", fontSize: 16, textAlign: "center" },
   clon: { position: "absolute", borderRadius: 18 },
   columna: { position: "absolute", left: 0, top: 0, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
   velo: { backgroundColor: "rgba(18, 18, 18, 0.68)" },
-  contexto: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: tonos.grafito, maxWidth: 240 },
-  contextoTexto: { color: tonos.blanco, fontWeight: "800", fontSize: 14 },
+  contexto: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: paletas.claro.texto, maxWidth: 240 },
+  contextoTexto: { color: paletas.claro.fondo, fontWeight: "800", fontSize: 14 },
   opcion: {
     width: 210, minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 8, paddingRight: 18,
-    borderRadius: 999, borderWidth: 1, borderBottomWidth: 3, borderColor: tonos.linea, backgroundColor: tonos.blanco, ...sombra,
+    borderRadius: 999, borderWidth: 1, borderBottomWidth: 3, borderColor: tonos.linea, backgroundColor: tonos.fondo, ...sombra,
   },
   icono: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tonos.suave },
   opcionTexto: { fontWeight: "900", fontSize: 16 },
-});
+}));

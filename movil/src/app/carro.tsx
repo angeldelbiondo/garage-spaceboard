@@ -11,7 +11,7 @@ import {
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Editor, EstadoLectura, Fila, Opcion, Opciones, useLectura } from "../garaje-ui";
-import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 
 /*
  * Agregar un carro, una pregunta por pantalla como la incorporación de Duolingo: marca → modelo → año →
@@ -191,7 +191,7 @@ function Pregunta({ paso, nuevo, titulo, ayuda, atras, pie, children }: PropsWit
     <Pantalla completa pie={pie}>
       <View style={local.barra}>
         <Pressable accessibilityRole="button" accessibilityLabel={nuevo ? "Atrás" : "Volver al resumen"} onPress={atras} hitSlop={8} style={local.atras}>
-          <ArrowLeft color={tonos.grafito} size={24} />
+          <ArrowLeft color={tonos.texto} size={24} />
         </Pressable>
         {nuevo && <View role="progressbar" aria-label={`Paso ${numero} de ${orden.length}`}
           aria-valuemin={0} aria-valuemax={orden.length} aria-valuenow={numero} style={local.progreso}>
@@ -253,11 +253,11 @@ function PasoModelo({ nuevo, marca, atras, elegir }: {
   );
 }
 
-const local = StyleSheet.create({
+const local = crearEstilos(() => ({
   barra: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   atras: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -10 },
   progreso: { flex: 1, height: 14, borderRadius: 7, backgroundColor: tonos.linea, overflow: "hidden" },
-  relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.naranja },
+  relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.accion },
   rotulo: { fontWeight: "800" },
   exito: { width: 62, height: 62, borderRadius: 20, backgroundColor: tonos.verdeSuave, alignItems: "center", justifyContent: "center" },
-});
+}));

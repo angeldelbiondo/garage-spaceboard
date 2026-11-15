@@ -1,12 +1,25 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextProps } from "react-native";
+import { Appearance, Pressable, ScrollView, StyleSheet, Text, View, type ColorSchemeName, type ImageStyle, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export const tonos = {
-  blanco: "#FFFFFF", grafito: "#292929", secundario: "#626262", linea: "#E3E3E3",
-  naranja: "#FF9600", relieve: "#B75C00", enlace: "#984300", suave: "#FFF1DC",
-  verde: "#326B19", verdeSuave: "#E9F6DF", error: "#B52A27",
-};
+import { paletas, type Tonos } from "./tema";
+export { paletas, type Tonos };
+
+let esquema: keyof typeof paletas = Appearance.getColorScheme() === "dark" ? "oscuro" : "claro";
+/** La raíz llama esto al cambiar el modo del teléfono y vuelve a montar la app. */
+export function fijarEsquema(modo: ColorSchemeName | null) {
+  esquema = modo === "dark" ? "oscuro" : "claro";
+}
+
+// ponytail: los tonos leen el esquema al usarse; un cambio de modo con la app abierta la vuelve a montar
+// (se pierde la navegación abierta). Cambiar a un contexto de tema si eso molesta.
+export const tonos = new Proxy({} as Tonos, { get: (_, clave: keyof Tonos) => paletas[esquema][clave] });
+
+/** Como StyleSheet.create, pero se rehace con los tonos del modo actual. */
+export function crearEstilos<T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(fabrica: () => T): T {
+  const hechas: Partial<Record<keyof typeof paletas, T>> = {};
+  return new Proxy({} as T, { get: (_, clave) => (hechas[esquema] ??= StyleSheet.create(fabrica()))[clave as keyof T] });
+}
 
 export function Texto({ style, ...props }: TextProps) {
   return <Text {...props} style={[estilos.texto, style]} />;
@@ -50,11 +63,11 @@ export function Pantalla({ children, pie, completa, flotante }: PropsWithChildre
   );
 }
 
-export const estilos = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: tonos.blanco },
+export const estilos = crearEstilos(() => ({
+  fondo: { flex: 1, backgroundColor: tonos.fondo },
   contenido: { width: "100%", maxWidth: 520, alignSelf: "center", padding: 20, paddingBottom: 24, gap: 16 },
   pie: { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
-  texto: { color: tonos.grafito, fontFamily: "Nunito", fontSize: 16 },
+  texto: { color: tonos.texto, fontFamily: "Nunito", fontSize: 16 },
   titulo: { fontSize: 34, fontWeight: "900", letterSpacing: -1, lineHeight: 39 },
   bajada: { color: tonos.secundario, fontSize: 16, lineHeight: 23 },
   subtitulo: { fontSize: 21, fontWeight: "800" },
@@ -64,13 +77,13 @@ export const estilos = StyleSheet.create({
   tarjeta: { padding: 16, borderRadius: 20, borderWidth: 2, borderColor: tonos.linea, gap: 8 },
   boton: {
     minHeight: 52, alignItems: "center", justifyContent: "center", borderRadius: 16,
-    borderWidth: 1, borderBottomWidth: 5, borderColor: tonos.relieve, backgroundColor: tonos.naranja,
+    borderWidth: 1, borderBottomWidth: 5, borderColor: tonos.relieve, backgroundColor: tonos.accion,
     paddingVertical: 10, paddingHorizontal: 18,
   },
   compacto: { alignSelf: "flex-end", minHeight: 56, minWidth: 148 },
-  botonSecundario: { backgroundColor: tonos.blanco, borderColor: tonos.linea, borderBottomWidth: 3 },
-  etiqueta: { fontWeight: "900", textAlign: "center", fontSize: 16 },
+  botonSecundario: { backgroundColor: tonos.fondo, borderColor: tonos.linea, borderBottomWidth: 3 },
+  etiqueta: { color: tonos.sobreAccion, fontWeight: "900", textAlign: "center", fontSize: 16 },
   etiquetaSecundaria: { color: tonos.enlace },
   presionado: { opacity: 0.82 },
   bloqueado: { opacity: 0.58 },
-});
+}));

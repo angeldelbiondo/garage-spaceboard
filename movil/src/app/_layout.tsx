@@ -3,10 +3,10 @@ import { useFonts } from "expo-font";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View, useColorScheme } from "react-native";
 import { iniciarDatos } from "../datos/garaje";
 import { GarajeProvider } from "../garaje-contexto";
-import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
+import { Boton, Pantalla, Texto, estilos, fijarEsquema, tonos } from "../visual";
 
 function Carga() {
   return (
@@ -28,15 +28,17 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function Layout() {
+  const modo = useColorScheme();
+  fijarEsquema(modo);
   const [fuenteLista, errorFuente] = useFonts({ Nunito: require("../../assets/nunito.ttf") });
   if (!fuenteLista && !errorFuente) return <Carga />;
 
   return (
     <Suspense fallback={<Carga />}>
-      <SQLiteProvider databaseName="garaje.db" onInit={iniciarDatos} useSuspense>
+      <SQLiteProvider key={modo ?? "claro"} databaseName="garaje.db" onInit={iniciarDatos} useSuspense>
         <GarajeProvider>
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tonos.blanco } }}>
+          <StatusBar style="auto" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tonos.fondo } }}>
             <Stack.Screen name="(pestanas)" />
             <Stack.Screen name="viaje" />
           </Stack>

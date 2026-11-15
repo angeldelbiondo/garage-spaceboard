@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter, type Href } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { Check, ChevronRight } from "lucide-react-native";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { Boton, Pantalla, Texto, estilos, tonos } from "./visual";
+import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos } from "./visual";
 import { useGaraje } from "./garaje-contexto";
 import { fechaDMA, fechaLegible, hoyLocal, leerFechaDMA, sumarDias } from "./datos/bitacora";
 
@@ -209,14 +209,14 @@ export function Editor({ titulo, subtitulo, destino = "/", guardar, borrar, adve
   );
 }
 
-const local = StyleSheet.create({
+const local = crearEstilos(() => ({
   grupo: { gap: 8 },
   opciones: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  campo: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: "#777777", padding: 10 },
+  campo: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tonos.borde, padding: 10 },
   grande: { fontSize: 28, fontWeight: "800", minHeight: 60 },
   rotulo: { fontWeight: "800" },
   opcion: { padding: 10, minHeight: 44, justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
   activa: { borderColor: tonos.enlace, backgroundColor: tonos.suave },
   fila: { minHeight: 56, padding: 12, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: 1, borderBottomColor: tonos.linea },
   exito: { width: 62, height: 62, borderRadius: 20, backgroundColor: tonos.verdeSuave, alignItems: "center", justifyContent: "center" },
-});
+}));

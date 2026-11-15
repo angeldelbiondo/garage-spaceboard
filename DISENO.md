@@ -54,6 +54,10 @@ Verificación en Chromium y WebKit: contraste de Registrar 6.66:1, botón compac
 
 Duolingo probó cuatro direcciones para sus pestañas y refinó jerarquía, tipografía y espacio. Su equipo evaluó qué propósito cumplía cada ilustración y revisó el resultado con superposiciones de diseño y pruebas internas en dispositivos. Apple recomienda que la incorporación sea breve y opcional cuando haga falta. [Rediseño de Duolingo](https://blog.duolingo.com/core-tabs-redesign/) · [Incorporación según Apple](https://developer.apple.com/design/human-interface-guidelines/onboarding)
 
+## Tema claro y oscuro (15 de noviembre de 2026)
+
+La app sigue el modo del teléfono. Los colores viven en `movil/src/tema.ts` con nombres por función (fondo, texto, acción, enlace…) y una versión clara y otra oscura de cada uno; nadie escribe un color fijo en una pantalla. Cada tipo de registro tiene su color (combustible, kilometraje, mantenimiento, reparación, recordatorio), provisional hasta la paleta que elija Angel: él descartó el naranja como identidad y pidió un lenguaje de color por función, como la referencia Habitz. `movil/pruebas/tema.test.mts` exige 4.5:1 en 26 pares de texto en ambos modos. La barra nativa toma su color del sistema (Liquid Glass en iOS 26).
+
 ## Valores visuales y movimiento
 
 | Elemento | Base del prototipo | Regla al extenderlo |

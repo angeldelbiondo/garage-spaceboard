@@ -9,11 +9,11 @@ export default function Pestanas() {
     <Tabs
       screenOptions={{
         headerShown: false, tabBarActiveTintColor: tonos.enlace, tabBarInactiveTintColor: tonos.secundario,
-        tabBarActiveBackgroundColor: tonos.suave, tabBarStyle: { minHeight: 64, backgroundColor: tonos.blanco },
+        tabBarActiveBackgroundColor: tonos.suave, tabBarStyle: { minHeight: 64, backgroundColor: tonos.fondo },
         tabBarLabelStyle: { fontFamily: "Nunito", fontWeight: "800", fontSize: 12 },
       }}
       tabBar={(props) => (
-        <View style={{ backgroundColor: tonos.blanco }}>
+        <View style={{ backgroundColor: tonos.fondo }}>
           <View style={estilos.pie}>
             <Registrar />
           </View>

@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { paletas } from "../src/tema.ts";
+
+// Contraste WCAG 2.2: texto normal ≥ 4.5:1.
+function luminancia(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contraste = (a: string, b: string) => {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+
+test("claro y oscuro tienen los mismos tonos y texto legible", () => {
+  assert.deepEqual(Object.keys(paletas.oscuro).sort(), Object.keys(paletas.claro).sort());
+  for (const [modo, t] of Object.entries(paletas)) {
+    const pares: [string, string, string][] = [
+      ["texto/fondo", t.texto, t.fondo], ["secundario/fondo", t.secundario, t.fondo], ["enlace/fondo", t.enlace, t.fondo],
+      ["sobreAccion/accion", t.sobreAccion, t.accion], ["verde/fondo", t.verde, t.fondo], ["error/fondo", t.error, t.fondo],
+      ["texto/suave", t.texto, t.suave], ["enlace/suave", t.enlace, t.suave],
+      ...(["combustible", "odometro", "mantenimiento", "reparacion", "recordatorio"] as const)
+        .map((k) => [`${k}/suave`, t[k], t.suave] as [string, string, string]),
+    ];
+    for (const [nombre, a, b] of pares) {
+      assert.ok(contraste(a, b) >= 4.5, `${modo} ${nombre}: ${contraste(a, b).toFixed(2)}:1`);
+    }
+  }
+});

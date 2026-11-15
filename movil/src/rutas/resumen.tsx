@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { dinero } from "../datos/bitacora";
-import { Texto, estilos, tonos } from "../visual";
+import { crearEstilos, Texto, estilos, tonos } from "../visual";
 import { estimarCombustible } from "./medicion";
 
 export const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 2 });
@@ -58,9 +58,9 @@ export function Costo({ metros, kmLitro, precioLitro, parcial }: {
   );
 }
 
-const local = StyleSheet.create({
+const local = crearEstilos(() => ({
   lecturas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   metrica: { flexGrow: 1, flexBasis: 87, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 16, backgroundColor: tonos.suave },
   cifra: { fontSize: 22, fontWeight: "900", fontVariant: ["tabular-nums"] },
   costo: { backgroundColor: tonos.suave, borderColor: tonos.suave },
-});
+}));
