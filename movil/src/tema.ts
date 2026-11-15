@@ -11,6 +11,10 @@
 type Universo = { color: string; sobre: string; suave: string; tinta: string };
 type Universos = Record<"garaje" | "rutas" | "recordatorios" | "ia", Universo>;
 
+// Pintura de las ilustraciones, sin texto superpuesto. Los rótulos usan texto/fondo.
+const pinturas = { blanco: "#F5F6FA", negro: "#343A48", plata: "#B9C5D4", gris: "#69788D", rojo: "#EB565D", azul: "#4D87ED", verde: "#4DAB87", amarillo: "#F4CF53", naranja: "#F29949", vino: "#963F64", beige: "#D5BE9C" };
+const dibujo = { contorno: "#263B54", vidrio: "#BEE8F3", brillo: "#FFFFFF", llanta: "#273348", rin: "#DCE6F2", luz: "#FFF3B5", trasera: "#E94E62", sombra: "#142F50" };
+
 const universosClaro: Universos = {
   garaje: { color: "#2F62D6", sobre: "#FFFFFF", suave: "#E4ECFC", tinta: "#2554C0" },
   rutas: { color: "#167F55", sobre: "#FFFFFF", suave: "#DDF3E9", tinta: "#11704A" },
@@ -34,6 +38,8 @@ const claro = {
   mantenimiento: universosClaro.garaje.tinta, reparacion: universosClaro.garaje.tinta,
   recordatorio: universosClaro.recordatorios.tinta,
   universos: universosClaro,
+  pinturas, dibujo,
+  escena: { cielo: "#D8E9FF", fondo: "#EDF4FF", piso: "#C9DDFA", linea: "#A7C5EF" },
 };
 export type Tonos = typeof claro;
 const oscuro: Tonos = {
@@ -46,6 +52,8 @@ const oscuro: Tonos = {
   mantenimiento: universosOscuro.garaje.tinta, reparacion: universosOscuro.garaje.tinta,
   recordatorio: universosOscuro.recordatorios.tinta,
   universos: universosOscuro,
+  pinturas, dibujo,
+  escena: { cielo: "#182C4C", fondo: "#1C2740", piso: "#243C5C", linea: "#395676" },
 };
 export const paletas = { claro, oscuro };
 export type NombreUniverso = keyof Universos;

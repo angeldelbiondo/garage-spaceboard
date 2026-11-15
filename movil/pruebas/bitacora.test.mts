@@ -7,7 +7,7 @@ import {
 } from "../src/datos/bitacora.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
-const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", foto: null });
+const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", foto: null, color: "plata", carroceria: null, kmLitroEstimado: null });
 const archivo = "d9704334-9c58-4e59-a35a-713dcabb85d9.png";
 const servicio: DetalleEvento = {
   id: "servicio", carroId: "A", tipo: "mantenimiento", fecha: "2026-11-14", odometro: 25000,
@@ -96,6 +96,11 @@ test("un carro nuevo guarda sus km de hoy junto con él, y cada registro pide lo
     assert.equal(await odometroActual(db, "C"), 18250);
     assert.equal((await leerEventos(db, "C"))[0].tipo, "odometro");
     assert.equal((await leerCarros(db))[0].combustible, "gasolina");
+    await guardarCarro(db, { ...changan, color: "vino", carroceria: "suv" }, true);
+    assert.equal((await leerCarros(db))[0].color, "vino");
+    assert.equal((await leerCarros(db))[0].carroceria, "suv");
+    await assert.rejects(guardarCarro(db, { ...changan, color: "inventado" as never }, true), /color/);
+    await assert.rejects(guardarCarro(db, { ...changan, carroceria: "bus" as never }, true), /forma/);
 
     // Si los km no son válidos no queda un carro a medias.
     await assert.rejects(guardarCarro(db, { ...changan, id: "D" }, false, -5), /km del tablero/);

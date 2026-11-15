@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from "expo-sqlite";
+import { carrocerias, coloresCarro } from "./apariencia.ts";
 
 /*
  * Modelo de datos de la versión 1 (decidido el 14 de noviembre de 2026, PLAN-INICIO.md).
@@ -109,6 +110,10 @@ const migraciones = [
      resumen TEXT NOT NULL
    );`,
   version2,
+  `ALTER TABLE carros ADD COLUMN color TEXT NOT NULL DEFAULT 'plata'
+     CHECK (color IN (${Object.keys(coloresCarro).map((c) => `'${c}'`).join(",")}));
+   ALTER TABLE carros ADD COLUMN carroceria TEXT
+     CHECK (carroceria IS NULL OR carroceria IN (${Object.keys(carrocerias).map((c) => `'${c}'`).join(",")}));`,
 ];
 
 export async function iniciarDatos(db: SQLiteDatabase) {

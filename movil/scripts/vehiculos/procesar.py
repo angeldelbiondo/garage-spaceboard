@@ -1,4 +1,5 @@
-# Convierte el crudo de Wikidata (CC0) en marcas → modelos compactos para la app.
+# Convierte el crudo de Wikidata (CC0) a scripts/vehiculos/wikidata.json.
+# Después ejecutar node scripts/vehiculos/combinar.mts para generar el catálogo empaquetado.
 import json, re, sys, unicodedata, collections
 D = sys.argv[1]; SALIDA = sys.argv[2]
 cargar = lambda n: json.load(open(f"{D}/crudo.json.{n}.json", encoding="utf-8"))

@@ -1,0 +1,9 @@
+{
+  "version": "2026.11.10",
+  "huellas": {
+    "dist/vehicles.min.json": "4d6ec53bebb41a2d60840a74e9987c053069660eb0cabf5a6b5caff299127d9a",
+    "catalog/car/models.json": "53a28b4b0f942249efa40c607cd03476cb1dbfd81a0611607e9c2c78d07a4f26",
+    "catalog/car/makes.json": "814b5c987f57594fbdebf6b7ee4c1277def581f55c96412b2461e68f23968873",
+    "ATTRIBUTION.md": "47edb850ed4ff02f5c9d8de3efcdd314d7a0162b1067e1c15ca07b956acccf60"
+  }
+}

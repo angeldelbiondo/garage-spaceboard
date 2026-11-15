@@ -1,11 +1,13 @@
 /*
  * Catálogo de marcas y modelos para agregar un carro.
- * Datos: vehiculos.json, generado desde Wikidata (CC0) con scripts/vehiculos/. Wikidata no cubre todo
- * (DFSK, por ejemplo, no tiene modelos), por eso la app siempre permite escribir la marca o el modelo.
+ * Datos: VehiclesDB (CC BY 4.0) + Wikidata (CC0), regenerables con scripts/vehiculos/.
+ * Se conserva el orden del paquete: deciles de VehiclesDB primero, resto alfabético.
+ * Ninguna fuente cubre todo; la app siempre permite escribir la marca o el modelo.
  */
-export type ModeloCrudo = [nombre: string, desde?: number | null, hasta?: number | null, alias?: string];
-export type DatosVehiculos = { fuente: string; marcas: [marca: string, modelos: ModeloCrudo[]][] };
-export type Modelo = { nombre: string; desde: number | null; hasta: number | null; alias: string[] };
+import type { Carroceria } from "./apariencia.ts";
+export type ModeloCrudo = [nombre: string, desde?: number | null, hasta?: number | null, alias?: string | null, carroceria?: Carroceria];
+export type DatosVehiculos = { fuente: string; marcas: [marca: string, modelos: ModeloCrudo[]][]; aliasMarcas?: Record<string, string[]> };
+export type Modelo = { nombre: string; desde: number | null; hasta: number | null; alias: string[]; carroceria: Carroceria | null };
 
 // Lista curada de marcas comunes en Panamá y la región; se muestran primero y sin buscar.
 export const marcasPopulares = [
@@ -38,7 +40,7 @@ export function crearCatalogo(datos: DatosVehiculos) {
   function buscarMarcas(busqueda: string, limite = 40) {
     if (!normalizar(busqueda)) return populares;
     return [...marcas.keys()]
-      .map((marca) => [marca, coincide(busqueda, marca) + (populares.includes(marca) ? 0.5 : 0)] as const)
+      .map((marca) => [marca, coincide(busqueda, marca, ...(datos.aliasMarcas?.[marca] ?? [])) + (populares.includes(marca) ? 0.5 : 0)] as const)
       .filter(([, puntos]) => puntos >= 1)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, limite)
@@ -46,8 +48,8 @@ export function crearCatalogo(datos: DatosVehiculos) {
   }
 
   function modelosDe(marca: string): Modelo[] {
-    return (marcas.get(marca) ?? []).map(([nombre, desde = null, hasta = null, alias = ""]) => ({
-      nombre, desde, hasta, alias: alias ? alias.split("|") : [],
+    return (marcas.get(marca) ?? []).map(([nombre, desde = null, hasta = null, alias = "", carroceria = null]) => ({
+      nombre, desde, hasta, alias: alias ? alias.split("|") : [], carroceria,
     }));
   }
 

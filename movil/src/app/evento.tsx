@@ -34,7 +34,7 @@ const trabajosComunes = [
 ];
 
 export default function RutaEvento() {
-  const { id, carroId, tipo } = useLocalSearchParams<{ id?: string; carroId: string; tipo?: TipoEvento }>();
+  const { id, carroId, tipo, avisoId } = useLocalSearchParams<{ id?: string; carroId: string; tipo?: TipoEvento; avisoId?: string }>();
   const db = useSQLiteContext();
   const { carros, cargando, fallo, recargar } = useGaraje();
   const carro = carros.find((item) => item.id === carroId);
@@ -54,15 +54,16 @@ export default function RutaEvento() {
     <Texto style={estilos.aviso}>Este registro ya no está en tu garaje.</Texto>
   </Pantalla>;
 
-  return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} avisos={avisos} />;
+  return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} avisos={avisos} avisoId={avisoId} />;
 }
 
 type Trabajo = { clave: string; descripcion: string; costo: string; propio: boolean };
 
-function FormularioEvento({ carro, tipo, evento, avisos }: {
-  carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; avisos: Aviso[];
+function FormularioEvento({ carro, tipo, evento, avisos, avisoId }: {
+  carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; avisos: Aviso[]; avisoId?: string;
 }) {
   const db = useSQLiteContext();
+  const { celebrar } = useGaraje();
   const [id] = useState(() => evento?.id ?? randomUUID());
   const [fecha, cambiarFecha] = useState(() => evento?.fecha ?? hoyLocal());
   const [titulo, cambiarTitulo] = useState(evento?.titulo ?? "");
@@ -70,7 +71,7 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
   const [odometro, cambiarOdometro] = useState(evento?.odometro?.toString() ?? "");
   const [litros, cambiarLitros] = useState(evento?.litros?.toString() ?? "");
   const [lleno, cambiarLleno] = useState(evento?.lleno ?? null);
-  const [recordatorioId, cambiarAviso] = useState(evento?.recordatorioId ?? null);
+  const [recordatorioId, cambiarAviso] = useState(evento?.recordatorioId ?? avisos.find((a) => a.id === avisoId)?.id ?? null);
   const [trabajos, cambiarTrabajos] = useState<Trabajo[]>(() => (evento?.items ?? []).map((item, i) => ({
     clave: String(i), descripcion: item.descripcion, costo: dineroTexto(item.costo), propio: true,
   })));
@@ -109,6 +110,7 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
           titulo: tipo === "mantenimiento" ? resumirTrabajos(items) : titulo.trim() || null,
           odometro: cantidad(odometro), costo: centavos(costo), litros: cantidad(litros, 3), lleno, recordatorioId, items, fotos: archivos,
         }, Boolean(evento)));
+        celebrar(carro.id);
         return { titulo: evento ? "Cambios guardados" : "¡Registro guardado!",
           detalle: `Lo encuentras en la línea de tiempo de ${carro.apodo}.`, limpiar };
       }}

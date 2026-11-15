@@ -3,7 +3,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { ArrowLeft, Check } from "lucide-react-native";
 import { useCallback, useState, type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { CarroIlustrado } from "../carro-ilustrado";
+import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "../datos/apariencia";
 import { borrarCarro, cantidad, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
 import {
   aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, type DatosVehiculos, type Modelo,
@@ -14,14 +16,14 @@ import { Campo, Editor, EstadoLectura, Fila, Opcion, Opciones, useLectura } from
 import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "../visual";
 
 /*
- * Agregar un carro, una pregunta por pantalla como la incorporación de Duolingo: marca → modelo → año →
- * motor → km de hoy. Tocar una opción avanza. Editar abre un resumen y cada fila vuelve a su pregunta.
+ * Una pregunta por pantalla: marca → modelo → forma si falta → color → año → motor → km.
+ * Editar abre un resumen y cada fila vuelve a su pregunta.
  */
 let catalogo: ReturnType<typeof crearCatalogo> | undefined;
 const leerCatalogo = () => (catalogo ??= crearCatalogo(require("../datos/vehiculos.json") as DatosVehiculos));
 
-type Paso = "marca" | "modelo" | "anio" | "motor" | "km" | "resumen";
-const orden: Paso[] = ["marca", "modelo", "anio", "motor", "km"];
+type Paso = "marca" | "modelo" | "forma" | "color" | "anio" | "motor" | "km" | "resumen";
+const orden: Paso[] = ["marca", "modelo", "forma", "color", "anio", "motor", "km"];
 
 export default function RutaCarro() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -47,6 +49,10 @@ function Asistente({ carro }: { carro?: Carro }) {
   const [marca, ponerMarca] = useState(carro?.marca ?? "");
   const [modelo, ponerModelo] = useState(carro?.modelo ?? "");
   const [rango, ponerRango] = useState<Modelo | null>(null);
+  const [carroceria, ponerCarroceria] = useState<Carroceria | null>(carro?.carroceria ?? null);
+  const [color, ponerColor] = useState<ColorCarro>(carro?.color ?? "plata");
+  const [necesitaForma, pedirForma] = useState(!carro?.carroceria);
+  const pasos = orden.filter((p) => p !== "forma" || necesitaForma);
   const [anio, ponerAnio] = useState<number | null>(carro?.anio ?? null);
   const [combustible, ponerCombustible] = useState<Combustible>(carro?.combustible ?? "gasolina");
   const motorInicial = leerMotor(carro?.motor ?? null);
@@ -62,14 +68,15 @@ function Asistente({ carro }: { carro?: Carro }) {
 
   const motor = combustible === "electrico" ? null : motorTexto(litros, turbo);
   const datos = (foto: string | null): Carro => ({
-    id, marca: marca.trim() || null, modelo: modelo.trim() || null, anio, motor, combustible, foto,
+    id, marca: marca.trim() || null, modelo: modelo.trim() || null, anio, motor, combustible, foto, color, carroceria,
+    kmLitroEstimado: carro?.kmLitroEstimado ?? null,
     apodo: apodo.trim() || nombreSugerido(marca.trim(), modelo.trim()) || carro?.apodo || "Mi carro",
   });
-  const siguiente = (actual: Paso) => ir(nuevo ? orden[orden.indexOf(actual) + 1] : "resumen");
+  const siguiente = (actual: Paso) => ir(nuevo ? pasos[pasos.indexOf(actual) + 1] : "resumen");
   const atras = (actual: Paso) => {
     if (!nuevo) return ir("resumen");
     if (actual === "marca") return router.back();
-    ir(orden[orden.indexOf(actual) - 1]);
+    ir(pasos[pasos.indexOf(actual) - 1]);
   };
 
   async function guardarNuevo(conKm: boolean) {
@@ -91,28 +98,59 @@ function Asistente({ carro }: { carro?: Carro }) {
   if (listo) return (
     <Pantalla completa pie={<Boton titulo="Ir a mi garaje" alPulsar={() => router.dismissTo("/")} />}>
       <View style={local.exito}><Check size={30} color={tonos.verde} /></View>
+      <CarroIlustrado carroceria={carroceria} color={color} tamano={260} />
       <Texto accessibilityRole="header" style={estilos.titulo}>¡Listo!</Texto>
       <Texto style={estilos.correcto}>{datos(null).apodo} ya está en tu garaje.</Texto>
       <Texto style={estilos.bajada}>Usa Registrar para anotar su próxima carga o mantenimiento. La foto del carro la agregas desde Editar carro.</Texto>
     </Pantalla>
   );
 
-  if (paso === "marca") return <PasoMarca paso="marca" nuevo={nuevo} atras={() => atras("marca")} elegir={(valor) => {
+  if (paso === "marca") return <PasoMarca pasos={pasos} paso="marca" nuevo={nuevo} atras={() => atras("marca")} elegir={(valor) => {
     if (valor !== marca) { ponerModelo(""); ponerRango(null); }
     ponerMarca(valor);
     ir("modelo");
   }} />;
 
-  if (paso === "modelo") return <PasoModelo nuevo={nuevo} marca={marca} atras={() => (nuevo ? ir("marca") : ir("resumen"))} elegir={(valor, info) => {
+  if (paso === "modelo") return <PasoModelo pasos={pasos} nuevo={nuevo} marca={marca} atras={() => (nuevo ? ir("marca") : ir("resumen"))} elegir={(valor, info) => {
     ponerModelo(valor);
     ponerRango(info);
-    siguiente("modelo");
+    ponerCarroceria(info?.carroceria ?? null);
+    pedirForma(!info?.carroceria);
+    ir(info?.carroceria ? (nuevo ? "color" : "resumen") : "forma");
   }} />;
+
+  if (paso === "forma") return <Pregunta pasos={pasos} paso="forma" nuevo={nuevo} titulo="¿Qué forma tiene?"
+    ayuda="Elige la silueta que más se parece a tu carro. Puedes cambiarla después." atras={() => atras("forma")}
+    pie={<Boton titulo="Continuar" bloqueado={!carroceria} alPulsar={() => siguiente("forma")} />}>
+    <View style={local.rejilla}>
+      {(Object.keys(carrocerias) as Carroceria[]).map((forma) => <Pressable key={forma} accessibilityRole="button"
+        accessibilityLabel={carrocerias[forma]} accessibilityState={{ selected: carroceria === forma }} aria-pressed={carroceria === forma} onPress={() => ponerCarroceria(forma)}
+        style={[local.silueta, carroceria === forma && local.elegida]}>
+        <CarroIlustrado carroceria={forma} color={color} tamano={110} />
+        <Texto style={local.rotulo}>{carroceria === forma ? "✓ " : ""}{carrocerias[forma]}</Texto>
+      </Pressable>)}
+    </View>
+  </Pregunta>;
+
+  if (paso === "color") return <Pregunta pasos={pasos} paso="color" nuevo={nuevo} titulo="¿De qué color es tu carro?"
+    ayuda="Toca una muestra para ver cómo queda. La ilustración representa su forma, no el modelo exacto." atras={() => atras("color")}
+    pie={<Boton titulo="Continuar" alPulsar={() => siguiente("color")} />}>
+    <View style={local.vistaPrevia}><CarroIlustrado carroceria={carroceria} color={color} tamano={260} /></View>
+    <Texto accessibilityLiveRegion="polite" style={estilos.subtitulo}>{coloresCarro[color]}</Texto>
+    <View style={local.rejilla}>
+      {(Object.keys(coloresCarro) as ColorCarro[]).map((pintura) => <Pressable key={pintura} accessibilityRole="button"
+        accessibilityLabel={coloresCarro[pintura]} accessibilityState={{ selected: color === pintura }} aria-pressed={color === pintura} onPress={() => ponerColor(pintura)}
+        style={[local.muestra, color === pintura && local.elegida]}>
+        <View style={[local.pintura, { backgroundColor: tonos.pinturas[pintura] }]} />
+        <Texto style={local.rotulo}>{color === pintura ? "✓ " : ""}{coloresCarro[pintura]}</Texto>
+      </Pressable>)}
+    </View>
+  </Pregunta>;
 
   if (paso === "anio") {
     const anios = aniosPara(rango);
     return (
-      <Pregunta paso="anio" nuevo={nuevo} titulo={`¿De qué año es tu ${modelo || marca}?`} atras={() => atras("anio")}
+      <Pregunta pasos={pasos} paso="anio" nuevo={nuevo} titulo={`¿De qué año es tu ${modelo || marca}?`} atras={() => atras("anio")}
         ayuda="El año del modelo. Lo dice la factura o el registro del carro."
         pie={<Boton titulo="No sé el año" secundario alPulsar={() => { ponerAnio(null); siguiente("anio"); }} />}>
         <Opciones>
@@ -124,8 +162,8 @@ function Asistente({ carro }: { carro?: Carro }) {
   }
 
   if (paso === "motor") return (
-    <Pregunta paso="motor" nuevo={nuevo} titulo="¿Qué motor tiene?" atras={() => atras("motor")}
-      ayuda="Con esto estimamos cuánto gasta. Si no sabes el tamaño, déjalo sin marcar y lo cambias después."
+    <Pregunta pasos={pasos} paso="motor" nuevo={nuevo} titulo="¿Qué motor tiene?" atras={() => atras("motor")}
+      ayuda="Sirve para identificar la versión de tu carro. Si no sabes el tamaño, déjalo sin marcar y lo cambias después."
       pie={<Boton titulo="Continuar" alPulsar={() => siguiente("motor")} />}>
       <Texto style={local.rotulo}>¿Qué combustible usa?</Texto>
       <Opciones>
@@ -145,7 +183,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   );
 
   if (paso === "km") return (
-    <Pregunta paso="km" nuevo={nuevo} titulo="¿Cuántos km marca hoy?" atras={() => atras("km")}
+    <Pregunta pasos={pasos} paso="km" nuevo={nuevo} titulo="¿Cuántos km marca hoy?" atras={() => atras("km")}
       ayuda="Es el número del odómetro, en el tablero detrás del volante. Con esto sabemos cuándo te toca cada mantenimiento."
       pie={<>
         <Boton titulo={guardando ? "Guardando…" : "Guardar carro"} bloqueado={guardando || !km.trim()} alPulsar={() => void guardarNuevo(true)} />
@@ -158,7 +196,8 @@ function Asistente({ carro }: { carro?: Carro }) {
 
   // Resumen para editar un carro guardado.
   const sucio = marca !== (carro?.marca ?? "") || modelo !== (carro?.modelo ?? "") || anio !== (carro?.anio ?? null)
-    || combustible !== carro?.combustible || motor !== (carro?.motor ?? null) || apodo !== personalizado || fotos.cambio;
+    || combustible !== carro?.combustible || motor !== (carro?.motor ?? null) || apodo !== personalizado || fotos.cambio
+    || color !== carro?.color || carroceria !== carro?.carroceria;
   return (
     <Editor universo="garaje" titulo="Editar carro" subtitulo={datos(null).apodo} sucio={sucio}
       guardar={async () => {
@@ -175,6 +214,9 @@ function Asistente({ carro }: { carro?: Carro }) {
       <Fila titulo="Marca y modelo" detalle={nombreSugerido(marca, modelo) || "Sin elegir"} abrir={() => ir("marca")} />
       <Fila titulo="Año" detalle={anio ? String(anio) : "Sin año"} abrir={() => ir("anio")} />
       <Fila titulo="Motor" detalle={[combustibles[combustible], motor].filter(Boolean).join(" · ")} abrir={() => ir("motor")} />
+      <View style={local.vistaPrevia}><CarroIlustrado carroceria={carroceria} color={color} tamano={260} /></View>
+      <Fila titulo="Color" detalle={coloresCarro[color]} abrir={() => ir("color")} />
+      <Fila titulo="Forma del carro" detalle={carroceria ? carrocerias[carroceria] : "Sin elegir · ilustración de referencia"} abrir={() => ir("forma")} />
       <Campo etiqueta="¿Cómo le dices? (opcional)" valor={apodo} cambiar={ponerApodo} maximo={40}
         ayuda="Un apodo ayuda si tienes dos carros parecidos. Si lo dejas vacío, usamos la marca y el modelo." />
       <Texto style={local.rotulo}>Foto del carro (opcional)</Texto>
@@ -183,19 +225,19 @@ function Asistente({ carro }: { carro?: Carro }) {
   );
 }
 
-function Pregunta({ paso, nuevo, titulo, ayuda, atras, pie, children }: PropsWithChildren<{
-  paso: Paso; nuevo: boolean; titulo: string; ayuda?: string; atras: () => void; pie?: ReactNode;
+function Pregunta({ paso, pasos, nuevo, titulo, ayuda, atras, pie, children }: PropsWithChildren<{
+  paso: Paso; pasos: Paso[]; nuevo: boolean; titulo: string; ayuda?: string; atras: () => void; pie?: ReactNode;
 }>) {
-  const numero = orden.indexOf(paso) + 1;
+  const numero = pasos.indexOf(paso) + 1;
   return (
     <Pantalla completa pie={pie}>
       <View style={local.barra}>
         <Pressable accessibilityRole="button" accessibilityLabel={nuevo ? "Atrás" : "Volver al resumen"} onPress={atras} hitSlop={8} style={local.atras}>
           <ArrowLeft color={tonos.texto} size={24} />
         </Pressable>
-        {nuevo && <View role="progressbar" aria-label={`Paso ${numero} de ${orden.length}`}
-          aria-valuemin={0} aria-valuemax={orden.length} aria-valuenow={numero} style={local.progreso}>
-          <View style={[local.relleno, { width: `${(numero / orden.length) * 100}%` }]} />
+        {nuevo && <View role="progressbar" aria-label={`Paso ${numero} de ${pasos.length}`}
+          aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={numero} style={local.progreso}>
+          <View style={[local.relleno, { width: `${(numero / pasos.length) * 100}%` }]} />
         </View>}
       </View>
       <Universo nombre="garaje" titulo={titulo} bajada={ayuda} />
@@ -204,29 +246,39 @@ function Pregunta({ paso, nuevo, titulo, ayuda, atras, pie, children }: PropsWit
   );
 }
 
-function PasoMarca({ paso, nuevo, atras, elegir }: { paso: Paso; nuevo: boolean; atras: () => void; elegir: (marca: string) => void }) {
+function PasoMarca({ paso, pasos, nuevo, atras, elegir }: { paso: Paso; pasos: Paso[]; nuevo: boolean; atras: () => void; elegir: (marca: string) => void }) {
+  const router = useRouter();
   const [busqueda, buscar] = useState("");
   const [propia, escribirPropia] = useState<string | null>(null);
   const lista = leerCatalogo().buscarMarcas(busqueda);
   return (
-    <Pregunta paso={paso} nuevo={nuevo} titulo="¿Qué marca es tu carro?" atras={atras}
+    <Pregunta pasos={pasos} paso={paso} nuevo={nuevo} titulo="¿Qué marca es tu carro?" atras={atras}
       ayuda="La que aparece en el logo del carro."
       pie={propia !== null ? <Boton titulo="Continuar" bloqueado={!propia.trim()} alPulsar={() => elegir(propia.trim())} /> : undefined}>
       {propia === null ? <>
-        <Campo etiqueta="Busca la marca" valor={busqueda} cambiar={buscar} maximo={40} />
+        <Campo etiqueta="Busca la marca" ayuda="Escribe el nombre o parte de él, por ejemplo Changan." valor={busqueda} cambiar={buscar} maximo={40} />
         {!busqueda.trim() && <Texto style={estilos.nota}>Las más comunes:</Texto>}
         {busqueda.trim() && !lista.length && <Texto style={estilos.nota}>No la encontramos en la lista.</Texto>}
-        <Opciones>{lista.map((marca) => <Opcion key={marca} rotulo={marca} activa={false} cambiar={() => elegir(marca)} />)}</Opciones>
+        <View style={local.rejilla}>{lista.map((marca) => {
+          const u = tonos.universos.garaje;
+          return <Pressable key={marca} accessibilityRole="button" accessibilityLabel={marca} onPress={() => elegir(marca)} style={local.marca}>
+            <View style={[local.insignia, { backgroundColor: u.suave }]}><Texto style={[local.rotulo, { color: u.tinta }]}>
+              {marca.split(/[ -]/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}
+            </Texto></View>
+            <View style={{ flex: 1 }}><Texto style={local.rotulo}>{marca}</Texto><Texto style={estilos.nota}>{leerCatalogo().modelosDe(marca).length} modelos</Texto></View>
+          </Pressable>;
+        })}</View>
         <Boton titulo="Mi marca no está en la lista" secundario alPulsar={() => escribirPropia(busqueda)} />
       </> : (
         <Campo etiqueta="Escribe la marca" ayuda="Tal como aparece en el carro." valor={propia} cambiar={escribirPropia} maximo={40} />
       )}
+      <Boton titulo="Acerca de los datos" secundario alPulsar={() => router.push("/acerca-datos")} />
     </Pregunta>
   );
 }
 
-function PasoModelo({ nuevo, marca, atras, elegir }: {
-  nuevo: boolean; marca: string; atras: () => void; elegir: (modelo: string, info: Modelo | null) => void;
+function PasoModelo({ nuevo, pasos, marca, atras, elegir }: {
+  nuevo: boolean; pasos: Paso[]; marca: string; atras: () => void; elegir: (modelo: string, info: Modelo | null) => void;
 }) {
   const catalogo = leerCatalogo();
   const total = catalogo.modelosDe(marca).length;
@@ -234,11 +286,11 @@ function PasoModelo({ nuevo, marca, atras, elegir }: {
   const [propio, escribirPropio] = useState<string | null>(total ? null : "");
   const lista = catalogo.buscarModelos(marca, busqueda);
   return (
-    <Pregunta paso="modelo" nuevo={nuevo} titulo={`¿Qué modelo de ${marca} es?`} atras={atras}
+    <Pregunta pasos={pasos} paso="modelo" nuevo={nuevo} titulo={`¿Qué modelo de ${marca} es?`} atras={atras}
       ayuda={total ? "Busca el nombre que aparece atrás del carro." : "Escribe el nombre que aparece atrás del carro."}
       pie={propio !== null ? <Boton titulo="Continuar" bloqueado={!propio.trim()} alPulsar={() => elegir(propio.trim(), null)} /> : undefined}>
       {propio === null ? <>
-        <Campo etiqueta="Busca el modelo" valor={busqueda} cambiar={buscar} maximo={40} />
+        <Campo etiqueta="Busca el modelo" ayuda="Escribe el nombre o un alias que conozcas." valor={busqueda} cambiar={buscar} maximo={40} />
         {!busqueda.trim() && total > lista.length && <Texto style={estilos.nota}>Escribe para buscar entre los {total} modelos de {marca}.</Texto>}
         {busqueda.trim() && !lista.length && <Texto style={estilos.nota}>No lo encontramos en la lista.</Texto>}
         <View>{lista.map((modelo) => <Fila key={modelo.nombre} titulo={modelo.nombre}
@@ -258,5 +310,13 @@ const local = crearEstilos(() => ({
   progreso: { flex: 1, height: 14, borderRadius: 7, backgroundColor: tonos.linea, overflow: "hidden" },
   relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.universos.garaje.color },
   rotulo: { fontWeight: "800" },
+  rejilla: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  vistaPrevia: { alignItems: "center", backgroundColor: tonos.universos.garaje.suave, borderRadius: 24 },
+  silueta: { width: "48%", alignItems: "center", padding: 8, borderRadius: 18, borderWidth: 2, borderColor: tonos.linea, gap: 4 },
+  elegida: { borderColor: tonos.universos.garaje.tinta, backgroundColor: tonos.universos.garaje.suave },
+  muestra: { flexDirection: "row", alignItems: "center", minHeight: 52, width: "48%", gap: 8, padding: 8, borderWidth: 2, borderColor: tonos.linea, borderRadius: 16 },
+  pintura: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: tonos.borde },
+  marca: { width: "48%", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12 },
+  insignia: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   exito: { width: 62, height: 62, borderRadius: 20, backgroundColor: tonos.verdeSuave, alignItems: "center", justifyContent: "center" },
 }));

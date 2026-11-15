@@ -10,7 +10,7 @@ test("la versión 2 conserva los viajes de la versión 1 y borra en cascada", as
                  INSERT INTO viajes VALUES ('v1', 1, '{}'); PRAGMA user_version = 1;`);
     await iniciarDatos(db);
     await iniciarDatos(db);
-    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 2);
+    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 3);
     assert.equal(sqlite.prepare("SELECT carro_id FROM viajes WHERE id = 'v1'").get()!.carro_id, null);
 
     const run = (sql: string) => sqlite.exec(sql);
@@ -41,6 +41,26 @@ test("la versión 2 conserva los viajes de la versión 1 y borra en cascada", as
   } finally {
     sqlite.close();
   }
+});
+
+test("v3 conserva carros y registros de v2 y restringe color y carrocería", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    sqlite.exec(`ALTER TABLE carros DROP COLUMN color; ALTER TABLE carros DROP COLUMN carroceria;
+      PRAGMA user_version=2;
+      INSERT INTO carros (id, apodo, creado_ms) VALUES ('viejo', 'Carro ficticio', 1);
+      INSERT INTO eventos (id, carro_id, tipo, fecha, odometro_km, creado_ms)
+      VALUES ('lectura', 'viejo', 'odometro', '2026-11-15', 12345, 1);`);
+    await iniciarDatos(db);
+    await iniciarDatos(db);
+    const fila = sqlite.prepare("SELECT color, carroceria, apodo FROM carros").get()!;
+    assert.deepEqual({ ...fila }, { color: "plata", carroceria: null, apodo: "Carro ficticio" });
+    assert.equal(sqlite.prepare("SELECT odometro_km FROM eventos").get()!.odometro_km, 12345);
+    sqlite.exec("UPDATE carros SET color='azul', carroceria='pickup'");
+    assert.throws(() => sqlite.exec("UPDATE carros SET color='transparente'"), /CHECK/);
+    assert.throws(() => sqlite.exec("UPDATE carros SET carroceria='bus'"), /CHECK/);
+  } finally { sqlite.close(); }
 });
 
 test("el próximo aviso parte del último cumplimiento y respeta fecha, km y avisos únicos", () => {

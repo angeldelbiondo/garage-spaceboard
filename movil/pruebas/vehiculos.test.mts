@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { aniosPara, crearCatalogo, leerMotor, motorTexto, nombreSugerido, normalizar } from "../src/datos/vehiculos.ts";
 import { dinero, fechaDMA, fechaLegible, leerFechaDMA, resumirTrabajos } from "../src/datos/bitacora.ts";
+import { combinar } from "../scripts/vehiculos/combinar.mts";
+import { carrocerias } from "../src/datos/apariencia.ts";
 
 const datos = JSON.parse(readFileSync(new URL("../src/datos/vehiculos.json", import.meta.url), "utf8"));
 const catalogo = crearCatalogo(datos);
@@ -20,6 +22,39 @@ test("el catálogo trae las marcas populares y encuentra modelos por nombre o al
   assert.equal(catalogo.buscarModelos("Toyota", "Corolla")[0].nombre.startsWith("Corolla"), true);
   assert.deepEqual(catalogo.buscarModelos("Marca que no existe", "x"), []);
   assert.equal(normalizar("  Cee’d  "), "ceed");
+});
+
+test("combina autos, conserva popularidad y formas, une nombres y alias sin colapsar modelos distintos", () => {
+  const fuente = {
+    v: "ficticio", makes: [["prueba", "Prueba", ["car"]], ["motos", "Motos", ["motorcycle"]]] as [string, string, string[]][],
+    models: [["prueba", "b", "B", "car", "sedan"], ["prueba", "a", "A", "car", "suv"],
+      ["prueba", "bus", "Bus grande", "bus", null], ["motos", "m", "Moto", "motorcycle", null]] as [string, string, string, string, string | null][],
+  };
+  const wiki = { fuente: "ficticio", marcas: [["Prueba", [["Prueba B", 2020, null, "Modelo B"], ["C"], ["D"], ["Bus grande"]]], ["Motos", [["Moto"]]]] } as Parameters<typeof combinar>[0];
+  const resultado = combinar(wiki, fuente, [{ id: "prueba/a", make_id: "prueba", name: "A", aliases: ["Modelo B"], popularity: { mass_decile: 1 } },
+    { id: "prueba/b", make_id: "prueba", name: "B", aliases: ["Prueba B"], popularity: { mass_decile: 3 } }], []);
+  assert.deepEqual(resultado.marcas.map(([m]) => m), ["Prueba"]);
+  const modelos = crearCatalogo(resultado).modelosDe("Prueba");
+  assert.deepEqual(modelos.map((m) => m.nombre), ["A", "B", "C", "D"]);
+  assert.equal(modelos[0].carroceria, "suv");
+  assert.equal(modelos[1].carroceria, "sedan");
+  assert.equal(modelos[1].desde, 2020);
+});
+
+test("el paquete es compacto, sin nombres repetidos y conserva la cobertura china", () => {
+  assert.ok(readFileSync(new URL("../src/datos/vehiculos.json", import.meta.url)).length < 550_000);
+  for (const [marca] of datos.marcas) {
+    const modelos = catalogo.modelosDe(marca);
+    const claves = modelos.map((m) => normalizar(m.nombre).replaceAll(" ", ""));
+    assert.equal(new Set(claves).size, claves.length, marca);
+    assert.ok(modelos.every((m) => m.carroceria === null || Object.hasOwn(carrocerias, m.carroceria)), marca);
+  }
+  for (const nombre of ["CS35 Plus", "Alsvin", "Hunter"]) {
+    assert.ok(catalogo.buscarModelos("Changan", nombre).length > 0, nombre);
+  }
+  assert.ok(catalogo.buscarModelos("Toyota", "Corolla").some((m) => m.nombre === "Corolla"));
+  assert.ok(catalogo.buscarMarcas("Chevy").includes("Chevrolet"));
+  for (const marca of ["Kamaz", "MAN Truck & Bus", "Mack Trucks"]) assert.equal(catalogo.existe(marca), false);
 });
 
 test("años, motor, nombre y fechas legibles", () => {

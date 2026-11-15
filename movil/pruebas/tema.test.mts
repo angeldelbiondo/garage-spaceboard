@@ -23,7 +23,8 @@ test("claro y oscuro tienen los mismos tonos y todo texto se lee", () => {
     ];
     for (const [nombre, u] of Object.entries(t.universos)) {
       pares.push([`${nombre} sobre/color`, u.sobre, u.color], [`${nombre} tinta/suave`, u.tinta, u.suave],
-        [`${nombre} tinta/fondo`, u.tinta, t.fondo], [`${nombre} texto/suave`, t.texto, u.suave]);
+        [`${nombre} tinta/fondo`, u.tinta, t.fondo], [`${nombre} texto/suave`, t.texto, u.suave],
+        [`${nombre} secundario/suave`, t.secundario, u.suave]);
     }
     for (const [nombre, a, b] of pares) {
       assert.ok(contraste(a, b) >= 4.5, `${modo} ${nombre}: ${contraste(a, b).toFixed(2)}:1`);
