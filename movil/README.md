@@ -2,7 +2,36 @@
 
 La pantalla Rutas permite explorar un ejemplo, capturar un viaje en primer plano o anotarlo a mano. Guarda y edita resúmenes en SQLite. Abre el [plan del ciclo](../PLAN-INICIO.md) para ver el orden y los criterios de prueba.
 
-## Abrir en Windows
+## Abrir en un teléfono virtual en Windows
+
+Se instaló el SDK de Android en `%LOCALAPPDATA%\Android\Sdk` con las [herramientas oficiales de línea de comandos](https://developer.android.com/studio#command-tools), reutilizando el JDK 22 del equipo. Para este preview bastan Platform Tools, Android Emulator y la imagen `system-images;android-36;google_apis;x86_64`. El dispositivo virtual se llama `Garage_Spaceboard_API_36` y usa el perfil Pixel 8. [Configuración de Expo](https://docs.expo.dev/workflow/android-studio-emulator/) · [Crear un AVD](https://developer.android.com/tools/avdmanager)
+
+1. En PowerShell, arranca el teléfono virtual. El chequeo de aceleración devolvió `WHPX(10.0.26300) is installed and usable` en este equipo. [Aceleración del emulador](https://developer.android.com/studio/run/emulator-acceleration)
+
+   ```powershell
+   $sdk = "$env:LOCALAPPDATA\Android\Sdk"
+   & "$sdk\emulator\emulator.exe" -accel-check
+   & "$sdk\emulator\emulator.exe" -avd Garage_Spaceboard_API_36
+   ```
+
+2. En otra ventana, desde la raíz del repo, ejecuta los siguientes comandos. Si ya existe un Metro para este proyecto en el puerto 8081, usa su terminal. Con Android iniciado, pulsa **a** en Metro para abrir el proyecto e instalar Expo Go compatible si hace falta. [Expo CLI y Android](https://docs.expo.dev/workflow/android-studio-emulator/)
+
+   ```powershell
+   cd movil
+   npm.cmd ci
+   npm.cmd start -- --go --lan --port 8081
+   ```
+
+3. Con el mouse, abre **Rutas → Ver un ejemplo** y comprueba 24 km, 31:00 y USD 2.20. Vuelve a **Rutas → + Registrar → A mano**. Guarda un viaje ficticio de 12.5 km y 20 minutos. En **Ver mis rutas** abre la fila, cambia la distancia a 13 km y comprueba que sigue habiendo una sola entrada.
+
+Si Expo Go ya está instalado, puedes volver a abrir el enlace con el AVD y Metro en ejecución. Android Emulator usa `10.0.2.2` para llegar al localhost de Windows. [Red del emulador](https://developer.android.com/studio/run/emulator-networking-address)
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb -e shell am start -a android.intent.action.VIEW -d exp://10.0.2.2:8081 host.exp.exponent
+```
+
+## Abrir la vista web en Windows
 
 1. Desde el repo, ejecuta `cd movil` y `npm ci`. Se comprobó Node 24.11.1 con npm 11.6.2. El lockfile fija las versiones.
 2. Ejecuta `npm run web -- --localhost --port 8766` y abre [Rutas](http://localhost:8766/rutas).
@@ -10,11 +39,21 @@ La pantalla Rutas permite explorar un ejemplo, capturar un viaje en primer plano
 
 ## Abrir en iPhone
 
-1. Instala una versión de Expo Go compatible con SDK 58. Conecta el iPhone y la PC a la misma red.
-2. Desde `movil/`, ejecuta `npm start -- --lan`. Escanea el QR de Metro con el iPhone y abre **Rutas**. El enlace a localhost de Windows se usa solo para revisar en esa máquina.
+1. Instala o actualiza Expo Go. La ficha de Panamá lista la versión 58.0.5 con soporte para SDK 58. Conecta el iPhone y la PC a la misma red. [App Store Panamá](https://apps.apple.com/pa/app/expo-go/id982107779)
+2. Con Metro en ejecución para Android puedes usar el mismo QR. Si está cerrado, desde `movil/` ejecuta `npm.cmd start -- --go --lan --port 8081`. Escanea el QR con Cámara, abre Expo Go y entra en **Rutas**. Si iOS pide acceso a la red local, concédelo para que pueda llegar a Metro. Usa el QR actual si la PC cambia de IP. [Inicio con Expo](https://docs.expo.dev/get-started/start-developing/)
 3. Ejecuta la etapa 1 del plan con datos ficticios primero. El diálogo de permisos de Expo Go pertenece a su cliente. Una compilación propia es necesaria para verificar el texto de permiso de Garage Spaceboard y para ensayar el segundo plano. [Expo Go](https://docs.expo.dev/get-started/start-developing/) · [Expo Location SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/location/)
 
 En `+ Registrar`, el corte móvil ofrece viaje manual o con GPS. Los otros registros siguen disponibles en el [prototipo original](../prototipo/index.html). Todavía falta migrar esos flujos. Cada entorno guarda su historial local.
+
+## Pantalla del iPhone y extensiones de VS Code
+
+Opciones comprobadas en documentación al 14 de noviembre de 2026.
+
+| Opción | Qué permite |
+|---|---|
+| iPhone físico desde Windows | iPhone Mirroring permite usar el iPhone con el mouse de una Mac. AirPlay duplica la pantalla y Phone Screen de Microsoft está disponible para Android compatible. AirMirror Pro ofrece duplicación por AirPlay y control por Bluetooth LE con AssistiveTouch. Este equipo confirmó soporte BLE y del rol periférico. Queda comprobar el emparejamiento y el control con el iPhone físico. [Apple](https://support.apple.com/en-ca/120421) · [Microsoft](https://support.microsoft.com/en-US/Windows/Apps/PhoneLink/setting-up-and-using-phone-screen-in-the-phone-link) · [AirMirror Pro](https://airmirrorpro.com/specs) |
+| VS Code | EmbeDroid documenta una pestaña interactiva de Android en Windows y requiere el SDK local y un AVD existente. Queda sin prueba local. Expo Tools ayuda con la configuración y la depuración. Radon IDE integra un emulador en el editor y su soporte oficial se limita a macOS. Expo Device Hub ofrece una vista interactiva en el navegador para Android en Windows y usa el SDK local. [EmbeDroid](https://marketplace.visualstudio.com/items?itemName=UtpalBarman.embedroid) · [Expo Tools](https://docs.expo.dev/develop/tools/#expo-tools-for-vs-code) · [Radon IDE](https://radon.swmansion.com/docs/getting-started/compatibility#supported-operating-systems) · [Expo Device Hub](https://expo.dev/blog/xcode-27-device-hub-expo-device-hub) |
+| Simulador iOS remoto | Expo Simulators ofrece una vista interactiva en el navegador y puede abrir Expo Go desde un túnel de Metro. Expo documenta acceso en Starter, Production y Enterprise. `eas simulator:availability --json` consulta la disponibilidad sin consumir una sesión, con una cuenta autenticada y un proyecto vinculado. `expo whoami` devolvió `Not logged in` y este repo carece de ID de Expo Services. [Simuladores](https://docs.expo.dev/eas/simulators/introduction/) · [Expo Go remoto](https://docs.expo.dev/eas/simulators/works-with/expo-go/) · [Consulta de acceso](https://docs.expo.dev/eas/simulators/get-started/#check-account-availability) · [Planes](https://docs.expo.dev/eas/simulators/reference/usage-and-billing/) |
 
 ## Verificación
 
@@ -27,7 +66,13 @@ npx expo export --platform ios --output-dir dist/ios
 npx expo export --platform android --output-dir dist/android
 ```
 
-Las pruebas cubren cálculo de combustible, validación de muestras GPS y el contrato de escritura/edición en SQLite. Las exportaciones son paquetes JS para cada plataforma. La prueba de instalación y uso físico sigue en la etapa 1.
+Las pruebas cubren cálculo de combustible, validación de muestras GPS y el contrato de escritura y edición en SQLite. Las exportaciones son paquetes JS para cada plataforma.
+
+| Comprobación del 14 de noviembre de 2026 | Resultado |
+|---|---|
+| Android nativo | Pixel 8 virtual, API 36, aceleración WHPX y Expo Go 58.0.5. Pasaron el ejemplo, la validación de nombre, el guardado, la reapertura después de cerrar Expo Go y la edición a 13 km con una sola fila. El enlace por `10.0.2.2` recuperó el preview cuando el reenvío de ADB dejó de estar disponible. |
+| Web | Edge a 390 × 844. Pasaron el estado vacío, el ejemplo, la validación de nombre, el guardado, la recarga, la reapertura y la edición con una sola fila. |
+| iPhone | Metro LAN entregó el manifiesto `exposdk:58.0.0` y el bundle iOS respondió HTTP 200 desde la PC. Pendiente escanear el QR en el iPhone, verificar permisos y medir un trayecto conocido de la etapa 1. |
 
 Dependencias de este corte: Expo Router para la navegación, SQLite para los resúmenes, Location para GPS explícito, Zod para validar registros, Expo Crypto para identificadores, Expo Font/Image y Lucide para la UI existente. React Native Web y Metro Runtime permiten revisar en Windows. La ilustración y Nunito se copiaron a los recursos de la app para que Metro pueda empacarlos. Se conserva el aviso OFL de la fuente.
 
