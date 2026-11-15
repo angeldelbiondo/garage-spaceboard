@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { iniciarDatos } from "../src/datos/garaje.ts";
+import {
+  avisosVisibles, borrarCarro, borrarEvento, cantidad, centavos, guardarAviso, guardarCarro,
+  guardarEvento, leerCarros, leerEvento, leerEventos, type Carro, type DetalleEvento,
+} from "../src/datos/bitacora.ts";
+import { abrirMemoria } from "./sqlite.mts";
+
+const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, foto: null });
+const archivo = "d9704334-9c58-4e59-a35a-713dcabb85d9.png";
+const servicio: DetalleEvento = {
+  id: "servicio", carroId: "A", tipo: "mantenimiento", fecha: "2026-11-14", odometro: 25000,
+  costo: null, titulo: "Servicio de 25,000 km", notas: null, litros: null, lleno: null, recordatorioId: null,
+  items: [{ descripcion: "Aceite", costo: 4500 }, { descripcion: "Filtro", costo: 1200 }], fotos: [archivo],
+};
+
+test("un servicio con dos trabajos cumple su recordatorio y se edita sin mezclarse con otro carro", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    await guardarCarro(db, { ...carro("B"), marca: "Marca ficticia" });
+    assert.deepEqual((await leerCarros(db)).map((c) => c.id), ["A", "B"]);
+    await guardarEvento(db, servicio);
+    assert.equal((await leerEvento(db, servicio.id, "A"))?.costo, 5700);
+    assert.deepEqual(await leerEventos(db, "B"), []);
+    assert.equal(await leerEvento(db, servicio.id, "B"), null);
+
+    const base = { titulo: "Aceite", fecha: "2026-11-14", cadaDias: null, cadaKm: 5000, desdeKm: 20000 };
+    await guardarAviso(db, { ...base, id: "aceite-A", carroId: "A" });
+    await guardarAviso(db, { ...base, id: "aceite-B", carroId: "B" });
+    assert.equal((await avisosVisibles(db, "A"))[0].vence?.km, 25000);
+    await assert.rejects(guardarEvento(db, { ...servicio, recordatorioId: "aceite-B" }, true), /de este carro/);
+    await assert.rejects(guardarEvento(db, { ...servicio, recordatorioId: "aceite-A", odometro: null }, true), /odómetro/);
+
+    const cambio = { ...servicio, recordatorioId: "aceite-A", items: [...servicio.items, { descripcion: "Revisión", costo: 300 }] };
+    await guardarEvento(db, cambio, true);
+    assert.deepEqual((await avisosVisibles(db, "A"))[0].vence, { fecha: null, km: 30000 });
+    assert.equal((await avisosVisibles(db, "B"))[0].vence?.km, 25000);
+    await iniciarDatos(db);
+    assert.equal((await leerEventos(db, "A")).length, 1);
+    assert.equal((await leerEvento(db, servicio.id, "A"))?.costo, 6000);
+    assert.equal((await leerEvento(db, servicio.id, "A"))?.items.length, 3);
+
+    // Un error de persistencia en una foto debe revertir también el cambio de trabajos y monto.
+    await assert.rejects(guardarEvento(db, { ...cambio, items: [], fotos: [archivo, archivo] }, true));
+    assert.equal((await leerEvento(db, servicio.id, "A"))?.items.length, 3);
+    assert.equal((await leerEvento(db, servicio.id, "A"))?.costo, 6000);
+    assert.deepEqual(await borrarEvento(db, servicio.id, "A"), [archivo]);
+    assert.equal((await avisosVisibles(db, "A"))[0].vence?.km, 25000);
+    assert.deepEqual(await leerEventos(db, "A"), []);
+
+    await guardarCarro(db, { ...carro("A"), foto: archivo }, true);
+    assert.deepEqual(await borrarCarro(db, "A"), [archivo]);
+    assert.deepEqual((await leerCarros(db)).map((c) => c.id), ["B"]);
+  } finally { sqlite.close(); }
+});
+
+test("monto parcial, fechas reales y recordatorios por fecha, km, ambos y únicos", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    assert.equal(centavos("20,05"), 2005);
+    assert.equal(centavos("10.005").toString(), "NaN");
+    assert.equal(cantidad("3,125", 3), 3.125);
+    const carga = {
+      ...servicio, id: "g", tipo: "combustible" as const, titulo: null, odometro: null,
+      costo: 2000, items: [], fotos: [], litros: null, lleno: null,
+    };
+    await guardarEvento(db, carga);
+    const guardada = await leerEvento(db, "g", "A");
+    assert.equal(guardada?.costo, 2000);
+    assert.equal(guardada?.litros, null);
+    assert.equal(guardada?.lleno, null);
+    await assert.rejects(guardarEvento(db, { ...carga, fecha: "2026-02-30" }, true), /fecha válida/);
+    const base = { carroId: "A", titulo: "Aviso", fecha: "2026-11-14", cadaDias: null, cadaKm: null, desdeKm: null };
+    await guardarAviso(db, { ...base, id: "mes", cadaDias: 30 });
+    await guardarAviso(db, { ...base, id: "ambos", cadaDias: 180, cadaKm: 5000, desdeKm: 20000 });
+    await guardarAviso(db, { ...base, id: "placa", fecha: "2027-03-01" });
+    await guardarAviso(db, { ...base, id: "km", cadaKm: 5000, desdeKm: 22000 });
+    assert.deepEqual((await avisosVisibles(db, "A", "2026-11-14")).map(({ id, vence }) => [id, vence]), [
+      ["mes", { fecha: "2026-12-14", km: null }], ["placa", { fecha: "2027-03-01", km: null }],
+      ["ambos", { fecha: "2027-05-13", km: 25000 }], ["km", { fecha: null, km: 27000 }],
+    ]);
+  } finally { sqlite.close(); }
+});

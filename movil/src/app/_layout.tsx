@@ -5,6 +5,7 @@ import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
 import { iniciarDatos } from "../datos/garaje";
+import { GarajeProvider } from "../garaje-contexto";
 import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 
 function Carga() {
@@ -33,11 +34,13 @@ export default function Layout() {
   return (
     <Suspense fallback={<Carga />}>
       <SQLiteProvider databaseName="garaje.db" onInit={iniciarDatos} useSuspense>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tonos.blanco } }}>
-          <Stack.Screen name="(pestanas)" />
-          <Stack.Screen name="viaje" />
-        </Stack>
+        <GarajeProvider>
+          <StatusBar style="dark" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tonos.blanco } }}>
+            <Stack.Screen name="(pestanas)" />
+            <Stack.Screen name="viaje" />
+          </Stack>
+        </GarajeProvider>
       </SQLiteProvider>
     </Suspense>
   );

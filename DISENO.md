@@ -6,6 +6,15 @@ Reglas de trabajo para el prototipo y la futura app móvil. La bienvenida actual
 
 **Regla para cada desarrollo estético o funcional.** Consultar primero «¿Cómo lo hizo o lo haría Duolingo?». Anotar la referencia, el comportamiento observado o la hipótesis, cómo se aplica al carro y cómo se verificará. El [plan de inicio](PLAN-INICIO.md) aplica la regla a Rutas y a cada etapa del primer ciclo.
 
+## Garaje, Registrar y Recordatorios en Expo
+
+| Pantalla | Referencia y aplicación |
+|---|---|
+| Garaje | El [recorrido de Duolingo](https://blog.duolingo.com/new-duolingo-home-screen-design/) hace visible el siguiente paso. Aquí basta un apodo para empezar. El selector muestra qué carro está activo y la línea de tiempo reúne sus registros. Verificar que el servicio aparece en su carro aunque haya dos carros en el garaje. |
+| Registrar | La cortina provisional adapta el [selector inferior del prototipo](prototipo/index.html) y las [hojas de Apple](https://developer.apple.com/design/human-interface-guidelines/sheets). El botón compacto derecho abre una hoja con el carro activo, cinco opciones y Cerrar. Con movimiento reducido se abre sin desplazamiento. Frente a una página completa, la hoja conserva visible el contexto y permite cerrar sin cambiar de pestaña. Falta la referencia de la app que recuerda Angel. |
+| Formularios y confirmación | El patrón del [rediseño de pestañas de Duolingo](https://blog.duolingo.com/core-tabs-redesign/) guía la jerarquía. El monto basta para una carga parcial. Los campos secundarios se abren a pedido. La confirmación verde indica en qué carro y pantalla quedó el dato. Verificar cancelación sin perder lo editado y edición sin duplicados. |
+| Recordatorios | De la [gestión de interrupciones de Duolingo](https://blog.duolingo.com/protecting-streaks-from-site-issues/) tomamos el tono y el progreso recuperable. Mostramos «Ya toca», «Próximo» o «Cumplido». Los vencidos van primero, luego fechas próximas y avisos solo por km ordenados por odómetro. Un servicio vinculado mueve el próximo vencimiento y el recordatorio único queda cumplido. |
+
 ## Navegación y voz aprobadas el 13 de noviembre de 2026
 
 Angel pidió una cercanía mayor al lenguaje y la forma de guiar de Duolingo. Mantener Nunito e ilustración automotriz propia. La revisión posterior de Angel descarta morado y azul; la versión actual usa naranja de taller, blanco y grafito, con verde para confirmar acciones. La cercanía se concreta en una acción dominante, relieve al pulsar, títulos breves, iconos redondeados y respuestas que confirman dónde quedó el registro. La [revisión de pestañas del equipo de Duolingo](https://blog.duolingo.com/core-tabs-redesign/) fundamenta la continuidad de títulos, espaciado y jerarquía entre destinos.

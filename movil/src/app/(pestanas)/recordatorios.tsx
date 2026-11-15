@@ -1,12 +1,53 @@
-import { Bell } from "lucide-react-native";
-import { Pantalla, Texto, estilos, tonos } from "../../visual";
+import { useRouter } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
+import { useSQLiteContext } from "expo-sqlite";
+import { useCallback } from "react";
+import { View } from "react-native";
+import { avisosVisibles, type Carro } from "../../datos/bitacora";
+import { useGaraje } from "../../garaje-contexto";
+import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
+import { Boton, Pantalla, Texto, estilos } from "../../visual";
+
+const numero = new Intl.NumberFormat("es-PA");
 
 export default function Recordatorios() {
+  const { activo, cargando, fallo, recargar } = useGaraje();
+  const router = useRouter();
+  const visible = useIsFocused();
+  if (!visible) return null;
   return (
     <Pantalla>
       <Texto accessibilityRole="header" style={estilos.titulo}>Recordatorios</Texto>
-      <Bell color={tonos.enlace} size={44} />
-      <Texto style={estilos.bajada}>Los recordatorios aún están en preparación.</Texto>
+      {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
+        <SelectorCarro />
+        <Lista key={activo.id} carro={activo} />
+      </> : <>
+        <Texto style={estilos.bajada}>Agrega un carro para apuntar lo próximo que le toca.</Texto>
+        <Boton titulo="Agregar carro" alPulsar={() => router.push("/carro")} />
+      </>}
     </Pantalla>
+  );
+}
+
+function Lista({ carro }: { carro: Carro }) {
+  const router = useRouter();
+  const db = useSQLiteContext();
+  const leer = useCallback(() => avisosVisibles(db, carro.id), [db, carro.id]);
+  const { datos, fallo, reintentar } = useLectura(leer);
+  return (
+    <>
+      <Boton titulo="Crear recordatorio" compacto alPulsar={() => router.push({ pathname: "/aviso", params: { carroId: carro.id } })} />
+      {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} />
+        : datos.length === 0 ? <Texto style={estilos.bajada}>Aquí verás lo próximo que le toca a {carro.apodo}.</Texto>
+        : datos.map(({ id, titulo, vence, vencido, faltanKm }) => (
+          <View key={id} style={estilos.tarjeta}>
+            <Texto style={estilos.subtitulo}>{titulo}</Texto>
+            <Texto style={vence ? estilos.nota : estilos.correcto}>{vence ? vencido ? "Ya toca" : "Próximo" : "Cumplido"}</Texto>
+            {vence?.fecha && <Texto>Fecha: {vence.fecha}</Texto>}
+            {vence?.km != null && <Texto>Odómetro: {numero.format(vence.km)} km</Texto>}
+            {faltanKm !== null && faltanKm > 0 && <Texto style={estilos.nota}>Faltan {numero.format(faltanKm)} km</Texto>}
+          </View>
+        ))}
+    </>
   );
 }

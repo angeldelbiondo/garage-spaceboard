@@ -43,7 +43,15 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 2. Con Metro en ejecución para Android puedes usar el mismo QR. Si está cerrado, desde `movil/` ejecuta `npm.cmd start -- --go --lan --port 8081`. Escanea el QR con Cámara, abre Expo Go y entra en **Rutas**. Si iOS pide acceso a la red local, concédelo para que pueda llegar a Metro. Usa el QR actual si la PC cambia de IP. [Inicio con Expo](https://docs.expo.dev/get-started/start-developing/)
 3. Ejecuta la etapa 1 del plan con datos ficticios primero. El diálogo de permisos de Expo Go pertenece a su cliente. Una compilación propia es necesaria para verificar el texto de permiso de Garage Spaceboard y para ensayar el segundo plano. [Expo Go](https://docs.expo.dev/get-started/start-developing/) · [Expo Location SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/location/)
 
-En `+ Registrar`, el corte móvil ofrece viaje manual o con GPS. Los otros registros siguen disponibles en el [prototipo original](../prototipo/index.html). Todavía falta migrar esos flujos. Cada entorno guarda su historial local.
+En **Mi garaje**, empieza con un apodo y agrega otro carro cuando quieras. **+ Registrar** abre mantenimiento, reparación, combustible, kilometraje y recordatorio. El viaje manual y el GPS se abren desde **Rutas**. Cada entorno guarda su propio historial.
+
+La prueba del paso 1 usa dos carros ficticios. Registra un servicio a 25,000 km con aceite y filtro. Crea el recordatorio cada 5,000 km desde 20,000 km, abre el servicio y vincúlalo al aviso. El próximo vencimiento debe quedar en 30,000 km. Recarga, abre el servicio y edita un trabajo. La línea de tiempo debe seguir mostrando una sola fila.
+
+Verificado en Chrome con Expo web: ese recorrido completo, una carga de US$20 sin litros, conservar la edición al cancelar la salida y eliminar fotos del navegador al borrar un evento o un carro. En iPhone queda comprobar el selector de fotos, la eliminación de archivos y el movimiento y cierre de la cortina con Expo Go.
+
+La app usa las tablas SQLite v2. Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
+
+Para fotos en el teléfono se usa el selector que viene con Expo Go SDK 58 y Expo FileSystem para guardar las copias. Es un puente provisional hasta poder instalar el paquete JS oficial. Conviene comprobar selección, cancelación y eliminación en Expo Go antes de la prueba privada. Los campos usan los controles de React Native ya instalados. Expo UI queda pendiente de instalar.
 
 ## Pantalla del iPhone y extensiones de VS Code
 

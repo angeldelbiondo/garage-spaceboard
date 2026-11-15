@@ -1,11 +1,10 @@
-import { useRouter } from "expo-router";
 import { BottomTabBar, Tabs } from "expo-router/js-tabs";
 import { Bell, CarFront, MessageCircle, Route } from "lucide-react-native";
 import { View } from "react-native";
-import { Boton, estilos, tonos } from "../../visual";
+import { estilos, tonos } from "../../visual";
+import { Registrar } from "../../registrar";
 
 export default function Pestanas() {
-  const router = useRouter();
   return (
     <Tabs
       screenOptions={{
@@ -16,7 +15,7 @@ export default function Pestanas() {
       tabBar={(props) => (
         <View style={{ backgroundColor: tonos.blanco }}>
           <View style={estilos.pie}>
-            <Boton titulo="+ Registrar" compacto alPulsar={() => router.push("/viaje")} />
+            <Registrar />
           </View>
           <BottomTabBar {...props} />
         </View>
