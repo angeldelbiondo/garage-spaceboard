@@ -13,16 +13,18 @@ const contraste = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-test("claro y oscuro tienen los mismos tonos y texto legible", () => {
+test("claro y oscuro tienen los mismos tonos y todo texto se lee", () => {
   assert.deepEqual(Object.keys(paletas.oscuro).sort(), Object.keys(paletas.claro).sort());
   for (const [modo, t] of Object.entries(paletas)) {
     const pares: [string, string, string][] = [
       ["texto/fondo", t.texto, t.fondo], ["secundario/fondo", t.secundario, t.fondo], ["enlace/fondo", t.enlace, t.fondo],
       ["sobreAccion/accion", t.sobreAccion, t.accion], ["verde/fondo", t.verde, t.fondo], ["error/fondo", t.error, t.fondo],
-      ["texto/suave", t.texto, t.suave], ["enlace/suave", t.enlace, t.suave],
-      ...(["combustible", "odometro", "mantenimiento", "reparacion", "recordatorio"] as const)
-        .map((k) => [`${k}/suave`, t[k], t.suave] as [string, string, string]),
+      ["texto/suave", t.texto, t.suave], ["secundario/suave", t.secundario, t.suave],
     ];
+    for (const [nombre, u] of Object.entries(t.universos)) {
+      pares.push([`${nombre} sobre/color`, u.sobre, u.color], [`${nombre} tinta/suave`, u.tinta, u.suave],
+        [`${nombre} tinta/fondo`, u.tinta, t.fondo], [`${nombre} texto/suave`, t.texto, u.suave]);
+    }
     for (const [nombre, a, b] of pares) {
       assert.ok(contraste(a, b) >= 4.5, `${modo} ${nombre}: ${contraste(a, b).toFixed(2)}:1`);
     }

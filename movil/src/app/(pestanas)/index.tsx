@@ -9,7 +9,7 @@ import { nombreSugerido } from "../../datos/vehiculos";
 import { VistaFoto } from "../../fotos-ui";
 import { useGaraje } from "../../garaje-contexto";
 import { EstadoLectura, Fila, SelectorCarro, useLectura } from "../../garaje-ui";
-import { Boton, Pantalla, Texto, estilos, tonos } from "../../visual";
+import { Boton, Pantalla, Texto, Universo, estilos, tonos } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA");
 
@@ -20,17 +20,15 @@ export default function Garaje() {
   if (!visible) return null;
   return (
     <Pantalla flotante>
-      <Texto accessibilityRole="header" style={estilos.titulo}>Mi garaje</Texto>
       {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
-        <SelectorCarro />
         <Historial key={activo.id} carro={activo} />
       </> : (
-        <View style={[estilos.tarjeta, { backgroundColor: tonos.suave, borderColor: tonos.suave }]}>
+        <Universo nombre="garaje" titulo="Mi garaje" bajada="Tu carro, lo que le haces y lo que le toca.">
           <Image source={require("../../../assets/carro-naranja.png")} contentFit="contain" style={{ height: 164 }} accessible={false} />
-          <Texto style={estilos.subtitulo}>Tu primer carro</Texto>
-          <Texto style={estilos.bajada}>Elige la marca y el modelo, y empieza a guardar lo que le haces.</Texto>
-          <Boton titulo="Agregar primer carro" alPulsar={() => router.push("/carro")} />
-        </View>
+          <Texto style={[estilos.subtitulo, { color: tonos.universos.garaje.sobre }]}>Tu primer carro</Texto>
+          <Texto style={[estilos.bajada, { color: tonos.universos.garaje.sobre }]}>Elige la marca y el modelo, y empieza a guardar lo que le haces.</Texto>
+          <Boton titulo="Agregar primer carro" secundario alPulsar={() => router.push("/carro")} />
+        </Universo>
       )}
     </Pantalla>
   );
@@ -48,15 +46,16 @@ function Historial({ carro }: { carro: Carro }) {
     carro.motor ?? (carro.combustible === "gasolina" ? null : combustibles[carro.combustible])].filter(Boolean).join(" · ");
   return (
     <>
-      <View style={[estilos.tarjeta, { backgroundColor: tonos.suave, borderColor: tonos.suave }]}>
+      <Universo nombre="garaje" titulo="Mi garaje">
         {carro.foto && <VistaFoto archivo={carro.foto} etiqueta={`Foto de ${carro.apodo}`} />}
-        <Texto style={estilos.subtitulo}>{carro.apodo}</Texto>
-        {!!detalle && <Texto style={estilos.nota}>{detalle}</Texto>}
+        <Texto style={[estilos.subtitulo, { color: tonos.universos.garaje.sobre }]}>{carro.apodo}</Texto>
+        {!!detalle && <Texto style={[estilos.nota, { color: tonos.universos.garaje.sobre }]}>{detalle}</Texto>}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           <Boton titulo="Editar carro" secundario alPulsar={() => router.push({ pathname: "/carro", params: { id: carro.id } })} />
           <Boton titulo="Agregar carro" secundario alPulsar={() => router.push("/carro")} />
         </View>
-      </View>
+      </Universo>
+      <SelectorCarro />
       <Texto accessibilityRole="header" style={estilos.subtitulo}>Línea de tiempo</Texto>
       {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} />
         : datos.length === 0 ? <Texto style={estilos.bajada}>Usa Registrar para guardar el primer cambio de {carro.apodo}.</Texto>

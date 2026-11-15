@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { avisosVisibles, fechaLegible, type Carro } from "../../datos/bitacora";
 import { useGaraje } from "../../garaje-contexto";
 import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
-import { Boton, Pantalla, Texto, estilos } from "../../visual";
+import { Boton, Pantalla, Texto, Universo, estilos } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA");
 
@@ -17,7 +17,7 @@ export default function Recordatorios() {
   if (!visible) return null;
   return (
     <Pantalla flotante>
-      <Texto accessibilityRole="header" style={estilos.titulo}>Recordatorios</Texto>
+      <Universo nombre="recordatorios" titulo="Recordatorios" bajada="Lo próximo que le toca a tu carro." />
       {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
         <SelectorCarro />
         <Lista key={activo.id} carro={activo} />

@@ -2,8 +2,8 @@ import type { PropsWithChildren, ReactNode } from "react";
 import { Appearance, Pressable, ScrollView, StyleSheet, Text, View, type ColorSchemeName, type ImageStyle, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { paletas, type Tonos } from "./tema";
-export { paletas, type Tonos };
+import { paletas, universoDe, type NombreUniverso, type Tonos } from "./tema";
+export { paletas, universoDe, type NombreUniverso, type Tonos };
 
 let esquema: keyof typeof paletas = Appearance.getColorScheme() === "dark" ? "oscuro" : "claro";
 /** La raíz llama esto al cambiar el modo del teléfono y vuelve a montar la app. */
@@ -47,6 +47,18 @@ export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
   );
 }
 
+/** Encabezado de color de un universo (Garaje, Rutas, Recordatorios, IA): dice dónde estás. */
+export function Universo({ nombre, titulo, bajada, children }: PropsWithChildren<{ nombre: NombreUniverso; titulo: string; bajada?: string }>) {
+  const u = tonos.universos[nombre];
+  return (
+    <View style={[estilos.universo, { backgroundColor: u.color }]}>
+      <Texto accessibilityRole="header" style={[estilos.titulo, { color: u.sobre }]}>{titulo}</Texto>
+      {!!bajada && <Texto style={[estilos.bajada, { color: u.sobre }]}>{bajada}</Texto>}
+      {children}
+    </View>
+  );
+}
+
 export function Pantalla({ children, pie, completa, flotante }: PropsWithChildren<{
   pie?: ReactNode;
   completa?: boolean;
@@ -74,6 +86,7 @@ export const estilos = crearEstilos(() => ({
   nota: { color: tonos.secundario, fontSize: 14, lineHeight: 20 },
   aviso: { color: tonos.error, fontSize: 15, lineHeight: 22 },
   correcto: { color: tonos.verde, fontWeight: "800" },
+  universo: { padding: 20, borderRadius: 24, gap: 10 },
   tarjeta: { padding: 16, borderRadius: 20, borderWidth: 2, borderColor: tonos.linea, gap: 8 },
   boton: {
     minHeight: 52, alignItems: "center", justifyContent: "center", borderRadius: 16,

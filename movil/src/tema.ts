@@ -1,18 +1,50 @@
 /*
- * Colores por función, no por tono: cada nombre dice para qué se usa. Cada uno tiene versión clara y oscura
- * y la app sigue el modo del teléfono. Los colores por tipo de registro son provisionales hasta la paleta de Angel.
+ * Colores por función, no por tono. Cada uno tiene versión clara y oscura y la app sigue el modo del teléfono.
+ *
+ * Lenguaje de color (Angel, 15 de noviembre de 2026): cada universo de la app tiene su color para saber dónde
+ * estás, sin arcoíris. Base neutra; las acciones globales (Registrar, botones principales) en grafito; el color
+ * del universo identifica. Los tipos de registro usan el color de su universo: combustible y kilometraje son de
+ * Rutas, mantenimiento y reparación del Garaje, el recordatorio de Recordatorios.
+ *   color  relleno del encabezado del universo    sobre  texto encima del relleno
+ *   suave  fondo teñido (tarjetas, iconos)        tinta  texto o icono del universo sobre fondo o suave
  */
+type Universo = { color: string; sobre: string; suave: string; tinta: string };
+type Universos = Record<"garaje" | "rutas" | "recordatorios" | "ia", Universo>;
+
+const universosClaro: Universos = {
+  garaje: { color: "#2F62D6", sobre: "#FFFFFF", suave: "#E4ECFC", tinta: "#2554C0" },
+  rutas: { color: "#167F55", sobre: "#FFFFFF", suave: "#DDF3E9", tinta: "#11704A" },
+  recordatorios: { color: "#F5B700", sobre: "#1F1F22", suave: "#FFF3C9", tinta: "#7A5800" },
+  ia: { color: "#B42A80", sobre: "#FFFFFF", suave: "#FBE4F2", tinta: "#A1246F" },
+};
+const universosOscuro: Universos = {
+  garaje: { color: "#7FA6FF", sobre: "#0E1424", suave: "#1C2740", tinta: "#9DBBFF" },
+  rutas: { color: "#4FD39B", sobre: "#0B1A14", suave: "#15302A", tinta: "#6EE0AE" },
+  recordatorios: { color: "#FFCB3D", sobre: "#1F1F22", suave: "#3A300F", tinta: "#FFD666" },
+  ia: { color: "#F07CC4", sobre: "#1F0B17", suave: "#3A1A2F", tinta: "#F59BD2" },
+};
+
 const claro = {
-  fondo: "#FFFFFF", texto: "#292929", secundario: "#626262", linea: "#E3E3E3", borde: "#777777",
-  accion: "#FF9600", sobreAccion: "#292929", relieve: "#B75C00", enlace: "#984300", suave: "#FFF1DC",
-  verde: "#326B19", verdeSuave: "#E9F6DF", error: "#B52A27",
-  combustible: "#8A5200", odometro: "#2563C9", mantenimiento: "#0E7C69", reparacion: "#C2382B", recordatorio: "#7347D6",
+  fondo: "#FFFFFF", texto: "#1F1F22", secundario: "#5E5E62", linea: "#E4E3DF", borde: "#77777C",
+  accion: "#1F1F22", sobreAccion: "#FFFFFF", relieve: "#000000", enlace: "#1F1F22", suave: "#F2F1ED",
+  verde: "#2E6B1A", verdeSuave: "#E6F4DD", error: "#B52A27",
+  combustible: universosClaro.rutas.tinta, odometro: universosClaro.rutas.tinta,
+  mantenimiento: universosClaro.garaje.tinta, reparacion: universosClaro.garaje.tinta,
+  recordatorio: universosClaro.recordatorios.tinta,
+  universos: universosClaro,
 };
 export type Tonos = typeof claro;
 const oscuro: Tonos = {
-  fondo: "#141416", texto: "#F2F2F2", secundario: "#ABABAB", linea: "#2E2F33", borde: "#8C8C8C",
-  accion: "#FF9F1A", sobreAccion: "#292929", relieve: "#B75C00", enlace: "#FFB45E", suave: "#3A2A14",
+  fondo: "#141416", texto: "#F2F2F2", secundario: "#ABABAF", linea: "#2E2E33", borde: "#8C8C91",
+  accion: "#F2F2F2", sobreAccion: "#141416", relieve: "#8A8A8F", enlace: "#F2F2F2", suave: "#26262A",
   verde: "#86D27A", verdeSuave: "#1C2E19", error: "#FF8178",
-  combustible: "#FFC14D", odometro: "#86B4FF", mantenimiento: "#52D6B9", reparacion: "#FF8F84", recordatorio: "#BBA2FF",
+  combustible: universosOscuro.rutas.tinta, odometro: universosOscuro.rutas.tinta,
+  mantenimiento: universosOscuro.garaje.tinta, reparacion: universosOscuro.garaje.tinta,
+  recordatorio: universosOscuro.recordatorios.tinta,
+  universos: universosOscuro,
 };
 export const paletas = { claro, oscuro };
+export type NombreUniverso = keyof Universos;
+export const universoDe = {
+  combustible: "rutas", odometro: "rutas", mantenimiento: "garaje", reparacion: "garaje", recordatorio: "recordatorios",
+} as const satisfies Record<string, NombreUniverso>;

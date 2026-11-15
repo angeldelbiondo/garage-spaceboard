@@ -4,7 +4,7 @@ import { Bell, Droplet, Fuel, Gauge, Plus, Wrench } from "lucide-react-native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useGaraje } from "./garaje-contexto";
-import { crearEstilos, paletas, Texto, tonos } from "./visual";
+import { crearEstilos, paletas, Texto, tonos, universoDe } from "./visual";
 
 /*
  * Registrar como menú del botón (FAB menu de Material 3): se abre desde el mismo botón, pegado a la
@@ -119,7 +119,7 @@ export function Registrar() {
                   }}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${titulo} en ${activo.apodo}`} onPress={() => elegir(tipo)}
                       style={({ pressed }) => [local.opcion, pressed && local.presionado]}>
-                      <View style={[local.icono, { backgroundColor: tonos.suave }]}><Icono color={tonos[tipo]} size={20} strokeWidth={2.5} /></View>
+                      <View style={[local.icono, { backgroundColor: tonos.universos[universoDe[tipo]].suave }]}><Icono color={tonos[tipo]} size={20} strokeWidth={2.5} /></View>
                       <Texto style={local.opcionTexto}>{titulo}</Texto>
                     </Pressable>
                   </Animated.View>

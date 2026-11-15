@@ -5,7 +5,7 @@ import { Route } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { leerViajes, type Viaje } from "../../rutas/datos";
 import { duracion, numero } from "../../rutas/resumen";
-import { Boton, Pantalla, Texto, estilos, tonos } from "../../visual";
+import { Universo, Boton, Pantalla, Texto, estilos, tonos } from "../../visual";
 
 export default function Rutas() {
   const router = useRouter();
@@ -30,14 +30,11 @@ export default function Rutas() {
 
   return (
     <Pantalla flotante>
-      <Texto accessibilityRole="header" style={estilos.titulo}>Rutas</Texto>
-      <View style={[estilos.tarjeta, { backgroundColor: tonos.suave, borderColor: tonos.suave }]}>
-        <Route color={tonos.enlace} size={36} />
-        <Texto style={estilos.subtitulo}>¿A dónde fuiste?</Texto>
-        <Texto style={estilos.bajada}>Guarda cuánto recorriste y mira cuánto pudo costarte en combustible.</Texto>
+      <Universo nombre="rutas" titulo="Rutas" bajada="Guarda cuánto recorriste y mira cuánto pudo costarte en combustible.">
+        <Route color={tonos.universos.rutas.sobre} size={36} />
         <Boton titulo="Registrar con GPS" alPulsar={() => router.push("/viaje?modo=gps")} />
         <Boton titulo="Ver un ejemplo" secundario alPulsar={() => router.push("/viaje?modo=ejemplo")} />
-      </View>
+      </Universo>
       <Texto accessibilityRole="header" style={estilos.subtitulo}>Tus viajes</Texto>
       {lectura === "cargando" && <Texto accessibilityLiveRegion="polite">Abriendo tu historial…</Texto>}
       {lectura === "error" && <>
