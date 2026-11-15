@@ -2,22 +2,33 @@ import { Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Boton, Pantalla, Texto, estilos } from "../visual";
+import { fotosModelos } from "../datos/fotos-modelos";
+import { View } from "react-native";
 
 export default function AcercaDatos() {
   const router = useRouter();
   const [error, ponerError] = useState("");
   const [avisos, verAvisos] = useState(false);
-  const abrir = (url: string) => { void Linking.openURL(url).catch(() => ponerError("No pudimos abrir el enlace. Puedes volver al alta y continuar sin conexión.")); };
+  const abrir = (url: string) => { ponerError(""); void Linking.openURL(url).catch(() => ponerError("No pudimos abrir el enlace. Puedes volver al alta y continuar sin conexión.")); };
   return <Pantalla completa pie={<Boton titulo="Volver al alta" alPulsar={() => router.back()} />}>
     <Texto accessibilityRole="header" style={estilos.titulo}>Acerca de los datos</Texto>
     <Texto>Datos de vehículos por VehiclesDB (vehiclesdb.com), bajo Creative Commons Atribución 4.0, combinados con Wikidata, bajo CC0.</Texto>
     <Texto style={estilos.bajada}>Unimos los nombres y alias, quitamos duplicados y filtramos autos. VehiclesDB aporta formas y orden por popularidad en sus registros internacionales; no es un ranking de Panamá.</Texto>
     <Texto style={estilos.bajada}>El catálogo puede tener errores o faltar modelos. Puedes escribir el tuyo y cambiar su forma. Las ilustraciones son propias y representan una carrocería, no un modelo exacto. Los años son orientativos: confírmalos en tu registro.</Texto>
+    {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
     <Boton titulo="VehiclesDB · fuente y autores" secundario alPulsar={() => abrir("https://vehiclesdb.com")} />
     <Boton titulo="Licencia CC BY 4.0" secundario alPulsar={() => abrir("https://creativecommons.org/licenses/by/4.0/")} />
     <Boton titulo="Wikidata · CC0" secundario alPulsar={() => abrir("https://www.wikidata.org/wiki/Wikidata:Licensing")} />
     <Boton titulo={avisos ? "Ocultar avisos de las fuentes" : "Ver avisos de las fuentes"} secundario alPulsar={() => verAvisos(!avisos)} />
     {avisos && <Texto style={estilos.nota}>{require("../datos/vehiclesdb-atribucion.json").texto}</Texto>}
-    {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
+    <Texto accessibilityRole="header" style={estilos.subtitulo}>Fotos de referencia</Texto>
+    <Texto style={estilos.bajada}>Fotos de Wikimedia Commons. Pueden mostrar otro año, versión o color. Cada una fue recortada (fondo eliminado) por Garage Spaceboard. Las derivadas CC BY-SA conservan esa licencia y su versión.</Texto>
+    {fotosModelos.map((foto) => <View key={foto.archivo} style={{ gap: 8 }}>
+      <Texto style={estilos.subtitulo}>{foto.marca} {foto.modelo}</Texto>
+      <Texto style={estilos.nota}>{foto.titulo}</Texto>
+      <Texto>Foto: {foto.autor} · {foto.licencia}</Texto>
+      <Boton titulo={`Ver ficha de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.ficha)} />
+      <Boton titulo={`Licencia ${foto.licencia} de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.licenciaUrl)} />
+    </View>)}
   </Pantalla>;
 }

@@ -2,6 +2,8 @@
 
 La pantalla Rutas permite explorar un ejemplo, capturar un viaje en primer plano o anotarlo a mano. Guarda y edita resúmenes en SQLite. Abre el [plan del ciclo](../PLAN-INICIO.md) para ver el orden y los criterios de prueba.
 
+El [piloto de fotos del Garaje](scripts/fotos/README.md) agrega 27 referencias de Wikimedia Commons con fondo eliminado, créditos y respaldo con ilustraciones para los modelos sin foto. Incluye la selección, el proceso reproducible y las pruebas en claro y oscuro; la revisión de la hoja de contacto por Claude y la prueba en el iPhone están pendientes.
+
 ## Abrir en un teléfono virtual en Windows
 
 Se instaló el SDK de Android en `%LOCALAPPDATA%\Android\Sdk` con las [herramientas oficiales de línea de comandos](https://developer.android.com/studio#command-tools), reutilizando el JDK 22 del equipo. Para este preview bastan Platform Tools, Android Emulator y la imagen `system-images;android-36;google_apis;x86_64`. El dispositivo virtual se llama `Garage_Spaceboard_API_36` y usa el perfil Pixel 8. [Configuración de Expo](https://docs.expo.dev/workflow/android-studio-emulator/) · [Crear un AVD](https://developer.android.com/tools/avdmanager)

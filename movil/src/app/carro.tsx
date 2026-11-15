@@ -6,6 +6,7 @@ import { useCallback, useState, type PropsWithChildren, type ReactNode } from "r
 import { Pressable, View } from "react-native";
 import { CarroIlustrado } from "../carro-ilustrado";
 import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "../datos/apariencia";
+import { fotoModelo } from "../datos/foto-modelo";
 import { borrarCarro, cantidad, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
 import {
   aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, type DatosVehiculos, type Modelo,
@@ -48,6 +49,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   const [paso, ir] = useState<Paso>(nuevo ? "marca" : "resumen");
   const [marca, ponerMarca] = useState(carro?.marca ?? "");
   const [modelo, ponerModelo] = useState(carro?.modelo ?? "");
+  const referencia = fotoModelo(marca, modelo);
   const [rango, ponerRango] = useState<Modelo | null>(null);
   const [carroceria, ponerCarroceria] = useState<Carroceria | null>(carro?.carroceria ?? null);
   const [color, ponerColor] = useState<ColorCarro>(carro?.color ?? "plata");
@@ -98,7 +100,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   if (listo) return (
     <Pantalla completa pie={<Boton titulo="Ir a mi garaje" alPulsar={() => router.dismissTo("/")} />}>
       <View style={local.exito}><Check size={30} color={tonos.verde} /></View>
-      <CarroIlustrado carroceria={carroceria} color={color} tamano={260} />
+      <CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} />
       <Texto accessibilityRole="header" style={estilos.titulo}>¡Listo!</Texto>
       <Texto style={estilos.correcto}>{datos(null).apodo} ya está en tu garaje.</Texto>
       <Texto style={estilos.bajada}>Usa Registrar para anotar su próxima carga o mantenimiento. La foto del carro la agregas desde Editar carro.</Texto>
@@ -122,6 +124,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   if (paso === "forma") return <Pregunta pasos={pasos} paso="forma" nuevo={nuevo} titulo="¿Qué forma tiene?"
     ayuda="Elige la silueta que más se parece a tu carro. Puedes cambiarla después." atras={() => atras("forma")}
     pie={<Boton titulo="Continuar" bloqueado={!carroceria} alPulsar={() => siguiente("forma")} />}>
+    {referencia && <CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} />}
     <View style={local.rejilla}>
       {(Object.keys(carrocerias) as Carroceria[]).map((forma) => <Pressable key={forma} accessibilityRole="button"
         accessibilityLabel={carrocerias[forma]} accessibilityState={{ selected: carroceria === forma }} aria-pressed={carroceria === forma} onPress={() => ponerCarroceria(forma)}
@@ -133,9 +136,9 @@ function Asistente({ carro }: { carro?: Carro }) {
   </Pregunta>;
 
   if (paso === "color") return <Pregunta pasos={pasos} paso="color" nuevo={nuevo} titulo="¿De qué color es tu carro?"
-    ayuda="Toca una muestra para ver cómo queda. La ilustración representa su forma, no el modelo exacto." atras={() => atras("color")}
+    ayuda={referencia ? "El color tiñe el escenario y el borde. La foto conserva su pintura original y puede ser de otro año o versión." : "Toca una muestra para ver cómo queda. La ilustración representa su forma, no el modelo exacto."} atras={() => atras("color")}
     pie={<Boton titulo="Continuar" alPulsar={() => siguiente("color")} />}>
-    <View style={local.vistaPrevia}><CarroIlustrado carroceria={carroceria} color={color} tamano={260} /></View>
+    <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
     <Texto accessibilityLiveRegion="polite" style={estilos.subtitulo}>{coloresCarro[color]}</Texto>
     <View style={local.rejilla}>
       {(Object.keys(coloresCarro) as ColorCarro[]).map((pintura) => <Pressable key={pintura} accessibilityRole="button"
@@ -214,7 +217,7 @@ function Asistente({ carro }: { carro?: Carro }) {
       <Fila titulo="Marca y modelo" detalle={nombreSugerido(marca, modelo) || "Sin elegir"} abrir={() => ir("marca")} />
       <Fila titulo="Año" detalle={anio ? String(anio) : "Sin año"} abrir={() => ir("anio")} />
       <Fila titulo="Motor" detalle={[combustibles[combustible], motor].filter(Boolean).join(" · ")} abrir={() => ir("motor")} />
-      <View style={local.vistaPrevia}><CarroIlustrado carroceria={carroceria} color={color} tamano={260} /></View>
+      <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
       <Fila titulo="Color" detalle={coloresCarro[color]} abrir={() => ir("color")} />
       <Fila titulo="Forma del carro" detalle={carroceria ? carrocerias[carroceria] : "Sin elegir · ilustración de referencia"} abrir={() => ir("forma")} />
       <Campo etiqueta="¿Cómo le dices? (opcional)" valor={apodo} cambiar={ponerApodo} maximo={40}

@@ -1,0 +1,3 @@
+rembg[cpu]==2.0.87
+Pillow==13.0.0
+onnxruntime==1.32.0

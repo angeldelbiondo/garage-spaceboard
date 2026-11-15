@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, View, useWindowDimensions } from "
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { CarroIlustrado } from "./carro-ilustrado";
 import { carrocerias, coloresCarro } from "./datos/apariencia";
+import { fotoModelo } from "./datos/foto-modelo";
 import type { Carro } from "./datos/bitacora";
 import { VistaFoto } from "./fotos-ui";
 import { useGaraje } from "./garaje-contexto";
@@ -10,6 +11,7 @@ import { Boton, crearEstilos, tonos } from "./visual";
 
 export function EscenaCarro({ carro }: { carro: Carro }) {
   const [foto, verFoto] = useState(false);
+  const referencia = fotoModelo(carro.marca, carro.modelo);
   const { width } = useWindowDimensions();
   const ancho = Math.min(width - 48, 430);
   const id = useId().replaceAll(":", "");
@@ -35,7 +37,7 @@ export function EscenaCarro({ carro }: { carro: Carro }) {
   }, [rebote]);
   return <View style={local.escena}>
     {foto && carro.foto ? <VistaFoto archivo={carro.foto} etiqueta={`Foto de ${carro.apodo}`} altura={200} /> : <>
-      <View style={local.paisaje}>
+      {!referencia && <View style={local.paisaje}>
         <Svg width="100%" height="100%" viewBox="0 0 480 240" preserveAspectRatio="none" aria-hidden>
           <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={tonos.escena.cielo} /><Stop offset="1" stopColor={tonos.escena.fondo} /></LinearGradient></Defs>
           <Rect width={480} height={240} fill={`url(#${id})`} />
@@ -43,13 +45,13 @@ export function EscenaCarro({ carro }: { carro: Carro }) {
           <Path d="M0 210 L480 210 M88 174 L50 240 M390 174 L430 240" fill="none" stroke={tonos.escena.linea} strokeWidth={2} />
           <Path d="M42 132 L42 44 Q42 32 54 32 L426 32 Q438 32 438 44 L438 132 M65 58 L414 58 M65 82 L414 82" fill="none" stroke={tonos.escena.linea} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
         </Svg>
-      </View>
-      <Animated.View testID="carro-en-escena" accessibilityLabel={`Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
+      </View>}
+      <Animated.View testID="carro-en-escena" accessibilityLabel={referencia ? `Referencia de ${carro.marca} ${carro.modelo}, escenario ${coloresCarro[carro.color]}` : `Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
         style={{ alignItems: "center", transform: [{ translateY: rebote }] }}>
-        <CarroIlustrado carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
+        <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
       </Animated.View>
     </>}
-    {carro.foto && <Boton compacto secundario titulo={foto ? "Ver ilustración" : "Ver mi foto"} alPulsar={() => verFoto(!foto)} />}
+    {carro.foto && <Boton compacto secundario titulo={foto ? (referencia ? "Ver referencia del modelo" : "Ver ilustración") : "Ver mi foto"} alPulsar={() => verFoto(!foto)} />}
   </View>;
 }
 
