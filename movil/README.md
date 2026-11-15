@@ -63,6 +63,16 @@ Opciones comprobadas en documentación al 14 de noviembre de 2026.
 | VS Code | EmbeDroid documenta una pestaña interactiva de Android en Windows y requiere el SDK local y un AVD existente. Queda sin prueba local. Expo Tools ayuda con la configuración y la depuración. Radon IDE integra un emulador en el editor y su soporte oficial se limita a macOS. Expo Device Hub ofrece una vista interactiva en el navegador para Android en Windows y usa el SDK local. [EmbeDroid](https://marketplace.visualstudio.com/items?itemName=UtpalBarman.embedroid) · [Expo Tools](https://docs.expo.dev/develop/tools/#expo-tools-for-vs-code) · [Radon IDE](https://radon.swmansion.com/docs/getting-started/compatibility#supported-operating-systems) · [Expo Device Hub](https://expo.dev/blog/xcode-27-device-hub-expo-device-hub) |
 | Simulador iOS remoto | Expo Simulators ofrece una vista interactiva en el navegador y puede abrir Expo Go desde un túnel de Metro. Expo documenta acceso en Starter, Production y Enterprise. `eas simulator:availability --json` consulta la disponibilidad sin consumir una sesión, con una cuenta autenticada y un proyecto vinculado. `expo whoami` devolvió `Not logged in` y este repo carece de ID de Expo Services. [Simuladores](https://docs.expo.dev/eas/simulators/introduction/) · [Expo Go remoto](https://docs.expo.dev/eas/simulators/works-with/expo-go/) · [Consulta de acceso](https://docs.expo.dev/eas/simulators/get-started/#check-account-availability) · [Planes](https://docs.expo.dev/eas/simulators/reference/usage-and-billing/) |
 
+## Abrir sin estar en el mismo Wi-Fi (EAS Update)
+
+La app está publicada en la cuenta de Expo de Angel (proyecto `@angeldelbiondo/garage-spaceboard`, rama `preview`). Para publicar los últimos cambios:
+
+```powershell
+npx eas-cli@latest update --branch preview --environment preview --message "qué cambió" --non-interactive
+```
+
+Se abre en Expo Go con el QR de la actualización en expo.dev, desde cualquier red y sin la PC prendida. La exportación queda en `dist/`, que git y TypeScript ignoran.
+
 ## Verificación
 
 ```powershell
