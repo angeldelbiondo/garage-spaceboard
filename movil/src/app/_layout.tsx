@@ -4,7 +4,7 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View } from "react-native";
-import { iniciarDatos } from "../rutas/datos";
+import { iniciarDatos } from "../datos/garaje";
 import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 
 function Carga() {

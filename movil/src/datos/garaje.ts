@@ -1,0 +1,154 @@
+import type { SQLiteDatabase } from "expo-sqlite";
+
+/*
+ * Modelo de datos de la versión 1 (decidido el 14 de noviembre de 2026, PLAN-INICIO.md).
+ *
+ * Todo vive en el teléfono. Una sola línea de tiempo por carro: `eventos` reúne mantenimiento,
+ * reparación, combustible, lectura de odómetro, falla y nota, para que Garaje, IA y la exportación
+ * lean una sola tabla. `items` guarda los trabajos de un mantenimiento o las piezas de una reparación.
+ *
+ * Se guardan hechos, no resultados. Se calculan al leer:
+ * - Odómetro actual: la lectura más alta de `eventos`, más los km de viajes posteriores.
+ * - km/L medido: tramos entre dos cargas con `tanque_lleno = 1`. `carros.km_litro_estimado` es solo el punto de partida.
+ * - Precio por litro: costo_centavos / litros.
+ * - Próximo aviso: `proximoAviso`, con la última vez que un evento cumplió el recordatorio.
+ *
+ * Reglas para quien construya encima:
+ * - Dinero en centavos enteros. Fechas del evento en 'AAAA-MM-DD' local; marcas de creación en ms.
+ * - Un evento con `recordatorio_id` cumple ese recordatorio: no se actualiza el recordatorio a mano.
+ *   El recordatorio debe ser del mismo carro (se valida en la app).
+ * - Las fotos son archivos en el teléfono; `fotos.archivo` es el nombre relativo. Al borrar un carro o
+ *   un evento, la base borra las filas en cascada y la app debe borrar los archivos.
+ */
+
+const fecha = (columna: string) => `${columna} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`;
+const texto = (columna: string, maximo: number) => `length(trim(${columna})) BETWEEN 1 AND ${maximo}`;
+
+const version2 = `
+  CREATE TABLE carros (
+    id TEXT PRIMARY KEY NOT NULL,
+    apodo TEXT NOT NULL CHECK (${texto("apodo", 40)}),
+    marca TEXT,
+    modelo TEXT,
+    anio INTEGER CHECK (anio BETWEEN 1900 AND 2100),
+    motor TEXT,
+    combustible TEXT NOT NULL DEFAULT 'gasolina'
+      CHECK (combustible IN ('gasolina', 'diesel', 'hibrido', 'electrico')),
+    km_litro_estimado REAL CHECK (km_litro_estimado > 0),
+    foto TEXT,
+    creado_ms INTEGER NOT NULL
+  );
+
+  -- Periódico si tiene cada_dias o cada_km (fecha y desde_km son el punto de partida).
+  -- Único si no tiene intervalo: vence en fecha.
+  CREATE TABLE recordatorios (
+    id TEXT PRIMARY KEY NOT NULL,
+    carro_id TEXT NOT NULL REFERENCES carros(id) ON DELETE CASCADE,
+    titulo TEXT NOT NULL CHECK (${texto("titulo", 60)}),
+    cada_dias INTEGER CHECK (cada_dias > 0),
+    cada_km INTEGER CHECK (cada_km > 0),
+    fecha TEXT NOT NULL CHECK (${fecha("fecha")}),
+    desde_km INTEGER CHECK (desde_km >= 0),
+    activo INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),
+    creado_ms INTEGER NOT NULL,
+    CHECK (cada_km IS NULL OR desde_km IS NOT NULL)
+  );
+
+  CREATE TABLE eventos (
+    id TEXT PRIMARY KEY NOT NULL,
+    carro_id TEXT NOT NULL REFERENCES carros(id) ON DELETE CASCADE,
+    tipo TEXT NOT NULL
+      CHECK (tipo IN ('mantenimiento', 'reparacion', 'combustible', 'odometro', 'falla', 'nota')),
+    fecha TEXT NOT NULL CHECK (${fecha("fecha")}),
+    odometro_km INTEGER CHECK (odometro_km >= 0),
+    costo_centavos INTEGER CHECK (costo_centavos >= 0),
+    titulo TEXT CHECK (titulo IS NULL OR ${texto("titulo", 80)}),
+    notas TEXT,
+    litros REAL CHECK (litros > 0),
+    tanque_lleno INTEGER CHECK (tanque_lleno IN (0, 1)),
+    recordatorio_id TEXT REFERENCES recordatorios(id) ON DELETE SET NULL,
+    creado_ms INTEGER NOT NULL,
+    CHECK (tipo = 'combustible' OR (litros IS NULL AND tanque_lleno IS NULL)),
+    CHECK (tipo <> 'odometro' OR odometro_km IS NOT NULL)
+  );
+  CREATE INDEX eventos_por_carro ON eventos (carro_id, fecha DESC, creado_ms DESC);
+  CREATE INDEX eventos_por_recordatorio ON eventos (recordatorio_id, fecha DESC);
+
+  CREATE TABLE items (
+    id TEXT PRIMARY KEY NOT NULL,
+    evento_id TEXT NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+    descripcion TEXT NOT NULL CHECK (${texto("descripcion", 80)}),
+    costo_centavos INTEGER CHECK (costo_centavos >= 0)
+  );
+
+  CREATE TABLE fotos (
+    id TEXT PRIMARY KEY NOT NULL,
+    evento_id TEXT NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+    archivo TEXT NOT NULL,
+    creado_ms INTEGER NOT NULL
+  );
+
+  -- Conversación del expediente con la IA. Fallas y notas viven en eventos.
+  CREATE TABLE mensajes_ia (
+    id TEXT PRIMARY KEY NOT NULL,
+    carro_id TEXT NOT NULL REFERENCES carros(id) ON DELETE CASCADE,
+    rol TEXT NOT NULL CHECK (rol IN ('persona', 'asistente')),
+    texto TEXT NOT NULL,
+    creado_ms INTEGER NOT NULL
+  );
+
+  -- Viajes de la versión 1 quedan sin carro hasta que la persona los asigne.
+  ALTER TABLE viajes ADD COLUMN carro_id TEXT REFERENCES carros(id) ON DELETE CASCADE;
+  CREATE INDEX viajes_por_carro ON viajes (carro_id, inicio_ms DESC);
+`;
+
+const migraciones = [
+  `CREATE TABLE IF NOT EXISTS viajes (
+     id TEXT PRIMARY KEY NOT NULL,
+     inicio_ms INTEGER NOT NULL,
+     resumen TEXT NOT NULL
+   );`,
+  version2,
+];
+
+export async function iniciarDatos(db: SQLiteDatabase) {
+  // SQLite apaga las llaves foráneas en cada conexión: sin esto no hay borrado en cascada.
+  await db.execAsync("PRAGMA foreign_keys = ON");
+  const info = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
+  if (!info || info.user_version > migraciones.length) throw new Error("Versión de historial incompatible");
+  for (let version = info.user_version; version < migraciones.length; version++) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`${migraciones[version]}\nPRAGMA user_version = ${version + 1};`);
+    });
+  }
+}
+
+export type Recordatorio = {
+  cadaDias: number | null;
+  cadaKm: number | null;
+  fecha: string;
+  desdeKm: number | null;
+};
+
+export type Cumplimiento = { fecha: string; odometroKm: number | null };
+
+/** Próximo vencimiento por fecha y por km. `null` si un recordatorio único ya se cumplió. */
+export function proximoAviso(r: Recordatorio, ultimo: Cumplimiento | null) {
+  if (r.cadaDias === null && r.cadaKm === null) return ultimo ? null : { fecha: r.fecha, km: null };
+  const desdeFecha = ultimo?.fecha ?? r.fecha;
+  const desdeKm = ultimo?.odometroKm ?? r.desdeKm;
+  const dia = new Date(`${desdeFecha}T00:00:00Z`);
+  if (r.cadaDias !== null) dia.setUTCDate(dia.getUTCDate() + r.cadaDias);
+  return {
+    fecha: r.cadaDias === null ? null : dia.toISOString().slice(0, 10),
+    km: r.cadaKm === null || desdeKm === null ? null : desdeKm + r.cadaKm,
+  };
+}
+
+export async function ultimoCumplimiento(db: SQLiteDatabase, recordatorioId: string) {
+  return db.getFirstAsync<Cumplimiento>(
+    `SELECT fecha, odometro_km AS odometroKm FROM eventos
+     WHERE recordatorio_id = ? ORDER BY fecha DESC, creado_ms DESC LIMIT 1`,
+    recordatorioId
+  );
+}

@@ -16,22 +16,6 @@ export const esquemaViaje = z.object({
 
 export type Viaje = z.infer<typeof esquemaViaje>;
 
-export async function iniciarDatos(db: SQLiteDatabase) {
-  const info = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
-  if (!info || info.user_version > 1) throw new Error("Versión de historial incompatible");
-  if (info.user_version === 1) return;
-  await db.withTransactionAsync(async () => {
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS viajes (
-        id TEXT PRIMARY KEY NOT NULL,
-        inicio_ms INTEGER NOT NULL,
-        resumen TEXT NOT NULL
-      );
-      PRAGMA user_version = 1;
-    `);
-  });
-}
-
 export async function leerViajes(db: SQLiteDatabase) {
   const filas = await db.getAllAsync<{ resumen: string }>(
     "SELECT resumen FROM viajes ORDER BY inicio_ms DESC, rowid DESC"

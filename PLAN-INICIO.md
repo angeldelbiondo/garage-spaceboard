@@ -29,6 +29,10 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 
 **Orden de construcción.** 1) Garaje, Registrar y Recordatorios en Expo Go. 2) Rutas con GPS en segundo plano (requiere Apple Developer y compilación propia). 3) IA con expediente y voz. 4) Notificaciones al estilo Duolingo sobre los datos anteriores. Cada paso se prueba con un grupo privado antes del siguiente.
 
+**Modelo de datos.** Versión 2 de SQLite en `movil/src/datos/garaje.ts`, con reglas en su encabezado y pruebas en `movil/pruebas/garaje.test.mts`. Las tablas son carros, recordatorios, eventos (una sola línea de tiempo por carro), items (trabajos y piezas), fotos, mensajes de IA y viajes por carro. Odómetro actual, km/L medido, precio por litro y próximo aviso se calculan al leer. La migración conserva los viajes ya guardados. El viaje manual queda como función terciaria; el centro de Rutas es el viaje automático.
+
+**IA sin servidor propio.** La llave de DeepSeek no puede ir dentro de la app y el tope por suscriptor necesita contarse fuera del teléfono. Hace falta una función en la nube mínima, sin base de datos, que guarde la llave, verifique la suscripción y lleve el consumo del ciclo. Elegirla antes del paso 3.
+
 **Precio a evaluar.** US$3.99/mes. Con la comisión de 15% de pequeñas empresas y el tope de IA de US$0.25, quedan unos US$3.14 por suscriptor antes de impuestos; US$500/mes requieren unos 160 suscriptores.
 
 ## Cómo lo hizo o lo haría Duolingo

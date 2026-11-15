@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DatabaseSync } from "node:sqlite";
-import type { SQLiteDatabase } from "expo-sqlite";
 import { acumular, estimarCombustible, sinMedicion, velocidad, type Punto } from "../src/rutas/medicion.ts";
-import { guardarViaje, iniciarDatos, leerViaje, leerViajes, type Viaje } from "../src/rutas/datos.ts";
+import { guardarViaje, leerViaje, leerViajes, type Viaje } from "../src/rutas/datos.ts";
+import { iniciarDatos } from "../src/datos/garaje.ts";
+import { abrirMemoria } from "./sqlite.mts";
 
 const inicio = Date.UTC(2026, 10, 14, 15);
 const punto = (hora: number, longitud: number, otros: Partial<Punto> = {}): Punto =>
@@ -36,24 +36,8 @@ test("la medición descarta ruido, lecturas antiguas e imprecisas y no une una i
 });
 
 test("SQLite conserva un solo viaje al editar y rechaza datos inválidos", async () => {
-  const sqlite = new DatabaseSync(":memory:");
+  const { db, sqlite } = abrirMemoria();
   try {
-    const db = {
-      getFirstAsync: async (sql: string, ...params: string[]) => sqlite.prepare(sql).get(...params) ?? null,
-      getAllAsync: async (sql: string) => sqlite.prepare(sql).all(),
-      execAsync: async (sql: string) => sqlite.exec(sql),
-      runAsync: async (sql: string, ...params: (string | number)[]) => sqlite.prepare(sql).run(...params),
-      withTransactionAsync: async (accion: () => Promise<void>) => {
-        sqlite.exec("BEGIN");
-        try {
-          await accion();
-          sqlite.exec("COMMIT");
-        } catch (error) {
-          sqlite.exec("ROLLBACK");
-          throw error;
-        }
-      },
-    } as unknown as SQLiteDatabase;
     const viaje: Viaje = {
       id: "d9704334-9c58-4e59-a35a-713dcabb85d9", nombre: "El Valle", inicioMs: inicio,
       segundos: 1861, metros: 24_000, maximaKmh: null, origen: "manual",
