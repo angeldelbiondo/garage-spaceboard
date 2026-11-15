@@ -21,7 +21,7 @@ const opciones = [
 ] as const;
 
 type Rect = { x: number; y: number; w: number; h: number };
-const resorte = { useNativeDriver: true, damping: 11, stiffness: 230, mass: 0.7 } as const;
+const resorte = { useNativeDriver: true, damping: 20, stiffness: 420, mass: 0.6 } as const;
 
 function useMovimientoReducido() {
   const [reducido, cambiar] = useState(false);
@@ -57,7 +57,7 @@ export function Registrar() {
       }
       Animated.parallel([
         Animated.spring(giro, { toValue: 1, ...resorte }),
-        Animated.stagger(45, salidas.map((valor) => Animated.spring(valor, { toValue: 1, ...resorte, damping: 9 }))),
+        Animated.stagger(28, salidas.map((valor) => Animated.spring(valor, { toValue: 1, ...resorte, damping: 17 }))),
       ]).start();
     });
   }
@@ -70,8 +70,8 @@ export function Registrar() {
       return fin();
     }
     Animated.parallel([
-      Animated.timing(giro, { toValue: 0, duration: 150, useNativeDriver: true }),
-      Animated.stagger(25, [...salidas].reverse().map((valor) => Animated.timing(valor, { toValue: 0, duration: 110, useNativeDriver: true }))),
+      Animated.timing(giro, { toValue: 0, duration: 130, useNativeDriver: true }),
+      Animated.stagger(15, [...salidas].reverse().map((valor) => Animated.timing(valor, { toValue: 0, duration: 90, useNativeDriver: true }))),
     ]).start(fin);
   }
 
@@ -97,6 +97,8 @@ export function Registrar() {
       </View>
 
       <Modal visible={abierto} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, local.velo,
+          { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) }]} />
         <Pressable style={StyleSheet.absoluteFill} onPress={cerrar} accessible={false} />
         {rect && activo && (
           <View accessibilityViewIsModal style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -163,10 +165,11 @@ const local = StyleSheet.create({
   etiqueta: { color: tonos.grafito, fontFamily: "Nunito", fontWeight: "900", fontSize: 16, textAlign: "center" },
   clon: { position: "absolute", borderRadius: 18 },
   columna: { position: "absolute", left: 0, top: 0, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
-  contexto: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: tonos.grafito, maxWidth: 240 },
-  contextoTexto: { color: tonos.blanco, fontWeight: "800", fontSize: 13 },
+  velo: { backgroundColor: "rgba(18, 18, 18, 0.68)" },
+  contexto: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: tonos.grafito, maxWidth: 240 },
+  contextoTexto: { color: tonos.blanco, fontWeight: "800", fontSize: 14 },
   opcion: {
-    minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 8, paddingRight: 18,
+    width: 210, minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 8, paddingRight: 18,
     borderRadius: 999, borderWidth: 1, borderBottomWidth: 3, borderColor: tonos.linea, backgroundColor: tonos.blanco, ...sombra,
   },
   icono: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tonos.suave },
