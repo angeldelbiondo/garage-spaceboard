@@ -2,14 +2,22 @@ import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
-import { cantidad, guardarAviso, hoyLocal, odometroActual, type Carro } from "../datos/bitacora";
+import { cantidad, fechaLegible, guardarAviso, hoyLocal, odometroActual, type Carro } from "../datos/bitacora";
+import { proximoAviso } from "../datos/garaje";
 import { useGaraje } from "../garaje-contexto";
-import { Campo, Editor, EstadoLectura, Fecha, Opcion, useLectura } from "../garaje-ui";
+import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, useLectura } from "../garaje-ui";
 import { Pantalla, Texto, estilos } from "../visual";
 
-const frecuencias = { fecha: "Cada ciertos días", km: "Cada ciertos km", ambos: "Días o km", unico: "Una sola vez" } as const;
+/*
+ * Un recordatorio se piensa en meses y km, no en días. Los intervalos no se sugieren: dependen del
+ * manual de cada carro (regla del proyecto: intervalos reales solo con fuente verificable).
+ */
+const sugerencias = ["Cambio de aceite", "Revisar el aire de las llantas", "Rotación de llantas", "Renovar la placa", "Revisado vehicular", "Pagar el seguro"];
+const frecuencias = { unico: "Una sola vez", tiempo: "Cada cierto tiempo", km: "Cada ciertos km", ambos: "Tiempo o km, lo que llegue primero" } as const;
 type Frecuencia = keyof typeof frecuencias;
+const periodos = [[30, "Cada mes"], [90, "Cada 3 meses"], [180, "Cada 6 meses"], [365, "Cada año"]] as const;
+const distancias = [1000, 5000, 10000] as const;
+const numero = new Intl.NumberFormat("es-PA");
 
 export default function RutaAviso() {
   const { carroId } = useLocalSearchParams<{ carroId: string }>();
@@ -29,40 +37,81 @@ function NuevoAviso({ carro, km }: { carro: Carro; km: number | null }) {
   const db = useSQLiteContext();
   const [id] = useState(randomUUID);
   const [titulo, cambiarTitulo] = useState("");
-  const [fechaBase] = useState(hoyLocal);
-  const [fecha, cambiarFecha] = useState(fechaBase);
-  const [dias, cambiarDias] = useState("");
-  const [intervalo, cambiarIntervalo] = useState("");
+  const [modo, cambiarModo] = useState<Frecuencia | null>(null);
+  const [desde, cambiarDesde] = useState(hoyLocal);
+  const [vence, cambiarVence] = useState("");
+  const [dias, cambiarDias] = useState<number | null>(null);
+  const [diasPropios, escribirDias] = useState<string | null>(null);
+  const [cadaKm, cambiarCadaKm] = useState<number | null>(null);
+  const [kmPropios, escribirKm] = useState<string | null>(null);
   const [desdeKm, cambiarDesdeKm] = useState(km?.toString() ?? "");
-  const [modo, cambiarModo] = useState<Frecuencia>("fecha");
+  const usaTiempo = modo === "tiempo" || modo === "ambos";
   const usaKm = modo === "km" || modo === "ambos";
-  const usaDias = modo === "fecha" || modo === "ambos";
+  const cadaDias = diasPropios !== null ? cantidad(diasPropios) : dias;
+  const intervaloKm = kmPropios !== null ? cantidad(kmPropios) : cadaKm;
+
+  const borrador = {
+    cadaDias: usaTiempo ? cadaDias : null, cadaKm: usaKm ? intervaloKm : null,
+    fecha: modo === "unico" ? vence : desde, desdeKm: usaKm ? cantidad(desdeKm) : null,
+  };
+  const listo = modo && borrador.fecha && (!usaTiempo || (cadaDias && cadaDias > 0)) && (!usaKm || (intervaloKm && intervaloKm > 0 && borrador.desdeKm !== null));
+  const previa = listo ? proximoAviso(borrador, null) : null;
+  const resumen = previa && [
+    previa.fecha && `el ${fechaLegible(previa.fecha)}`,
+    previa.km != null && `al llegar a ${numero.format(previa.km)} km`,
+  ].filter(Boolean).join(" o ");
 
   return (
-    <Editor titulo="Nuevo recordatorio" subtitulo={carro.apodo} destino="/recordatorios"
-      sucio={Boolean(titulo || dias || intervalo || fecha !== fechaBase || modo !== "fecha" || desdeKm !== (km?.toString() ?? ""))}
+    <Editor titulo="Nuevo recordatorio" subtitulo={carro.apodo} destino="/recordatorios" sucio={Boolean(titulo || modo)}
       guardar={async () => {
-        if (usaDias && !dias.trim()) throw new Error("Escribe cada cuántos días quieres recordarlo.");
-        if (usaKm && !intervalo.trim()) throw new Error("Escribe cada cuántos km quieres recordarlo.");
-        await guardarAviso(db, { id, carroId: carro.id, titulo, fecha: modo === "km" ? fechaBase : fecha,
-          cadaDias: usaDias ? cantidad(dias) : null, cadaKm: usaKm ? cantidad(intervalo) : null,
-          desdeKm: usaKm ? cantidad(desdeKm) : null });
-        return { titulo: "¡Recordatorio creado!", detalle: `Lo encuentras en Recordatorios de ${carro.apodo}.` };
+        if (!modo) throw new Error("Elige cada cuánto te lo recordamos.");
+        if (modo === "unico" && !vence) throw new Error("Escribe qué día vence.");
+        if (usaTiempo && !(cadaDias && cadaDias > 0)) throw new Error("Elige cada cuánto tiempo.");
+        if (usaKm && !(intervaloKm && intervaloKm > 0)) throw new Error("Elige cada cuántos km.");
+        await guardarAviso(db, { id, carroId: carro.id, titulo, ...borrador });
+        return { titulo: "¡Recordatorio creado!", detalle: `Te avisaremos ${resumen}. Lo ves en Recordatorios de ${carro.apodo}.` };
       }}>
-      <Campo etiqueta="¿Qué quieres recordar?" valor={titulo} cambiar={cambiarTitulo} maximo={60} />
-      <Texto style={estilos.subtitulo}>¿Cuándo te toca?</Texto>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      <Campo etiqueta="¿Qué te recordamos?" valor={titulo} cambiar={cambiarTitulo} maximo={60} />
+      <Opciones>
+        {sugerencias.map((texto) => <Opcion key={texto} rotulo={texto} activa={titulo === texto} cambiar={() => cambiarTitulo(texto)} />)}
+      </Opciones>
+
+      <Texto style={estilos.subtitulo}>¿Cada cuánto?</Texto>
+      <Texto style={estilos.nota}>Para el intervalo, guíate por el manual del carro o tu mecánico.</Texto>
+      <Opciones>
         {(Object.keys(frecuencias) as Frecuencia[]).map((valor) => <Opcion key={valor} rotulo={frecuencias[valor]}
           activa={modo === valor} cambiar={() => cambiarModo(valor)} />)}
-      </View>
-      {modo !== "km" && <Fecha etiqueta={modo === "unico" ? "Fecha de vencimiento (AAAA-MM-DD)" : "Fecha de partida (AAAA-MM-DD)"}
-        valor={fecha} cambiar={cambiarFecha} />}
-      {usaDias && <Campo etiqueta="Cada cuántos días" modo="numeric" valor={dias} cambiar={cambiarDias} />}
-      {usaKm && <>
-        <Campo etiqueta="Cada cuántos km" modo="numeric" valor={intervalo} cambiar={cambiarIntervalo} />
-        <Campo etiqueta="Kilometraje de partida" modo="numeric" valor={desdeKm} cambiar={cambiarDesdeKm} />
+      </Opciones>
+
+      {modo === "unico" && <Cuando etiqueta="¿Qué día vence?" ayuda="Por ejemplo, el vencimiento de la placa o del seguro."
+        valor={vence} cambiar={cambiarVence} rapidas={false} />}
+
+      {usaTiempo && <>
+        <Texto style={{ fontWeight: "800" }}>¿Cada cuánto tiempo?</Texto>
+        <Opciones>
+          {periodos.map(([valor, rotulo]) => <Opcion key={valor} rotulo={rotulo} activa={diasPropios === null && dias === valor}
+            cambiar={() => { cambiarDias(valor); escribirDias(null); }} />)}
+          <Opcion rotulo="Otro" activa={diasPropios !== null} cambiar={() => escribirDias(cadaDias?.toString() ?? "")} />
+        </Opciones>
+        {diasPropios !== null && <Campo etiqueta="¿Cada cuántos días?" modo="numeric" maximo={5} valor={diasPropios} cambiar={escribirDias} />}
       </>}
-      {modo === "ambos" && <Texto style={estilos.nota}>Se marca «Ya toca» al alcanzar el primero de los dos límites.</Texto>}
+
+      {usaKm && <>
+        <Texto style={{ fontWeight: "800" }}>¿Cada cuántos km?</Texto>
+        <Opciones>
+          {distancias.map((valor) => <Opcion key={valor} rotulo={`${numero.format(valor)} km`} activa={kmPropios === null && cadaKm === valor}
+            cambiar={() => { cambiarCadaKm(valor); escribirKm(null); }} />)}
+          <Opcion rotulo="Otro" activa={kmPropios !== null} cambiar={() => escribirKm(intervaloKm?.toString() ?? "")} />
+        </Opciones>
+        {kmPropios !== null && <Campo etiqueta="¿Cada cuántos km?" modo="numeric" maximo={6} valor={kmPropios} cambiar={escribirKm} />}
+        <Campo etiqueta="¿Cuántos km tenía la última vez?" modo="numeric" maximo={7} valor={desdeKm} cambiar={cambiarDesdeKm}
+          ayuda={km !== null ? `Hoy marca ${numero.format(km)} km. Si lo hiciste hoy, déjalo así; contamos desde ahí.`
+            : "Mira el odómetro, detrás del volante. Contamos desde ese número."} />
+      </>}
+
+      {usaTiempo && <Cuando etiqueta="¿Cuándo fue la última vez?" ayuda="Contamos el tiempo desde ese día." valor={desde} cambiar={cambiarDesde} />}
+
+      {resumen && <Texto style={estilos.correcto}>Te avisaremos {resumen}{modo === "ambos" ? ", lo que llegue primero" : ""}.</Texto>}
     </Editor>
   );
 }

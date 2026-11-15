@@ -4,13 +4,13 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
-import { leerEventos, tiposEvento, type Carro } from "../../datos/bitacora";
+import { combustibles, dinero, fechaLegible, leerEventos, tiposEvento, type Carro } from "../../datos/bitacora";
+import { nombreSugerido } from "../../datos/vehiculos";
 import { VistaFoto } from "../../fotos-ui";
 import { useGaraje } from "../../garaje-contexto";
 import { EstadoLectura, Fila, SelectorCarro, useLectura } from "../../garaje-ui";
 import { Boton, Pantalla, Texto, estilos, tonos } from "../../visual";
 
-const moneda = new Intl.NumberFormat("es-PA", { style: "currency", currency: "USD" });
 const numero = new Intl.NumberFormat("es-PA");
 
 export default function Garaje() {
@@ -28,7 +28,7 @@ export default function Garaje() {
         <View style={[estilos.tarjeta, { backgroundColor: tonos.suave, borderColor: tonos.suave }]}>
           <Image source={require("../../../assets/carro-naranja.png")} contentFit="contain" style={{ height: 164 }} accessible={false} />
           <Texto style={estilos.subtitulo}>Tu primer carro</Texto>
-          <Texto style={estilos.bajada}>Agrega un apodo y empieza su línea de tiempo.</Texto>
+          <Texto style={estilos.bajada}>Elige la marca y el modelo, y empieza a guardar lo que le haces.</Texto>
           <Boton titulo="Agregar primer carro" alPulsar={() => router.push("/carro")} />
         </View>
       )}
@@ -42,7 +42,10 @@ function Historial({ carro }: { carro: Carro }) {
   const leer = useCallback(() => leerEventos(db, carro.id), [db, carro.id]);
   const { datos, fallo, reintentar } = useLectura(leer);
   const [extras, mostrarExtras] = useState(false);
-  const detalle = [carro.marca, carro.modelo, carro.anio, carro.motor].filter(Boolean).join(" · ");
+  // Si el nombre visible ya es la marca y el modelo, no se repiten debajo.
+  const marcaModelo = nombreSugerido(carro.marca, carro.modelo);
+  const detalle = [marcaModelo === carro.apodo ? null : marcaModelo, carro.anio,
+    carro.motor ?? (carro.combustible === "gasolina" ? null : combustibles[carro.combustible])].filter(Boolean).join(" · ");
   return (
     <>
       <View style={[estilos.tarjeta, { backgroundColor: tonos.suave, borderColor: tonos.suave }]}>
@@ -58,8 +61,8 @@ function Historial({ carro }: { carro: Carro }) {
       {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} />
         : datos.length === 0 ? <Texto style={estilos.bajada}>Usa Registrar para guardar el primer cambio de {carro.apodo}.</Texto>
         : datos.map((evento) => <Fila key={evento.id} titulo={evento.titulo ?? tiposEvento[evento.tipo]}
-          detalle={[tiposEvento[evento.tipo], evento.fecha, evento.odometro === null ? "" : numero.format(evento.odometro) + " km",
-            evento.costo === null ? "" : moneda.format(evento.costo / 100)].filter(Boolean).join(" · ")}
+          detalle={[evento.titulo ? tiposEvento[evento.tipo] : null, fechaLegible(evento.fecha), evento.odometro === null ? "" : numero.format(evento.odometro) + " km",
+            evento.costo === null ? "" : dinero(evento.costo)].filter(Boolean).join(" · ")}
           abrir={() => router.push({ pathname: "/evento", params: { id: evento.id, carroId: carro.id } })} />)}
       <Boton titulo={extras ? "Ocultar opciones de la línea de tiempo" : "Anotar falla o nota"} secundario alPulsar={() => mostrarExtras(!extras)} />
       {extras && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

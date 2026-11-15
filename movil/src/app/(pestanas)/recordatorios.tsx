@@ -3,7 +3,7 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback } from "react";
 import { View } from "react-native";
-import { avisosVisibles, type Carro } from "../../datos/bitacora";
+import { avisosVisibles, fechaLegible, type Carro } from "../../datos/bitacora";
 import { useGaraje } from "../../garaje-contexto";
 import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
 import { Boton, Pantalla, Texto, estilos } from "../../visual";
@@ -43,8 +43,8 @@ function Lista({ carro }: { carro: Carro }) {
           <View key={id} style={estilos.tarjeta}>
             <Texto style={estilos.subtitulo}>{titulo}</Texto>
             <Texto style={vence ? estilos.nota : estilos.correcto}>{vence ? vencido ? "Ya toca" : "Próximo" : "Cumplido"}</Texto>
-            {vence?.fecha && <Texto>Fecha: {vence.fecha}</Texto>}
-            {vence?.km != null && <Texto>Odómetro: {numero.format(vence.km)} km</Texto>}
+            {vence?.fecha && <Texto>Te toca el {fechaLegible(vence.fecha)}</Texto>}
+            {vence?.km != null && <Texto>{vence.fecha ? "o " : "Te toca "}al llegar a {numero.format(vence.km)} km</Texto>}
             {faltanKm !== null && faltanKm > 0 && <Texto style={estilos.nota}>Faltan {numero.format(faltanKm)} km</Texto>}
           </View>
         ))}

@@ -2,18 +2,36 @@ import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { Switch, View } from "react-native";
+import { X } from "lucide-react-native";
+import { Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
 import {
-  borrarEvento, cantidad, centavos, guardarEvento, hoyLocal, leerAvisos, leerEvento,
+  borrarEvento, cantidad, centavos, dinero, guardarEvento, hoyLocal, leerAvisos, leerEvento, resumirTrabajos,
   tiposEvento, totalItems, type Aviso, type Carro, type DetalleEvento, type TipoEvento,
 } from "../datos/bitacora";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
-import { Campo, Editor, EstadoLectura, Fecha, Opcion, Opcionales, useLectura } from "../garaje-ui";
+import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, Opcionales, useLectura } from "../garaje-ui";
 import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 
-const moneda = new Intl.NumberFormat("es-PA", { style: "currency", currency: "USD" });
 const dineroTexto = (costo: number | null | undefined) => costo == null ? "" : (costo / 100).toFixed(2);
+
+/*
+ * Cada tipo pregunta solo lo que tiene sentido para él. Regla: si alguien sin contexto lee un campo,
+ * debe entender qué escribir y para qué sirve. El kilometraje no lleva costo ni notas; la carga de
+ * combustible no lleva notas ni fotos; el mantenimiento se titula con sus trabajos.
+ */
+const explicacion: Record<TipoEvento, string> = {
+  mantenimiento: "Lo que le haces al carro para cuidarlo: aceite, filtros, llantas.",
+  reparacion: "Algo que se dañó y se arregló.",
+  combustible: "Con el monto basta para guardarla.",
+  odometro: "Una lectura del tablero para mantener al día tus recordatorios por km.",
+  falla: "Algo raro que notaste. Te sirve para contárselo al mecánico.",
+  nota: "Cualquier dato del carro que quieras guardar.",
+};
+const trabajosComunes = [
+  "Cambio de aceite", "Filtro de aceite", "Filtro de aire", "Filtro de cabina", "Rotación de llantas",
+  "Alineación y balanceo", "Pastillas de freno", "Bujías", "Batería", "Refrigerante",
+];
 
 export default function RutaEvento() {
   const { id, carroId, tipo } = useLocalSearchParams<{ id?: string; carroId: string; tipo?: TipoEvento }>();
@@ -39,15 +57,14 @@ export default function RutaEvento() {
   return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} avisos={avisos} />;
 }
 
-type Trabajo = { clave: string; descripcion: string; costo: string };
+type Trabajo = { clave: string; descripcion: string; costo: string; propio: boolean };
 
 function FormularioEvento({ carro, tipo, evento, avisos }: {
   carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; avisos: Aviso[];
 }) {
   const db = useSQLiteContext();
   const [id] = useState(() => evento?.id ?? randomUUID());
-  const [fechaInicial] = useState(() => evento?.fecha ?? hoyLocal());
-  const [fecha, cambiarFecha] = useState(fechaInicial);
+  const [fecha, cambiarFecha] = useState(() => evento?.fecha ?? hoyLocal());
   const [titulo, cambiarTitulo] = useState(evento?.titulo ?? "");
   const [notas, cambiarNotas] = useState(evento?.notas ?? "");
   const [odometro, cambiarOdometro] = useState(evento?.odometro?.toString() ?? "");
@@ -55,7 +72,7 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
   const [lleno, cambiarLleno] = useState(evento?.lleno ?? null);
   const [recordatorioId, cambiarAviso] = useState(evento?.recordatorioId ?? null);
   const [trabajos, cambiarTrabajos] = useState<Trabajo[]>(() => (evento?.items ?? []).map((item, i) => ({
-    clave: String(i), descripcion: item.descripcion, costo: dineroTexto(item.costo),
+    clave: String(i), descripcion: item.descripcion, costo: dineroTexto(item.costo), propio: true,
   })));
   const [costoInicial] = useState(() => evento?.costo === totalItems(evento?.items ?? []) && evento?.items.length
     ? "" : dineroTexto(evento?.costo));
@@ -63,77 +80,161 @@ function FormularioEvento({ carro, tipo, evento, avisos }: {
   const [tocados, tocar] = useState(false);
   const fotos = useFotos(evento?.fotos ?? []);
   const esTaller = tipo === "mantenimiento" || tipo === "reparacion";
-  const esCombustible = tipo === "combustible";
-  const pideTitulo = tipo === "falla" || tipo === "nota";
   const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: centavos(trabajo.costo) }));
   const calculado = totalItems(items);
+  const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
 
   function actualizarTrabajo(clave: string, campo: "descripcion" | "costo", valor: string) {
     tocar(true);
     cambiarTrabajos((lista) => lista.map((item) => item.clave === clave ? { ...item, [campo]: valor } : item));
   }
+  const agregarTrabajo = (descripcion: string, propio: boolean) => {
+    cambiarTrabajos((lista) => [...lista, { clave: randomUUID(), descripcion, costo: "", propio }]);
+    tocar(true);
+  };
+
+  const km = <Campo etiqueta={tipo === "odometro" ? "¿Cuántos km marca el tablero?" : "¿Cuántos km marcaba el tablero?"}
+    ayuda={tipo === "odometro" ? "Es el número del odómetro, detrás del volante."
+      : tipo === "mantenimiento" ? "Con esto calculamos cuándo te toca el próximo."
+      : "Lo ves en el odómetro, detrás del volante."}
+    valor={odometro} modo="numeric" maximo={7} grande={tipo === "odometro"} cambiar={con(cambiarOdometro)} />;
+  const fotosCampo = (que: string) => <Adjuntos editor={fotos} que={que} />;
 
   return (
-    <Editor titulo={evento ? `Editar: ${tiposEvento[tipo]}` : tiposEvento[tipo]} subtitulo={carro.apodo} sucio={tocados || fotos.cambio}
+    <Editor titulo={evento ? `Editar ${tiposEvento[tipo].toLowerCase()}` : tiposEvento[tipo]} subtitulo={`${carro.apodo}. ${explicacion[tipo]}`}
+      sucio={tocados || fotos.cambio}
       guardar={async () => {
         const limpiar = await fotos.persistir((archivos) => guardarEvento(db, {
-          id, carroId: carro.id, fecha, tipo, titulo: titulo.trim() || null, notas: notas.trim() || null,
+          id, carroId: carro.id, fecha, tipo, notas: notas.trim() || null,
+          titulo: tipo === "mantenimiento" ? resumirTrabajos(items) : titulo.trim() || null,
           odometro: cantidad(odometro), costo: centavos(costo), litros: cantidad(litros, 3), lleno, recordatorioId, items, fotos: archivos,
         }, Boolean(evento)));
         return { titulo: evento ? "Cambios guardados" : "¡Registro guardado!",
           detalle: `Lo encuentras en la línea de tiempo de ${carro.apodo}.`, limpiar };
       }}
-      advertencia="¿Eliminar este registro y las fotos que adjuntaste?"
+      advertencia="¿Eliminar este registro y sus fotos? No se puede deshacer."
       borrar={evento ? async () => {
         const archivos = await borrarEvento(db, evento.id, carro.id);
         return { titulo: "Registro eliminado", detalle: `La línea de tiempo de ${carro.apodo} está actualizada.`, limpiar: () => limpiarFotos(archivos) };
       } : undefined}>
-      <Fecha valor={fecha} cambiar={(valor) => { cambiarFecha(valor); tocar(true); }} />
-      {(tipo === "odometro" || esTaller) && <Campo etiqueta="Odómetro en km" valor={odometro} modo="numeric"
-        cambiar={(valor) => { cambiarOdometro(valor); tocar(true); }} />}
-      {esCombustible && <Campo etiqueta="Monto en dólares" valor={costo} modo="decimal"
-        cambiar={(valor) => { cambiarCosto(valor); tocar(true); }} />}
-      {(esTaller || pideTitulo) && <Campo etiqueta={pideTitulo ? "¿Qué pasó?" : "Título del servicio (opcional)"} valor={titulo}
-        cambiar={(valor) => { cambiarTitulo(valor); tocar(true); }} />}
-      {esTaller && <>
-        <Texto accessibilityRole="header" style={estilos.subtitulo}>Trabajos y piezas</Texto>
-        {trabajos.map((trabajo, i) => <View key={trabajo.clave} style={estilos.tarjeta}>
-          <Campo etiqueta={`Trabajo o pieza ${i + 1}`} valor={trabajo.descripcion}
-            cambiar={(valor) => actualizarTrabajo(trabajo.clave, "descripcion", valor)} />
-          <Campo etiqueta={`Costo del ítem ${i + 1} en dólares`} modo="decimal" valor={trabajo.costo}
-            cambiar={(valor) => actualizarTrabajo(trabajo.clave, "costo", valor)} />
-          <Boton titulo={`Quitar ítem ${i + 1}`} secundario alPulsar={() => {
-            cambiarTrabajos((lista) => lista.filter((item) => item.clave !== trabajo.clave)); tocar(true);
-          }} />
-        </View>)}
-        <Boton titulo="Agregar trabajo o pieza" secundario alPulsar={() => {
-          cambiarTrabajos((lista) => [...lista, { clave: randomUUID(), descripcion: "", costo: "" }]); tocar(true);
-        }} />
-        {calculado !== null && Number.isFinite(calculado) && <Texto style={estilos.nota}>Suma de los ítems: {moneda.format(calculado / 100)}</Texto>}
+
+      {tipo === "odometro" && <>
+        {km}
+        <Cuando etiqueta="¿Cuándo lo viste?" valor={fecha} cambiar={con(cambiarFecha)} />
       </>}
-      {tipo === "mantenimiento" && avisos.length > 0 && <>
-        <Texto style={estilos.subtitulo}>¿Cumple un recordatorio?</Texto>
-        {avisos.map((aviso) => <Opcion key={aviso.id} rotulo={aviso.titulo} activa={recordatorioId === aviso.id}
-          cambiar={() => { cambiarAviso(recordatorioId === aviso.id ? null : aviso.id); tocar(true); }} />)}
-      </>}
-      <Opcionales abierto={Boolean(evento)}>
-        {!esTaller && tipo !== "odometro" && <Campo etiqueta="Odómetro en km" modo="numeric" valor={odometro}
-          cambiar={(valor) => { cambiarOdometro(valor); tocar(true); }} />}
-        {!esCombustible && <Campo etiqueta="Costo total en dólares" modo="decimal" valor={costo}
-          cambiar={(valor) => { cambiarCosto(valor); tocar(true); }} />}
-        {esTaller && <Texto style={estilos.nota}>Déjalo vacío para usar la suma de trabajos y piezas.</Texto>}
-        {esCombustible && <>
-          <Campo etiqueta="Litros cargados" modo="decimal" valor={litros}
-            cambiar={(valor) => { cambiarLitros(valor); tocar(true); }} />
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
-            <Texto>Tanque lleno</Texto>
-            <Switch accessibilityLabel="Tanque lleno" value={lleno === 1} trackColor={{ true: tonos.enlace }}
+
+      {tipo === "combustible" && <>
+        <Campo etiqueta="¿Cuánto pagaste?" ayuda="En dólares." valor={costo} modo="decimal" grande cambiar={con(cambiarCosto)} />
+        <Cuando etiqueta="¿Cuándo cargaste?" valor={fecha} cambiar={con(cambiarFecha)} />
+        <Opcionales titulo="Litros y kilometraje, para calcular tu consumo" abierto={Boolean(evento?.litros || evento?.odometro)}>
+          <Campo etiqueta="¿Cuántos litros cargaste?" ayuda="Lo dice la bomba o el recibo." valor={litros} modo="decimal" cambiar={con(cambiarLitros)} />
+          <View style={local.fila}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Texto style={local.rotulo}>¿Llenaste el tanque?</Texto>
+              <Texto style={estilos.nota}>Si llenas y anotas los km, calculamos cuántos km haces por litro.</Texto>
+            </View>
+            <Switch accessibilityLabel="¿Llenaste el tanque?" value={lleno === 1} trackColor={{ true: tonos.enlace }}
               onValueChange={(valor) => { cambiarLleno(valor ? 1 : null); tocar(true); }} />
           </View>
+          {km}
+        </Opcionales>
+      </>}
+
+      {tipo === "reparacion" && <Campo etiqueta="¿Qué se reparó?" ayuda="Por ejemplo: brazos del amortiguador delantero."
+        valor={titulo} cambiar={con(cambiarTitulo)} />}
+
+      {esTaller && <>
+        <Texto accessibilityRole="header" style={estilos.subtitulo}>
+          {tipo === "mantenimiento" ? "¿Qué le hicieron?" : "Piezas o trabajos (opcional)"}
+        </Texto>
+        {tipo === "mantenimiento" && <>
+          <Texto style={estilos.nota}>Toca lo que le hicieron. Si no está, agrega otro trabajo.</Texto>
+          <Opciones>
+            {trabajosComunes.filter((nombre) => !trabajos.some((t) => t.descripcion === nombre)).map((nombre) =>
+              <Opcion key={nombre} rotulo={`+ ${nombre}`} activa={false} cambiar={() => agregarTrabajo(nombre, false)} />)}
+          </Opciones>
         </>}
-        <Campo etiqueta="Notas" valor={notas} cambiar={(valor) => { cambiarNotas(valor); tocar(true); }} maximo={500} />
-        <Adjuntos editor={fotos} />
-      </Opcionales>
+        {trabajos.length > 0 && <Texto style={estilos.nota}>Costo de cada uno en dólares, si lo sabes.</Texto>}
+        {trabajos.map((trabajo) => {
+          const nombre = trabajo.descripcion || (tipo === "mantenimiento" ? "este trabajo" : "esta pieza");
+          return <View key={trabajo.clave} style={local.trabajo}>
+            {trabajo.propio
+              ? <TextInput accessibilityLabel={tipo === "mantenimiento" ? "¿Qué trabajo?" : "¿Qué pieza o trabajo?"}
+                accessibilityHint="Escribe el nombre" value={trabajo.descripcion} maxLength={80}
+                onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "descripcion", valor)}
+                style={[estilos.texto, local.entrada, { flex: 1 }]} />
+              : <Texto style={[local.rotulo, { flex: 1 }]}>{trabajo.descripcion}</Texto>}
+            <View style={local.monto}>
+              <Texto style={estilos.nota}>$</Texto>
+              <TextInput accessibilityLabel={`Costo de ${nombre} en dólares (opcional)`} value={trabajo.costo} inputMode="decimal"
+                maxLength={9} onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "costo", valor)}
+                style={[estilos.texto, { flex: 1, minHeight: 44 }]} />
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${nombre}`} hitSlop={6} style={local.quitar}
+              onPress={() => { cambiarTrabajos((lista) => lista.filter((item) => item.clave !== trabajo.clave)); tocar(true); }}>
+              <X color={tonos.secundario} size={20} />
+            </Pressable>
+          </View>;
+        })}
+        <Boton titulo={tipo === "mantenimiento" ? "Agregar otro trabajo" : "Agregar pieza o trabajo"} secundario
+          alPulsar={() => agregarTrabajo("", true)} />
+        <Cuando etiqueta="¿Cuándo fue?" valor={fecha} cambiar={con(cambiarFecha)} />
+        {km}
+        <Campo etiqueta="¿Cuánto pagaste en total?" modo="decimal" valor={costo} cambiar={con(cambiarCosto)}
+          ayuda={calculado !== null && Number.isFinite(calculado)
+            ? `Si lo dejas vacío, usamos la suma de arriba: ${dinero(calculado)}.` : "En dólares, si lo sabes."} />
+      </>}
+
+      {tipo === "mantenimiento" && avisos.length > 0 && <>
+        <Texto style={local.rotulo}>¿Este servicio cumple un recordatorio?</Texto>
+        <Texto style={estilos.nota}>Lo marcamos como hecho y calculamos el próximo.</Texto>
+        <Opciones>
+          {avisos.map((aviso) => <Opcion key={aviso.id} rotulo={aviso.titulo} activa={recordatorioId === aviso.id}
+            cambiar={() => { cambiarAviso(recordatorioId === aviso.id ? null : aviso.id); tocar(true); }} />)}
+        </Opciones>
+      </>}
+
+      {tipo === "mantenimiento" && <Opcionales titulo="Comentario y fotos del recibo" abierto={Boolean(evento?.notas || evento?.fotos.length)}>
+        <Campo etiqueta="¿Algo que quieras recordar de este servicio?" maximo={500} valor={notas} cambiar={con(cambiarNotas)}
+          ayuda="Por ejemplo: el mecánico recomendó cambiar las pastillas pronto." />
+        {fotosCampo("foto del recibo o del trabajo")}
+      </Opcionales>}
+
+      {tipo === "reparacion" && <Opcionales titulo="Síntoma, comentario y fotos" abierto={Boolean(evento?.notas || evento?.fotos.length)}>
+        <Campo etiqueta="¿Qué síntoma tenía o qué dijo el mecánico?" maximo={500} valor={notas} cambiar={con(cambiarNotas)}
+          ayuda="Te sirve si la falla vuelve." />
+        {fotosCampo("foto del recibo o de la pieza")}
+      </Opcionales>}
+
+      {tipo === "falla" && <>
+        <Campo etiqueta="¿Qué le pasa al carro?" ayuda="Por ejemplo: suena algo al frenar o se prendió una luz en el tablero."
+          valor={titulo} cambiar={con(cambiarTitulo)} />
+        <Cuando etiqueta="¿Desde cuándo pasa?" valor={fecha} cambiar={con(cambiarFecha)} />
+        <Opcionales titulo="Kilometraje, detalles y fotos" abierto={Boolean(evento?.notas || evento?.odometro || evento?.fotos.length)}>
+          {km}
+          <Campo etiqueta="¿Cuándo pasa y qué se siente?" ayuda="Por ejemplo: solo en frío o al girar a la derecha." maximo={500}
+            valor={notas} cambiar={con(cambiarNotas)} />
+          {fotosCampo("foto de la luz o del daño")}
+        </Opcionales>
+      </>}
+
+      {tipo === "nota" && <>
+        <Campo etiqueta="¿Qué quieres anotar?" ayuda="Por ejemplo: compré llantas nuevas o renové la placa." valor={titulo} cambiar={con(cambiarTitulo)} />
+        <Cuando etiqueta="¿De cuándo es?" valor={fecha} cambiar={con(cambiarFecha)} />
+        <Opcionales titulo="Detalle y fotos" abierto={Boolean(evento?.notas || evento?.fotos.length)}>
+          <Campo etiqueta="Detalle" maximo={500} valor={notas} cambiar={con(cambiarNotas)} />
+          {fotosCampo("foto")}
+        </Opcionales>
+      </>}
     </Editor>
   );
 }
+
+const local = StyleSheet.create({
+  rotulo: { fontWeight: "800" },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+  trabajo: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: tonos.linea },
+  entrada: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: "#777777", paddingHorizontal: 10 },
+  monto: { width: 104, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 10, borderWidth: 1, borderColor: "#777777", paddingHorizontal: 10 },
+  quitar: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+});

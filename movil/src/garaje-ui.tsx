@@ -5,6 +5,7 @@ import { Check, ChevronRight } from "lucide-react-native";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Boton, Pantalla, Texto, estilos, tonos } from "./visual";
 import { useGaraje } from "./garaje-contexto";
+import { fechaDMA, fechaLegible, hoyLocal, leerFechaDMA, sumarDias } from "./datos/bitacora";
 
 export function useLectura<T>(leer: () => Promise<T>) {
   const [datos, ponerDatos] = useState<T>();
@@ -61,32 +62,63 @@ export function Fila({ titulo, detalle, abrir }: { titulo: string; detalle?: str
   );
 }
 
-export function Campo({ etiqueta, valor, cambiar, maximo = 80, modo = "text" }: {
-  etiqueta: string; valor: string; cambiar: (texto: string) => void; maximo?: number;
-  modo?: "text" | "decimal" | "numeric";
+/**
+ * Un campo responde una pregunta concreta. `ayuda` dice qué escribir o para qué sirve y queda visible
+ * mientras se escribe; no se usa un placeholder como única explicación.
+ */
+export function Campo({ etiqueta, ayuda, valor, cambiar, maximo = 80, modo = "text", grande }: {
+  etiqueta: string; ayuda?: string; valor: string; cambiar: (texto: string) => void; maximo?: number;
+  modo?: "text" | "decimal" | "numeric"; grande?: boolean;
 }) {
   return (
     <View style={local.grupo}>
       <Texto style={local.rotulo}>{etiqueta}</Texto>
-      <TextInput accessibilityLabel={etiqueta} value={valor} onChangeText={cambiar}
-        maxLength={maximo} inputMode={modo} style={[estilos.texto, local.campo]} />
+      {!!ayuda && <Texto style={estilos.nota}>{ayuda}</Texto>}
+      <TextInput accessibilityLabel={etiqueta} accessibilityHint={ayuda} value={valor} onChangeText={cambiar}
+        maxLength={maximo} inputMode={modo} style={[estilos.texto, local.campo, grande && local.grande]} />
     </View>
   );
 }
 
-export function Fecha({ etiqueta = "Fecha (AAAA-MM-DD)", valor, cambiar }: {
-  etiqueta?: string; valor: string; cambiar: (fecha: string) => void;
-}) {
-  return <Campo etiqueta={etiqueta} valor={valor} cambiar={cambiar} maximo={10} />;
+export function Opciones({ children }: PropsWithChildren) {
+  return <View style={local.opciones}>{children}</View>;
 }
 
-export function Opcionales({ children, abierto = false }: PropsWithChildren<{ abierto?: boolean }>) {
+/** «¿Cuándo?» con Hoy y Ayer a un toque; otra fecha se escribe como día/mes/año. */
+export function Cuando({ etiqueta, ayuda, valor, cambiar, rapidas = true }: {
+  etiqueta: string; ayuda?: string; valor: string; cambiar: (fecha: string) => void; rapidas?: boolean;
+}) {
+  const hoy = hoyLocal();
+  const ayer = sumarDias(hoy, -1);
+  const [otra, abrirOtra] = useState(() => !rapidas || (valor !== hoy && valor !== ayer));
+  const [texto, escribir] = useState(() => valor ? fechaDMA(valor) : "");
+  return (
+    <View style={local.grupo}>
+      <Texto style={local.rotulo}>{etiqueta}</Texto>
+      {!!ayuda && <Texto style={estilos.nota}>{ayuda}</Texto>}
+      {rapidas && <Opciones>
+        <Opcion rotulo="Hoy" activa={!otra && valor === hoy} cambiar={() => { abrirOtra(false); cambiar(hoy); }} />
+        <Opcion rotulo="Ayer" activa={!otra && valor === ayer} cambiar={() => { abrirOtra(false); cambiar(ayer); }} />
+        <Opcion rotulo="Otra fecha" activa={otra} cambiar={() => { abrirOtra(true); escribir(valor ? fechaDMA(valor) : ""); }} />
+      </Opciones>}
+      {otra && <>
+        <TextInput accessibilityLabel={`${etiqueta} Día, mes y año`} accessibilityHint="Ejemplo: 12/11/2026" value={texto}
+          inputMode="numeric" maxLength={10} style={[estilos.texto, local.campo]}
+          onChangeText={(nuevo) => { escribir(nuevo); cambiar(leerFechaDMA(nuevo) ?? ""); }} />
+        <Texto style={estilos.nota}>{texto && !leerFechaDMA(texto) ? "Escribe día/mes/año, por ejemplo 12/11/2026." : valor ? fechaLegible(valor) : "Día/mes/año, por ejemplo 12/11/2026."}</Texto>
+      </>}
+    </View>
+  );
+}
+
+/** Sección plegable. `titulo` nombra lo que contiene: «Litros y tanque lleno», no «detalles opcionales». */
+export function Opcionales({ titulo, children, abierto = false }: PropsWithChildren<{ titulo: string; abierto?: boolean }>) {
   const [visible, mostrar] = useState(abierto);
   return (
     <View style={local.grupo}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: visible }}
         onPress={() => mostrar(!visible)} style={local.opcion}>
-        <Texto style={local.rotulo}>{visible ? "− Ocultar detalles opcionales" : "+ Detalles opcionales"}</Texto>
+        <Texto style={local.rotulo}>{visible ? `− ${titulo}` : `+ ${titulo}`}</Texto>
       </Pressable>
       {visible && children}
     </View>
@@ -181,6 +213,7 @@ const local = StyleSheet.create({
   grupo: { gap: 8 },
   opciones: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   campo: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: "#777777", padding: 10 },
+  grande: { fontSize: 28, fontWeight: "800", minHeight: 60 },
   rotulo: { fontWeight: "800" },
   opcion: { padding: 10, minHeight: 44, justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
   activa: { borderColor: tonos.enlace, backgroundColor: tonos.suave },

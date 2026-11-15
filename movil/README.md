@@ -84,4 +84,8 @@ Las pruebas cubren cálculo de combustible, validación de muestras GPS y el con
 
 Dependencias de este corte: Expo Router para la navegación, SQLite para los resúmenes, Location para GPS explícito, Zod para validar registros, Expo Crypto para identificadores, Expo Font/Image y Lucide para la UI existente. React Native Web y Metro Runtime permiten revisar en Windows. La ilustración y Nunito se copiaron a los recursos de la app para que Metro pueda empacarlos. Se conserva el aviso OFL de la fuente.
 
+Agregadas el 15 de noviembre: Expo Haptics para el toque ligero al abrir Registrar y Expo Image Picker para elegir fotos; ambas vienen en Expo Go. El menú de Registrar usa la API `Animated` de React Native, sin dependencias de animación.
+
+**Catálogo de marcas y modelos.** `src/datos/vehiculos.json` (872 marcas, 9,119 modelos, 212 KB) sale de [Wikidata](https://www.wikidata.org/), con licencia CC0. Para actualizarlo: `python -I scripts/vehiculos/descargar.py <carpeta>/crudo.json` y luego `python -I scripts/vehiculos/procesar.py <carpeta> src/datos/vehiculos.json`. El servicio de consultas de Wikidata puede limitar a una consulta por minuto; el script guarda cada parte y espera entre consultas. Wikidata no cubre todo (DFSK no tiene modelos); por eso la app siempre deja escribir la marca o el modelo.
+
 La auditoría npm del 14 de noviembre reportó un aviso moderado de `minimatch` en `@expo/fingerprint`, propagado a tres paquetes del árbol. La corrección publicada exige un cambio de versión mayor fuera del rango declarado por Fingerprint. Se conserva el SDK compatible y queda pendiente reevaluar el parche del proveedor antes de distribuir. [Aviso](https://github.com/advisories/GHSA-g3hv-75wg-m249)

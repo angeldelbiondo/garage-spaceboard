@@ -4,10 +4,15 @@ import { proximoAviso, ultimoCumplimiento, type Recordatorio } from "./garaje.ts
 
 export const tiposEvento = {
   mantenimiento: "Mantenimiento", reparacion: "Reparación", combustible: "Combustible",
-  odometro: "Kilometraje / odómetro", falla: "Falla", nota: "Nota",
+  odometro: "Kilometraje", falla: "Falla", nota: "Nota",
 } as const;
 export type TipoEvento = keyof typeof tiposEvento;
-export type Carro = { id: string; apodo: string; marca: string | null; modelo: string | null; anio: number | null; motor: string | null; foto: string | null };
+export const combustibles = { gasolina: "Gasolina", diesel: "Diésel", hibrido: "Híbrido", electrico: "Eléctrico" } as const;
+export type Combustible = keyof typeof combustibles;
+export type Carro = {
+  id: string; apodo: string; marca: string | null; modelo: string | null; anio: number | null; motor: string | null;
+  combustible: Combustible; foto: string | null;
+};
 export type Item = { descripcion: string; costo: number | null };
 export type Evento = {
   id: string; carroId: string; tipo: TipoEvento; fecha: string; odometro: number | null; costo: number | null;
@@ -17,7 +22,7 @@ export type DetalleEvento = Evento & { items: Item[]; fotos: string[] };
 export type Aviso = Recordatorio & { id: string; carroId: string; titulo: string };
 export type AvisoVisible = Aviso & { vence: ReturnType<typeof proximoAviso>; vencido: boolean; faltanKm: number | null };
 
-const columnasCarro = "id, apodo, marca, modelo, anio, motor, foto";
+const columnasCarro = "id, apodo, marca, modelo, anio, motor, combustible, foto";
 const columnasEvento = `id, carro_id AS carroId, tipo, fecha, odometro_km AS odometro,
   costo_centavos AS costo, titulo, notas, litros, tanque_lleno AS lleno, recordatorio_id AS recordatorioId`;
 const columnasAviso = "id, carro_id AS carroId, titulo, cada_dias AS cadaDias, cada_km AS cadaKm, fecha, desde_km AS desdeKm";
@@ -28,6 +33,48 @@ const archivo = z.string().regex(/^[a-f0-9-]{36}\.(jpg|png|webp|heic|gif|avif)$/
 
 export function hoyLocal(ahora = new Date()) {
   return [ahora.getFullYear(), ahora.getMonth() + 1, ahora.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
+export function sumarDias(fecha: string, dias: number) {
+  const dia = new Date(`${fecha}T00:00:00Z`);
+  dia.setUTCDate(dia.getUTCDate() + dias);
+  return dia.toISOString().slice(0, 10);
+}
+
+const cifra = new Intl.NumberFormat("es-PA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Dólares como se escriben en Panamá: 5700 → "$57.00"; 125000 → "$1,250.00". */
+export function dinero(centavos: number) {
+  return `$${cifra.format(centavos / 100)}`;
+}
+
+const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
+/** "2026-11-12" → "12 nov 2026", como se lee en Panamá. */
+export function fechaLegible(fecha: string) {
+  const [a, m, d] = fecha.split("-").map(Number);
+  return a && m && d ? `${d} ${meses[m - 1]} ${a}` : fecha;
+}
+
+/** "12/11/2026" (día/mes/año) → "2026-11-12"; null si la fecha no existe. */
+export function leerFechaDMA(texto: string) {
+  const partes = texto.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  if (!partes) return null;
+  const iso = `${partes[3]}-${partes[2].padStart(2, "0")}-${partes[1].padStart(2, "0")}`;
+  return fechaValida.safeParse(iso).success ? iso : null;
+}
+
+export function fechaDMA(fecha: string) {
+  const [a, m, d] = fecha.split("-");
+  return a && m && d ? `${d}/${m}/${a}` : "";
+}
+
+/** Título de la línea de tiempo a partir de los trabajos: "Cambio de aceite y filtro de aceite". */
+export function resumirTrabajos(items: Item[]) {
+  const nombres = items.map((item) => item.descripcion.trim()).filter(Boolean);
+  if (!nombres.length) return null;
+  const texto = nombres.length === 1 ? nombres[0]
+    : nombres.length === 2 ? `${nombres[0]} y ${nombres[1].charAt(0).toLowerCase()}${nombres[1].slice(1)}`
+    : `${nombres[0]} y ${nombres.length - 1} trabajos más`;
+  return texto.length <= 80 ? texto : `${nombres[0].slice(0, 60)} y más`;
 }
 
 export function cantidad(valor: string, decimales = 0): number | null {
@@ -79,41 +126,55 @@ export async function odometroActual(db: SQLiteDatabase, carroId: string) {
   return fila?.km ?? null;
 }
 
-export async function guardarCarro(db: SQLiteDatabase, carro: Carro, editar = false) {
+export async function guardarCarro(db: SQLiteDatabase, carro: Carro, editar = false, kmInicial: number | null = null) {
   if (!texto(40).safeParse(carro.apodo).success) throw new Error("Escribe un apodo de hasta 40 caracteres.");
+  if (!Object.hasOwn(combustibles, carro.combustible)) throw new Error("Elige el combustible del carro.");
+  if (kmInicial !== null && !entero.safeParse(kmInicial).success) throw new Error("Escribe los km del tablero, solo con números.");
   if (carro.anio !== null && (!Number.isInteger(carro.anio) || carro.anio < 1900 || carro.anio > 2100)) {
     throw new Error("Escribe un año entre 1900 y 2100.");
   }
   archivo.nullable().parse(carro.foto);
-  const { id, apodo, marca, modelo, anio, motor, foto } = carro;
-  const valores = [apodo.trim(), marca, modelo, anio, motor, foto] as const;
+  const { id, apodo, marca, modelo, anio, motor, combustible, foto } = carro;
+  const valores = [apodo.trim(), marca, modelo, anio, motor, combustible, foto] as const;
   if (editar) {
-    const cambio = await db.runAsync("UPDATE carros SET apodo=?, marca=?, modelo=?, anio=?, motor=?, foto=? WHERE id=?", ...valores, id);
-    if (cambio.changes !== 1) throw new Error("Este carro ya no está en tu garaje.");
-  } else {
-    await db.runAsync(
-      "INSERT INTO carros (id, apodo, marca, modelo, anio, motor, foto, creado_ms) VALUES (?,?,?,?,?,?,?,?)",
-      id, ...valores, Date.now()
+    const cambio = await db.runAsync(
+      "UPDATE carros SET apodo=?, marca=?, modelo=?, anio=?, motor=?, combustible=?, foto=? WHERE id=?", ...valores, id
     );
+    if (cambio.changes !== 1) throw new Error("Este carro ya no está en tu garaje.");
+    return;
   }
+  // El carro y su primera lectura del tablero se guardan juntos: o quedan los dos, o ninguno.
+  await db.withTransactionAsync(async () => {
+    const ahora = Date.now();
+    await db.runAsync(
+      "INSERT INTO carros (id, apodo, marca, modelo, anio, motor, combustible, foto, creado_ms) VALUES (?,?,?,?,?,?,?,?,?)",
+      id, ...valores, ahora
+    );
+    if (kmInicial !== null) await db.runAsync(
+      `INSERT INTO eventos (id, carro_id, tipo, fecha, odometro_km, creado_ms) VALUES (?,?,'odometro',?,?,?)`,
+      `${id}-km-inicial`, id, hoyLocal(), kmInicial, ahora
+    );
+  });
 }
 
 export async function guardarEvento(db: SQLiteDatabase, evento: DetalleEvento, editar = false) {
   const { id, carroId, fecha, tipo, odometro, costo, titulo, notas, litros, lleno, recordatorioId, items, fotos } = evento;
-  if (!fechaValida.safeParse(fecha).success) throw new Error("Escribe una fecha válida en formato AAAA-MM-DD.");
+  if (!fechaValida.safeParse(fecha).success) throw new Error("Elige una fecha válida.");
   if (!Object.hasOwn(tiposEvento, tipo)) throw new Error("El tipo de registro no está disponible.");
   if (!entero.nullable().safeParse(odometro).success || (tipo === "odometro" && odometro === null)) {
-    throw new Error("Escribe una lectura válida del odómetro en km.");
+    throw new Error("Escribe los km que marca el tablero, solo con números.");
   }
   if (!entero.nullable().safeParse(costo).success || (tipo === "combustible" && (costo === null || costo === 0))) {
-    throw new Error("Escribe un monto válido en dólares.");
+    throw new Error("Escribe cuánto pagaste, en dólares.");
   }
   if (litros !== null && (tipo !== "combustible" || !Number.isFinite(litros) || litros <= 0)) {
     throw new Error("Escribe una cantidad válida de litros.");
   }
   if ((tipo === "nota" || tipo === "falla") && !titulo?.trim() && !notas?.trim()) {
-    throw new Error("Escribe qué quieres guardar en la línea de tiempo.");
+    throw new Error(tipo === "falla" ? "Escribe qué le pasa al carro." : "Escribe qué quieres anotar.");
   }
+  if (tipo === "reparacion" && !titulo?.trim()) throw new Error("Escribe qué se reparó.");
+  if (tipo === "mantenimiento" && !items.length) throw new Error("Agrega al menos un trabajo que le hicieron.");
   if (items.some(({ descripcion, costo }) => !texto(80).safeParse(descripcion).success || !entero.nullable().safeParse(costo).success)) {
     throw new Error("Revisa la descripción y el costo de cada trabajo o pieza.");
   }
@@ -192,12 +253,12 @@ export function leerAvisos(db: SQLiteDatabase, carroId: string) {
 export async function guardarAviso(db: SQLiteDatabase, aviso: Aviso) {
   const { id, carroId, titulo, cadaDias, cadaKm, fecha, desdeKm } = aviso;
   if (!texto(60).safeParse(titulo).success) throw new Error("Escribe el nombre del recordatorio.");
-  if (!fechaValida.safeParse(fecha).success) throw new Error("Escribe una fecha válida en formato AAAA-MM-DD.");
+  if (!fechaValida.safeParse(fecha).success) throw new Error("Elige una fecha válida.");
   if ((cadaDias !== null && !z.number().int().min(1).max(36_500).safeParse(cadaDias).success)
     || (cadaKm !== null && (!entero.safeParse(cadaKm).success || cadaKm === 0))) {
     throw new Error("Escribe intervalos positivos en días o km.");
   }
-  if (cadaKm !== null && !entero.safeParse(desdeKm).success) throw new Error("Añade el kilometraje de partida.");
+  if (cadaKm !== null && !entero.safeParse(desdeKm).success) throw new Error("Escribe cuántos km tenía la última vez.");
   await db.runAsync(
     `INSERT INTO recordatorios (id, carro_id, titulo, cada_dias, cada_km, fecha, desde_km, creado_ms)
      VALUES (?,?,?,?,?,?,?,?)`, id, carroId, titulo.trim(), cadaDias, cadaKm, fecha, desdeKm, Date.now()

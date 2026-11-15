@@ -3,11 +3,11 @@ import test from "node:test";
 import { iniciarDatos } from "../src/datos/garaje.ts";
 import {
   avisosVisibles, borrarCarro, borrarEvento, cantidad, centavos, guardarAviso, guardarCarro,
-  guardarEvento, leerCarros, leerEvento, leerEventos, type Carro, type DetalleEvento,
+  guardarEvento, leerCarros, leerEvento, leerEventos, odometroActual, type Carro, type DetalleEvento,
 } from "../src/datos/bitacora.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
-const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, foto: null });
+const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", foto: null });
 const archivo = "d9704334-9c58-4e59-a35a-713dcabb85d9.png";
 const servicio: DetalleEvento = {
   id: "servicio", carroId: "A", tipo: "mantenimiento", fecha: "2026-11-14", odometro: 25000,
@@ -84,5 +84,29 @@ test("monto parcial, fechas reales y recordatorios por fecha, km, ambos y único
       ["mes", { fecha: "2026-12-14", km: null }], ["placa", { fecha: "2027-03-01", km: null }],
       ["ambos", { fecha: "2027-05-13", km: 25000 }], ["km", { fecha: null, km: 27000 }],
     ]);
+  } finally { sqlite.close(); }
+});
+
+test("un carro nuevo guarda sus km de hoy junto con él, y cada registro pide lo que le da sentido", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    const changan: Carro = { ...carro("C"), apodo: "Changan CS35 Plus", marca: "Changan", modelo: "CS35 Plus", anio: 2024, motor: "1.4 L turbo" };
+    await guardarCarro(db, changan, false, 18250);
+    assert.equal(await odometroActual(db, "C"), 18250);
+    assert.equal((await leerEventos(db, "C"))[0].tipo, "odometro");
+    assert.equal((await leerCarros(db))[0].combustible, "gasolina");
+
+    // Si los km no son válidos no queda un carro a medias.
+    await assert.rejects(guardarCarro(db, { ...changan, id: "D" }, false, -5), /km del tablero/);
+    assert.deepEqual((await leerCarros(db)).map((c) => c.id), ["C"]);
+    await assert.rejects(guardarCarro(db, { ...changan, id: "E", combustible: "kerosene" as never }), /combustible/);
+
+    const base = { ...servicio, carroId: "C", fotos: [] };
+    await assert.rejects(guardarEvento(db, { ...base, id: "m", items: [] }), /al menos un trabajo/);
+    await assert.rejects(guardarEvento(db, { ...base, id: "r", tipo: "reparacion", titulo: null, items: [] }), /qué se reparó/);
+    await assert.rejects(guardarEvento(db, { ...base, id: "f", tipo: "falla", titulo: null, items: [] }), /qué le pasa/);
+    await guardarEvento(db, { ...base, id: "r2", tipo: "reparacion", titulo: "Brazos del amortiguador", items: [] });
+    assert.equal((await leerEvento(db, "r2", "C"))?.titulo, "Brazos del amortiguador");
   } finally { sqlite.close(); }
 });

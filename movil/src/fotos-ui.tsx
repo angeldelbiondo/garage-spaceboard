@@ -85,7 +85,8 @@ export function VistaFoto({ archivo, origen, etiqueta, altura = 146 }: Foto & { 
     onError={() => marcarFallo(true)} contentFit="cover" style={{ height: altura, borderRadius: 14 }} /> : null;
 }
 
-export function Adjuntos({ editor, maximo = 6 }: { editor: ReturnType<typeof useFotos>; maximo?: number }) {
+/** `que` nombra la foto que se espera: «foto del recibo», «foto del carro». */
+export function Adjuntos({ editor, maximo = 6, que = "foto" }: { editor: ReturnType<typeof useFotos>; maximo?: number; que?: string }) {
   return (
     <View style={{ gap: 10 }}>
       {editor.fotos.map((foto, i) => <View key={foto.archivo} style={{ gap: 6 }}>
@@ -93,7 +94,7 @@ export function Adjuntos({ editor, maximo = 6 }: { editor: ReturnType<typeof use
         <Boton titulo={`Quitar foto ${i + 1}`} secundario alPulsar={() => editor.quitar(foto.archivo)} />
       </View>)}
       {(editor.fotos.length < maximo || maximo === 1) && <Boton
-        titulo={editor.fotos.length && maximo === 1 ? "Cambiar foto" : "Agregar foto"}
+        titulo={editor.fotos.length && maximo === 1 ? `Cambiar ${que}` : `Agregar ${que}`}
         secundario bloqueado={editor.ocupado} alPulsar={() => void editor.agregar(maximo)} />}
       {!!editor.error && <Texto accessibilityRole="alert" style={estilos.aviso}>{editor.error}</Texto>}
     </View>
