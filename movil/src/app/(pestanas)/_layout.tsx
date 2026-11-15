@@ -1,30 +1,33 @@
-import { BottomTabBar, Tabs } from "expo-router/js-tabs";
-import { Bell, CarFront, MessageCircle, Route } from "lucide-react-native";
+import { NativeTabs } from "expo-router/native-tabs";
 import { View } from "react-native";
-import { estilos, tonos } from "../../visual";
 import { Registrar } from "../../registrar";
 
+// prueba: barra nativa (Liquid Glass en iOS 26, Material en Android). La web conserva _layout.web.tsx.
+// Registrar va en la zona flotante sobre la barra (solo iOS 26); en Android falta ubicarlo si la prueba sale bien.
 export default function Pestanas() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false, tabBarActiveTintColor: tonos.enlace, tabBarInactiveTintColor: tonos.secundario,
-        tabBarActiveBackgroundColor: tonos.suave, tabBarStyle: { minHeight: 64, backgroundColor: tonos.blanco },
-        tabBarLabelStyle: { fontFamily: "Nunito", fontWeight: "800", fontSize: 12 },
-      }}
-      tabBar={(props) => (
-        <View style={{ backgroundColor: tonos.blanco }}>
-          <View style={estilos.pie}>
-            <Registrar />
-          </View>
-          <BottomTabBar {...props} />
+    <NativeTabs>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf={{ default: "car", selected: "car.fill" }} md="directions_car" />
+        <NativeTabs.Trigger.Label>Garaje</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="rutas">
+        <NativeTabs.Trigger.Icon sf="map" md="route" />
+        <NativeTabs.Trigger.Label>Rutas</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="recordatorios">
+        <NativeTabs.Trigger.Icon sf={{ default: "bell", selected: "bell.fill" }} md="notifications" />
+        <NativeTabs.Trigger.Label>Recordatorios</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="ia">
+        <NativeTabs.Trigger.Icon sf={{ default: "bubble.left", selected: "bubble.left.fill" }} md="chat" />
+        <NativeTabs.Trigger.Label>IA</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.BottomAccessory>
+        <View style={{ flex: 1, alignItems: "flex-end", justifyContent: "center", paddingHorizontal: 8 }}>
+          <Registrar />
         </View>
-      )}
-    >
-      <Tabs.Screen name="index" options={{ title: "Garaje", tabBarIcon: ({ color }) => <CarFront color={color} size={25} /> }} />
-      <Tabs.Screen name="rutas" options={{ title: "Rutas", tabBarIcon: ({ color }) => <Route color={color} size={25} /> }} />
-      <Tabs.Screen name="recordatorios" options={{ title: "Recordatorios", tabBarIcon: ({ color }) => <Bell color={color} size={25} /> }} />
-      <Tabs.Screen name="ia" options={{ title: "IA", tabBarIcon: ({ color }) => <MessageCircle color={color} size={25} /> }} />
-    </Tabs>
+      </NativeTabs.BottomAccessory>
+    </NativeTabs>
   );
 }
