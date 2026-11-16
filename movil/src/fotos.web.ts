@@ -4,7 +4,7 @@ const tipos: Record<string, string> = {
   "image/heif": "heic", "image/gif": "gif", "image/avif": "avif",
 };
 
-export function elegirFoto(): Promise<{ uri: string; extension: string } | null> {
+export function elegirFoto(_camara = false): Promise<{ uri: string; extension: string } | null> {
   return new Promise((resolver, rechazar) => {
     const selector = document.createElement("input");
     selector.type = "file";

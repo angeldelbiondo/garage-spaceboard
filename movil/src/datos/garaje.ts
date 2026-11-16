@@ -114,6 +114,8 @@ const migraciones = [
      CHECK (color IN (${Object.keys(coloresCarro).map((c) => `'${c}'`).join(",")}));
    ALTER TABLE carros ADD COLUMN carroceria TEXT
      CHECK (carroceria IS NULL OR carroceria IN (${Object.keys(carrocerias).map((c) => `'${c}'`).join(",")}));`,
+  `ALTER TABLE carros ADD COLUMN foto_encuadre TEXT
+     CHECK (foto_encuadre IS NULL OR json_valid(foto_encuadre));`,
 ];
 
 export async function iniciarDatos(db: SQLiteDatabase) {

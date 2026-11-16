@@ -71,6 +71,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   const motor = combustible === "electrico" ? null : motorTexto(litros, turbo);
   const datos = (foto: string | null): Carro => ({
     id, marca: marca.trim() || null, modelo: modelo.trim() || null, anio, motor, combustible, foto, color, carroceria,
+    fotoEncuadre: foto && foto === carro?.foto ? carro.fotoEncuadre : null,
     kmLitroEstimado: carro?.kmLitroEstimado ?? null,
     apodo: apodo.trim() || nombreSugerido(marca.trim(), modelo.trim()) || carro?.apodo || "Mi carro",
   });
@@ -103,7 +104,7 @@ function Asistente({ carro }: { carro?: Carro }) {
       <CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} />
       <Texto accessibilityRole="header" style={estilos.titulo}>¡Listo!</Texto>
       <Texto style={estilos.correcto}>{datos(null).apodo} ya está en tu garaje.</Texto>
-      <Texto style={estilos.bajada}>Usa Registrar para anotar su próxima carga o mantenimiento. La foto del carro la agregas desde Editar carro.</Texto>
+      <Texto style={estilos.bajada}>Usa Registrar para anotar su próxima carga o mantenimiento. Toca el carro en Mi garaje para abrir su ficha y poner tu foto.</Texto>
     </Pantalla>
   );
 
@@ -136,7 +137,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   </Pregunta>;
 
   if (paso === "color") return <Pregunta pasos={pasos} paso="color" nuevo={nuevo} titulo="¿De qué color es tu carro?"
-    ayuda={referencia ? "El color tiñe el escenario y el borde. La foto conserva su pintura original y puede ser de otro año o versión." : "Toca una muestra para ver cómo queda. La ilustración representa su forma, no el modelo exacto."} atras={() => atras("color")}
+    ayuda={referencia ? "Guardamos el color de tu carro. La foto de referencia conserva su pintura original y puede ser de otro año o versión." : "Toca una muestra para ver cómo queda. La ilustración representa su forma, no el modelo exacto."} atras={() => atras("color")}
     pie={<Boton titulo="Continuar" alPulsar={() => siguiente("color")} />}>
     <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
     <Texto accessibilityLiveRegion="polite" style={estilos.subtitulo}>{coloresCarro[color]}</Texto>

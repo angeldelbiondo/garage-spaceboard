@@ -3,18 +3,19 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { CircleDollarSign, Fuel, Gauge, Wrench, TriangleAlert, StickyNote, ChevronRight, Bell } from "lucide-react-native";
+import { CircleDollarSign, Fuel, Gauge, ChevronRight, Bell, Plus } from "lucide-react-native";
+import { EventoFila } from "../../evento-fila";
+import { estilosFicha } from "../../banner-carro";
 import { CarroIlustrado } from "../../carro-ilustrado";
-import { combustibles, dinero, fechaLegible, leerAvisos, leerEventos, tiposEvento, type Carro, type TipoEvento } from "../../datos/bitacora";
+import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
 import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, proximoVencimiento } from "../../datos/panel";
 import { nombreSugerido } from "../../datos/vehiculos";
 import { AccionIlustrada, Anillo, EscenaCarro } from "../../garaje-graficos";
 import { useGaraje } from "../../garaje-contexto";
-import { EstadoLectura, Fila, SelectorCarro, useLectura } from "../../garaje-ui";
-import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos, universoDe } from "../../visual";
+import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
+import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 1 });
-const iconos = { combustible: Fuel, odometro: Gauge, mantenimiento: Wrench, reparacion: Wrench, falla: TriangleAlert, nota: StickyNote };
 
 export default function Garaje() {
   const router = useRouter();
@@ -55,17 +56,17 @@ function Historial({ carro }: { carro: Carro }) {
     proximo.faltanDias !== null ? `${Math.max(0, proximo.faltanDias)} días` : null].filter(Boolean).join(" o ") : "";
   const tieneCarga = datos?.eventos.some((e) => e.tipo === "combustible");
   return <>
-    <Texto accessibilityRole="header" style={[estilos.titulo, { color: tonos.universos.garaje.tinta }]}>Mi garaje</Texto>
+    <View style={[local.fila, { justifyContent: "space-between" }]}>
+      <Texto accessibilityRole="header" style={[estilos.titulo, { color: tonos.universos.garaje.tinta }]}>Mi garaje</Texto>
+      <Pressable accessibilityRole="button" accessibilityLabel="Agregar carro" style={estilosFicha.redondo} onPress={() => router.push("/carro")}><Plus color={tonos.texto} size={24} /></Pressable>
+    </View>
     {carros.length > 1 && <SelectorCarro />}
     <View style={local.protagonista}>
       <View style={local.identidad}><Texto style={estilos.subtitulo}>{carro.apodo}</Texto>
         {!!detalle && <Texto style={estilos.nota}>{detalle}</Texto>}
       </View>
       <EscenaCarro carro={carro} />
-      <View style={local.gestion}>
-        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/carro", params: { id: carro.id } })} style={local.enlace}><Texto style={local.rotulo}>Editar carro</Texto></Pressable>
-        <Pressable accessibilityRole="button" onPress={() => router.push("/carro")} style={local.enlace}><Texto style={local.rotulo}>Agregar carro</Texto></Pressable>
-      </View>
+
     </View>
     {!carro.carroceria && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
@@ -94,16 +95,9 @@ function Historial({ carro }: { carro: Carro }) {
       {!datos.eventos.length && <Texto style={estilos.bajada}>Aquí verás lo que le haces a {carro.apodo}. Empieza con una carga, un servicio o los km de hoy.</Texto>}
       {datos.eventos.map((evento, i, lista) => {
         const grupo = grupoFecha(evento.fecha);
-        const Icono = iconos[evento.tipo];
-        const u = tonos.universos[universoDe[evento.tipo]];
         return <View key={evento.id} style={{ gap: 8 }}>
           {(i === 0 || grupo !== grupoFecha(lista[i - 1].fecha)) && <Texto accessibilityRole="header" style={local.fecha}>{grupo}</Texto>}
-          <View style={local.fila}>
-            <View style={[local.icono, { backgroundColor: u.suave }]}><Icono color={u.tinta} size={23} /></View>
-            <View style={{ flex: 1 }}><Fila titulo={evento.titulo ?? tiposEvento[evento.tipo]}
-              detalle={[evento.titulo ? tiposEvento[evento.tipo] : null, fechaLegible(evento.fecha), evento.odometro === null ? null : numero.format(evento.odometro) + " km", evento.costo === null ? null : dinero(evento.costo)].filter(Boolean).join(" · ")}
-              abrir={() => router.push({ pathname: "/evento", params: { id: evento.id, carroId: carro.id } })} /></View>
-          </View>
+          <EventoFila evento={evento} />
         </View>;
       })}
     </>}
@@ -120,10 +114,9 @@ function Dato({ titulo, valor, detalle, icono, abrir, sinDato }: { titulo: strin
 }
 
 const local = crearEstilos(() => ({
-  protagonista: { borderRadius: 26, overflow: "hidden", backgroundColor: tonos.universos.garaje.suave },
+  protagonista: { borderRadius: 26, overflow: "hidden", backgroundColor: tonos.fondo },
   identidad: { paddingHorizontal: 18, paddingTop: 18, gap: 3 },
   gestion: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 16 },
-  enlace: { minHeight: 48, justifyContent: "center", paddingHorizontal: 4 },
   rotulo: { fontWeight: "800", fontSize: 14, flexShrink: 1 },
   vacio: { alignItems: "center" },
   bento: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -134,6 +127,5 @@ const local = crearEstilos(() => ({
   fila: { flexDirection: "row", alignItems: "center", gap: 10 },
   rapidos: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   rapido: { flex: 1, minWidth: 76, alignItems: "center", gap: 6, paddingVertical: 10, paddingHorizontal: 6, borderWidth: 1, borderBottomWidth: 3, borderColor: tonos.linea, borderRadius: 18 },
-  icono: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   fecha: { color: tonos.secundario, fontSize: 15, fontWeight: "800", marginTop: 8 },
 }));

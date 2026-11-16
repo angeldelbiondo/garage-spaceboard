@@ -43,3 +43,10 @@ test("el vidrio mantiene contraste incluso sobre los fondos extremos", () => {
     }
   }
 });
+
+test("el título blanco del banner supera 4.5:1 incluso sobre una foto blanca", () => {
+  for (const t of Object.values(paletas)) {
+    const mezcla = "#" + [1, 3, 5].map((i) => Math.round(parseInt(t.banner.velo.slice(i, i + 2), 16) * t.banner.opacidad + 255 * (1 - t.banner.opacidad)).toString(16).padStart(2, "0")).join("");
+    assert.ok(contraste(t.banner.texto, mezcla) >= 4.5);
+  }
+});

@@ -1,12 +1,18 @@
 import { Directory, File, Paths } from "expo-file-system";
-import { launchImageLibraryAsync } from "expo-image-picker";
+import { launchImageLibraryAsync, launchCameraAsync, requestCameraPermissionsAsync, requestMediaLibraryPermissionsAsync } from "expo-image-picker";
 
 type FotoElegida = { uri: string; extension: string };
 const carpeta = new Directory(Paths.document, "garaje-fotos");
 const nombreValido = /^[a-f0-9-]{36}\.(jpg|png|webp|heic|gif|avif)$/i;
 
-export async function elegirFoto(): Promise<FotoElegida | null> {
-  const resultado = await launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.8 });
+export async function elegirFoto(camara = false): Promise<FotoElegida | null> {
+  const permiso = camara ? await requestCameraPermissionsAsync() : await requestMediaLibraryPermissionsAsync();
+  if (!permiso.granted) {
+    const error = new Error(camara ? "Permite el acceso a la cámara en Ajustes para tomar una foto." : "Permite el acceso a tus fotos en Ajustes para elegir una foto del carro.");
+    error.name = "PermisoFoto";
+    throw error;
+  }
+  const resultado = await (camara ? launchCameraAsync : launchImageLibraryAsync)({ mediaTypes: ["images"], quality: 1, allowsEditing: false });
   const seleccion = resultado.assets?.[0];
   if (!seleccion) return null;
   const ext = (seleccion.mimeType?.split("/")[1] ?? seleccion.fileName?.split(".").pop() ?? "jpg").toLowerCase();

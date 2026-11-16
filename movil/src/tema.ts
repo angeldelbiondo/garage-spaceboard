@@ -28,7 +28,9 @@ const universosOscuro: Universos = {
   ia: { color: "#F07CC4", sobre: "#1F0B17", suave: "#3A1A2F", tinta: "#F59BD2" },
 };
 
+const banner = { texto: "#FFFFFF", velo: "#121212", opacidad: 0.8 };
 const claro = {
+  banner,
   fondo: "#FFFFFF", texto: "#1F1F22", secundario: "#5E5E62", linea: "#E4E3DF", borde: "#77777C",
   accion: "#1F1F22", sobreAccion: "#FFFFFF", relieve: "#000000", enlace: "#1F1F22", suave: "#F2F1ED",
   verde: "#2E6B1A", verdeSuave: "#E6F4DD", error: "#B52A27",
@@ -43,6 +45,7 @@ const claro = {
 };
 export type Tonos = typeof claro;
 const oscuro: Tonos = {
+  banner,
   fondo: "#141416", texto: "#F2F2F2", secundario: "#ABABAF", linea: "#2E2E33", borde: "#8C8C91",
   accion: "#F2F2F2", sobreAccion: "#141416", relieve: "#8A8A8F", enlace: "#F2F2F2", suave: "#26262A",
   verde: "#86D27A", verdeSuave: "#1C2E19", error: "#FF8178",

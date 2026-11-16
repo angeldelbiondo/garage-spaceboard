@@ -1,7 +1,7 @@
-﻿import Svg, { Ellipse, G, Path, Rect, Circle } from "react-native-svg";
+﻿import Svg, { Defs, Ellipse, G, Path, Rect, Circle, RadialGradient, Stop } from "react-native-svg";
 import type { Carroceria, ColorCarro } from "./datos/apariencia";
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Platform, View } from "react-native";
 import { fotoModelo } from "./datos/foto-modelo";
 import { fotosRecursos } from "./datos/fotos-recursos";
@@ -19,24 +19,29 @@ const formas = {
   familiar: { cuerpo: "M23 125 L39 80 Q43 67 58 67 L173 67 Q185 68 198 86 L219 110 L278 117 Q304 122 311 141 L311 154 Q307 162 292 162 L30 162 Q20 156 22 143Z", vidrio: "M43 107 L52 80 L91 80 L91 107Z M103 80 L140 80 L140 108 L103 107Z M152 80 L172 80 Q180 81 188 94 L200 109 L152 108Z", frente: "M278 117 Q304 122 311 141 L311 154 Q307 162 292 162 L275 160Z" },
 };
 
-export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo }: {
-  carroceria: Carroceria | null; color: ColorCarro; tamano?: number; marca?: string | null; modelo?: string | null;
+export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo, credito = true }: {
+  carroceria: Carroceria | null; color: ColorCarro; tamano?: number; marca?: string | null; modelo?: string | null; credito?: boolean;
 }) {
   const foto = fotoModelo(marca, modelo);
+  const sombra = useId().replaceAll(":", "");
   const [fallo, marcarFallo] = useState<string>();
   if (foto && fallo !== foto.archivo) return <View testID="foto-modelo" style={{ width: tamano, maxWidth: "100%", gap: 4, padding: 8 }}>
-    <View testID="escenario-foto" style={[local.escenario, { borderColor: tonos.pinturas[color] }]}>
-      <View pointerEvents="none" style={[local.tinte, { backgroundColor: tonos.pinturas[color] }]} />
+    <View testID="escenario-foto" style={local.escenario}>
+      <Svg pointerEvents="none" width="100%" height={32} viewBox="0 0 340 32" style={local.sombra} aria-hidden>
+        <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={tonos.dibujo.sombra} stopOpacity={0.18} /><Stop offset="1" stopColor={tonos.dibujo.sombra} stopOpacity={0} /></RadialGradient></Defs>
+        <Ellipse cx={170} cy={16} rx={145} ry={14} fill={`url(#${sombra})`} />
+      </Svg>
       <Image testID="foto-referencia" source={fotosRecursos[foto.archivo]} accessible={false} aria-hidden
         loading="eager" contentFit="contain" style={{ width: "100%", height: tamano * 0.58 }} onError={() => marcarFallo(foto.archivo)} />
     </View>
-    <Texto style={estilos.nota}>Foto de referencia del modelo</Texto>
-    <Texto style={estilos.nota}>Foto: {foto.autor} · {foto.licencia}</Texto>
+    {credito && <><Texto style={estilos.nota}>Foto de referencia del modelo</Texto>
+    <Texto style={estilos.nota}>Foto: {foto.autor} · {foto.licencia}</Texto></>}
   </View>;
   const forma = formas[carroceria ?? "sedan"];
   const d = tonos.dibujo;
   return <Svg testID="carro-ilustrado" accessible={Platform.OS === "web" ? undefined : false} width={tamano} height={tamano * 0.58} viewBox="0 0 340 197" aria-hidden>
-    <Ellipse cx={172} cy={177} rx={147} ry={12} fill={d.sombra} opacity={0.13} />
+    <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={d.sombra} stopOpacity={0.18} /><Stop offset="1" stopColor={d.sombra} stopOpacity={0} /></RadialGradient></Defs>
+    <Ellipse cx={172} cy={177} rx={147} ry={12} fill={`url(#${sombra})`} />
     <Path d={forma.cuerpo} fill={tonos.pinturas[color]} stroke={d.contorno} strokeWidth={3.5} strokeLinejoin="round" />
     <Path d={forma.frente} fill={d.contorno} opacity={0.14} />
     <Path d={forma.vidrio} fill={d.vidrio} stroke={d.contorno} strokeWidth={3} strokeLinejoin="round" />
@@ -61,7 +66,7 @@ export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo 
 }
 
 const local = crearEstilos(() => ({
-  escenario: { borderWidth: 2, borderRadius: 20, overflow: "hidden", backgroundColor: tonos.escena.fondo },
-  tinte: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, opacity: 0.18 },
+  escenario: { justifyContent: "center" },
+  sombra: { position: "absolute", bottom: 8, left: 0, right: 0 },
 }));
 

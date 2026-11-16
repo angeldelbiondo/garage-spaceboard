@@ -10,7 +10,7 @@ test("la versión 2 conserva los viajes de la versión 1 y borra en cascada", as
                  INSERT INTO viajes VALUES ('v1', 1, '{}'); PRAGMA user_version = 1;`);
     await iniciarDatos(db);
     await iniciarDatos(db);
-    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 3);
+    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 4);
     assert.equal(sqlite.prepare("SELECT carro_id FROM viajes WHERE id = 'v1'").get()!.carro_id, null);
 
     const run = (sql: string) => sqlite.exec(sql);
@@ -47,7 +47,7 @@ test("v3 conserva carros y registros de v2 y restringe color y carrocería", asy
   const { db, sqlite } = abrirMemoria();
   try {
     await iniciarDatos(db);
-    sqlite.exec(`ALTER TABLE carros DROP COLUMN color; ALTER TABLE carros DROP COLUMN carroceria;
+    sqlite.exec(`ALTER TABLE carros DROP COLUMN foto_encuadre; ALTER TABLE carros DROP COLUMN color; ALTER TABLE carros DROP COLUMN carroceria;
       PRAGMA user_version=2;
       INSERT INTO carros (id, apodo, creado_ms) VALUES ('viejo', 'Carro ficticio', 1);
       INSERT INTO eventos (id, carro_id, tipo, fecha, odometro_km, creado_ms)

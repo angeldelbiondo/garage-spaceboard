@@ -6,6 +6,7 @@ import { Bell, Droplet, Fuel, Gauge, Plus, Wrench } from "lucide-react-native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, View, useColorScheme } from "react-native";
 import { useGaraje } from "./garaje-contexto";
+import type { Carro } from "./datos/bitacora";
 import { crearEstilos, paletas, Texto, tonos, universoDe } from "./visual";
 
 /*
@@ -49,9 +50,11 @@ function useMovimientoReducido() {
   return reducido;
 }
 
-export function Registrar({ fondoVidrio }: { fondoVidrio?: BlurViewProps["blurTarget"] }) {
+export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?: BlurViewProps["blurTarget"]; carro?: Carro; ancho?: boolean }) {
   const router = useRouter();
-  const { activo, cargando, fallo } = useGaraje();
+  const garaje = useGaraje();
+  const activo = carro ?? garaje.activo;
+  const { cargando, fallo } = garaje;
   const reducido = useMovimientoReducido();
   const ancla = useRef<ComponentRef<typeof View>>(null);
   const [rect, medir] = useState<Rect>();
@@ -101,7 +104,7 @@ export function Registrar({ fondoVidrio }: { fondoVidrio?: BlurViewProps["blurTa
 
   return (
     <>
-      <View ref={ancla} collapsable={false} style={[local.ancla, abierto && { opacity: 0 }]}>
+      <View ref={ancla} collapsable={false} style={[local.ancla, ancho && { flex: 1, alignSelf: "stretch" }, abierto && { opacity: 0 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Registrar"
           accessibilityHint={activo ? "Abre los tipos de registro" : "Agrega tu primer carro"}
           accessibilityState={{ expanded: false, disabled: cargando || fallo }} disabled={cargando || fallo} onPress={mostrar}

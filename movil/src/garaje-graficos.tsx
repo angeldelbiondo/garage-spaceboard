@@ -1,20 +1,24 @@
-﻿import { useEffect, useId, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+﻿import { useEffect, useRef } from "react";
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View, useWindowDimensions } from "react-native";
+import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
+import * as Haptics from "expo-haptics";
+import { useRouter } from "expo-router";
 import { CarroIlustrado } from "./carro-ilustrado";
 import { carrocerias, coloresCarro } from "./datos/apariencia";
 import { fotoModelo } from "./datos/foto-modelo";
 import type { Carro } from "./datos/bitacora";
 import { VistaFoto } from "./fotos-ui";
 import { useGaraje } from "./garaje-contexto";
-import { Boton, crearEstilos, tonos } from "./visual";
+import { crearEstilos, tonos } from "./visual";
 
 export function EscenaCarro({ carro }: { carro: Carro }) {
-  const [foto, verFoto] = useState(false);
+  const router = useRouter();
+  const presion = useRef(new Animated.Value(1)).current;
+  const reducido = useRef(true);
   const referencia = fotoModelo(carro.marca, carro.modelo);
   const { width } = useWindowDimensions();
   const ancho = Math.min(width - 48, 430);
-  const id = useId().replaceAll(":", "");
+
   const rebote = useRef(new Animated.Value(0)).current;
   const { celebracion, celebrar } = useGaraje();
   useEffect(() => {
@@ -32,27 +36,28 @@ export function EscenaCarro({ carro }: { carro: Carro }) {
     return () => { vigente = false; };
   }, [carro.id, celebracion, celebrar, rebote]);
   useEffect(() => {
-    const cambio = AccessibilityInfo.addEventListener("reduceMotionChanged", (reducido) => { if (reducido) { rebote.stopAnimation(); rebote.setValue(0); } });
-    return () => { cambio.remove(); rebote.stopAnimation(); };
-  }, [rebote]);
-  return <View style={local.escena}>
-    {foto && carro.foto ? <VistaFoto archivo={carro.foto} etiqueta={`Foto de ${carro.apodo}`} altura={200} /> : <>
-      {!referencia && <View style={local.paisaje}>
-        <Svg width="100%" height="100%" viewBox="0 0 480 240" preserveAspectRatio="none" aria-hidden>
-          <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={tonos.escena.cielo} /><Stop offset="1" stopColor={tonos.escena.fondo} /></LinearGradient></Defs>
-          <Rect width={480} height={240} fill={`url(#${id})`} />
-          <Path d="M0 177 Q240 150 480 177 L480 240 L0 240Z" fill={tonos.escena.piso} />
-          <Path d="M0 210 L480 210 M88 174 L50 240 M390 174 L430 240" fill="none" stroke={tonos.escena.linea} strokeWidth={2} />
-          <Path d="M42 132 L42 44 Q42 32 54 32 L426 32 Q438 32 438 44 L438 132 M65 58 L414 58 M65 82 L414 82" fill="none" stroke={tonos.escena.linea} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
-        </Svg>
-      </View>}
-      <Animated.View testID="carro-en-escena" accessibilityLabel={referencia ? `Referencia de ${carro.marca} ${carro.modelo}, escenario ${coloresCarro[carro.color]}` : `Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
-        style={{ alignItems: "center", transform: [{ translateY: rebote }] }}>
-        <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
-      </Animated.View>
-    </>}
-    {carro.foto && <Boton compacto secundario titulo={foto ? (referencia ? "Ver referencia del modelo" : "Ver ilustración") : "Ver mi foto"} alPulsar={() => verFoto(!foto)} />}
-  </View>;
+    void AccessibilityInfo.isReduceMotionEnabled().then((valor) => { reducido.current = valor; }, () => {});
+    const cambio = AccessibilityInfo.addEventListener("reduceMotionChanged", (valor) => { reducido.current = valor; if (valor) { rebote.stopAnimation(); rebote.setValue(0); presion.stopAnimation(); presion.setValue(1); } });
+    return () => { cambio.remove(); rebote.stopAnimation(); presion.stopAnimation(); };
+  }, [rebote, presion]);
+  const animar = (escala: number) => {
+    if (reducido.current) return;
+    Animated.spring(presion, { toValue: escala, speed: 35, bounciness: 4, useNativeDriver: true }).start();
+  };
+  return <Pressable accessibilityRole="button" accessibilityLabel={`Ver ficha de ${carro.apodo}`}
+    onPressIn={() => animar(0.97)} onPressOut={() => animar(1)}
+    onPress={() => {
+      if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      router.push({ pathname: "/ficha", params: { carroId: carro.id } });
+    }}>
+    <Animated.View style={[local.escena, { transform: [{ scale: presion }] }]}>
+      {carro.foto ? <VistaFoto archivo={carro.foto} etiqueta={`Foto de ${carro.apodo}`} altura={220} /> :
+        <Animated.View testID="carro-en-escena" accessibilityLabel={referencia ? `Referencia de ${carro.marca} ${carro.modelo}, escenario ${coloresCarro[carro.color]}` : `Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
+          style={{ alignItems: "center", transform: [{ translateY: rebote }] }}>
+          <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
+        </Animated.View>}
+    </Animated.View>
+  </Pressable>;
 }
 
 export function Anillo({ progreso }: { progreso: number | null }) {
@@ -87,6 +92,5 @@ export function AccionIlustrada({ tipo, tamano = 64 }: { tipo: "combustible" | "
 
 const local = crearEstilos(() => ({
   escena: { minHeight: 185, justifyContent: "flex-end", paddingTop: 20, paddingBottom: 8, overflow: "hidden" },
-  paisaje: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
 }));
 

@@ -4,6 +4,8 @@ La pantalla Rutas permite explorar un ejemplo, capturar un viaje en primer plano
 
 El [piloto de fotos del Garaje](scripts/fotos/README.md) agrega 27 referencias de Wikimedia Commons con fondo eliminado, créditos y respaldo con ilustraciones para los modelos sin foto. Incluye la selección, el proceso reproducible y las pruebas en claro y oscuro; la revisión de la hoja de contacto por Claude y la prueba en el iPhone están pendientes.
 
+Toca el carro en Mi garaje para abrir su [ficha](FICHA-CARRO.md): datos, últimos registros, Editar y Registrar. Puedes elegir una foto propia y ajustar su encuadre viendo el mismo banner. Cancelar conserva lo anterior; el archivo se guarda completo y se puede volver a encuadrar.
+
 ## Abrir en un teléfono virtual en Windows
 
 Se instaló el SDK de Android en `%LOCALAPPDATA%\Android\Sdk` con las [herramientas oficiales de línea de comandos](https://developer.android.com/studio#command-tools), reutilizando el JDK 22 del equipo. Para este preview bastan Platform Tools, Android Emulator y la imagen `system-images;android-36;google_apis;x86_64`. El dispositivo virtual se llama `Garage_Spaceboard_API_36` y usa el perfil Pixel 8. [Configuración de Expo](https://docs.expo.dev/workflow/android-studio-emulator/) · [Crear un AVD](https://developer.android.com/tools/avdmanager)
@@ -51,9 +53,9 @@ La prueba del paso 1 usa dos carros ficticios. Registra un servicio a 25,000 km 
 
 Verificado en Chrome con Expo web: ese recorrido completo, una carga de US$20 sin litros, conservar la edición al cancelar la salida y eliminar fotos del navegador al borrar un evento o un carro. En iPhone queda comprobar el selector de fotos, la eliminación de archivos y el movimiento y cierre de la cortina con Expo Go.
 
-La app usa las tablas SQLite v3. Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
+La app usa las tablas SQLite v4. Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
 
-Para fotos en el teléfono se usa el selector que viene con Expo Go SDK 58 y Expo FileSystem para guardar las copias. Es un puente provisional hasta poder instalar el paquete JS oficial. Conviene comprobar selección, cancelación y eliminación en Expo Go antes de la prueba privada. Los campos usan los controles de React Native ya instalados. Expo UI queda pendiente de instalar.
+Para fotos en el teléfono se usan los paquetes oficiales expo-image-picker y expo-file-system. La ficha permite galería o cámara; sin permiso ofrece abrir Ajustes. Conviene comprobar selección, cancelación y eliminación en Expo Go antes de la prueba privada. Los campos usan los controles de React Native ya instalados. Expo UI queda pendiente de instalar.
 
 ## Pantalla del iPhone y extensiones de VS Code
 

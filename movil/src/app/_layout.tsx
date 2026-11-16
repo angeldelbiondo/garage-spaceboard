@@ -4,6 +4,7 @@ import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, View, useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { iniciarDatos } from "../datos/garaje";
 import { GarajeProvider } from "../garaje-contexto";
 import { Boton, Pantalla, Texto, estilos, fijarEsquema, tonos } from "../visual";
@@ -34,16 +35,18 @@ export default function Layout() {
   if (!fuenteLista && !errorFuente) return <Carga />;
 
   return (
-    <Suspense fallback={<Carga />}>
+    <GestureHandlerRootView style={{ flex: 1 }}><Suspense fallback={<Carga />}>
       <SQLiteProvider key={modo ?? "claro"} databaseName="garaje.db" onInit={iniciarDatos} useSuspense>
         <GarajeProvider>
           <StatusBar style="auto" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tonos.fondo } }}>
             <Stack.Screen name="(pestanas)" />
             <Stack.Screen name="viaje" />
+            <Stack.Screen name="ficha" options={{ headerShown: false }} />
+            <Stack.Screen name="encuadre" options={{ headerShown: false, gestureEnabled: false }} />
           </Stack>
         </GarajeProvider>
       </SQLiteProvider>
-    </Suspense>
+    </Suspense></GestureHandlerRootView>
   );
 }

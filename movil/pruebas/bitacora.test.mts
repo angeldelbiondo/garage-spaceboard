@@ -7,7 +7,7 @@ import {
 } from "../src/datos/bitacora.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
-const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", foto: null, color: "plata", carroceria: null, kmLitroEstimado: null });
+const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", foto: null, fotoEncuadre: null, color: "plata", carroceria: null, kmLitroEstimado: null });
 const archivo = "d9704334-9c58-4e59-a35a-713dcabb85d9.png";
 const servicio: DetalleEvento = {
   id: "servicio", carroId: "A", tipo: "mantenimiento", fecha: "2026-11-14", odometro: 25000,
