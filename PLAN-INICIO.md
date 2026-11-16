@@ -21,13 +21,27 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 | Recordatorios | Por fecha o por km, con tono amable y periódico (presión de llantas una vez al mes). Un mantenimiento registrado actualiza el siguiente recordatorio. |
 | Rutas | Viajes automáticos, resumen semanal y combustible estimado. El consumo empieza con un estimado por modelo y motor, marcado como estimado, y se ajusta con las cargas reales de la persona. |
 | IA | Expediente del carro por voz o texto y consultas sobre el vehículo. Voz a texto en el teléfono. Tope de US$0.25 de API por suscriptor en cada ciclo de cobro (DeepSeek: unas 200–400 consultas con los supuestos de la investigación). Sin enviar ubicación al proveedor. |
-| Mascota | Un personaje propio de la app al estilo de Duolingo: acompaña confirmaciones, progreso y avisos sin interrumpir ni añadir ruido. |
+| ~~Mascota~~ | Pospuesta por Angel el 15 de noviembre de 2026, sin fecha, con el paso al look adulto. Si vuelve, la dibuja un ilustrador, no una IA. |
 
 **Datos y privacidad.** Sin cuenta, sin servidor y sin base de datos propia en la versión 1. Los datos y fotos viven en el teléfono y se respaldan con el respaldo del sistema de la persona (iCloud en iOS; respaldo automático de Google en Android, límite de 25 MB por app) más un botón para exportar e importar el garaje. Comprobar la restauración en un teléfono antes de lanzar. La suscripción va atada a la cuenta de la tienda. La analítica es anónima, sin ubicación ni contenido de registros, declarada en la etiqueta de privacidad y desactivable. Revisión legal liviana antes de lanzar, porque el mercado es América en inglés, español y portugués.
 
 **Después del lanzamiento.** Cuenta y sincronización en la nube como función de pago cuando los ingresos la cubran.
 
-**Orden de construcción.** 1) Garaje, Registrar y Recordatorios en Expo Go. 2) Rutas con GPS en segundo plano (requiere Apple Developer y compilación propia). 3) IA con expediente y voz. 4) Notificaciones al estilo Duolingo sobre los datos anteriores. Cada paso se prueba con un grupo privado antes del siguiente.
+**Orden de construcción (aprobado por Angel el 15 de noviembre de 2026; reemplaza el anterior GPS → IA → notificaciones).**
+
+| Fase | Qué se entrega | Prueba para avanzar |
+|---|---|---|
+| 0. Terminar Garaje (actual) | 1) Ficha del carro con el look adulto. 2) Consumo por modelo y versión con fuente, marcado como estimado, en L/100 km (km/L como alternativa). 3) Guardar y restaurar una copia del garaje. 4) Más modelos con foto (26 → ~60). 5) Pintar la foto con el color elegido. | Angel aprueba la Ficha en su iPhone; los 26 modelos con foto tienen consumo con fuente; guardar, borrar y restaurar deja los mismos conteos; hoja de contacto de fotos revisada; cada foto tiene máscara revisada o conserva su color. |
+| 1. Viajes automáticos (ensayo) | GPS en segundo plano en una compilación propia; detección por la conexión del carro (CarPlay o Bluetooth), movimiento y GPS. Pospuesto sin fecha: requiere la cuenta de Apple Developer (US$99). | Una semana de manejo normal de Angel: ≥90 % de los viajes detectados, distancia dentro de ±5 % del odómetro y batería medida. |
+| 2. Rutas | Bandeja «¿Fue en tu carro?», odómetro estimado con los km del GPS que avanza los avisos por km, resumen semanal con el precio tope de la SNE. | Dos semanas sin anotar km a mano y el aviso por km avanza bien. |
+| 3. Prueba privada | TestFlight con 5–8 conductores de Panamá. | ≥4 de 8 abren la app en la semana 3 sin que se lo pidan. |
+| 4. Notificaciones locales | Resumen del domingo, servicio que toca y papeles del carro (revisado, placa, seguro). | Tasa de apertura y de desactivación medida en el grupo. |
+| 5. Suscripción | RevenueCat y una función en la nube para la llave de DeepSeek y el tope de US$0.25. | Compra y restauración de la suscripción en TestFlight. |
+| 6. IA como entrada por voz | «Le cambié el aceite, $57» se vuelve un registro; resumen para el mecánico. No es un chat genérico. | ≥80 % de 20 frases reales quedan como registros correctos sin editar. |
+| 7. Widgets | Próximo servicio y la semana manejada (`expo-widgets`, compilación propia). | Widget actualizado tras un registro en iPhone y Android. |
+| 8. Lanzamiento | Inglés y portugués, revisión legal, analítica y ficha de la tienda. | Ficha aprobada en las dos tiendas. |
+
+No se hace: racha diaria, puntaje de salud del carro, chatbot genérico, comunidad ni lectura de recibos sin evidencia. Nunca pedir el precio del combustible a mano. Lo pendiente de cada fase vive en la nota del proyecto en el vault de Angel.
 
 **Modelo de datos.** Versión 2 de SQLite en `movil/src/datos/garaje.ts`, con reglas en su encabezado y pruebas en `movil/pruebas/garaje.test.mts`. Las tablas son carros, recordatorios, eventos (una sola línea de tiempo por carro), items (trabajos y piezas), fotos, mensajes de IA y viajes por carro. Odómetro actual, km/L medido, precio por litro y próximo aviso se calculan al leer. La migración conserva los viajes ya guardados. El viaje manual queda como función terciaria; el centro de Rutas es el viaje automático.
 
@@ -36,6 +50,8 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 **Precio a evaluar.** US$3.99/mes. Con la comisión de 15% de pequeñas empresas y el tope de IA de US$0.25, quedan unos US$3.14 por suscriptor antes de impuestos; US$500/mes requieren unos 160 suscriptores.
 
 ## Cómo lo hizo o lo haría Duolingo
+
+Desde el 15 de noviembre de 2026, Duolingo guía solo el comportamiento; el aspecto sigue el look adulto de [DISENO.md](DISENO.md). Las menciones visuales de esta tabla (tipografía redondeada, naranja, relieve) quedan como historia.
 
 | Decisión del ciclo | Referencia y adaptación |
 |---|---|

@@ -1,10 +1,12 @@
 # Garage Spaceboard
 
-Nombre de trabajo. Prioridad actual: probar el primer corte de Rutas en el iPhone de Angel. El prototipo de navegador sigue siendo la referencia de interacción. Consulta `PLAN-INICIO.md` para la secuencia de desarrollo.
+Nombre de trabajo. Prioridad actual: terminar Garaje (fase 0 de `PLAN-INICIO.md`), empezando por la Ficha del carro con el look adulto. Consulta `PLAN-INICIO.md` para la secuencia de desarrollo.
 
 - Al iniciar, lee la sección 📍 de la nota viva `wiki/projects/Garage Spaceboard/Garage Spaceboard.md` en el vault de Obsidian. El hook compartido la encuentra por el remoto `garage-spaceboard` o la carpeta `App Carhub`. Lee `README.md` y `investigacion-app-carros.md` para recuperar el contexto del repo.
 - Antes de programar, busca una solución en el repo, la plataforma, los SDK oficiales o una librería mantenida. Evalúa licencia, compatibilidad iOS/Android y costo de integración. Escribe código propio para el comportamiento que falte y explica una dependencia nueva en su cambio.
-- Para cada desarrollo, estético o funcional, consulta «¿Cómo lo hizo o lo haría Duolingo?» y deja en la tarea o revisión la referencia examinada, el patrón que se adapta o la razón para elegir otra solución y la prueba observable. Distingue lo documentado por Duolingo de nuestra hipótesis.
+- Antes de especificar un desarrollo, mira cómo lo resolvieron otras apps y replica el patrón probado. Para el comportamiento consulta además «¿Cómo lo hizo o lo haría Duolingo?»; para el aspecto, Duolingo NO es referencia (look adulto, ver `DISENO.md`). Deja en la tarea o revisión las apps examinadas, el patrón que se adapta o la razón para elegir otra solución y la prueba observable. Distingue lo documentado de nuestra hipótesis.
+- Medidas y términos como en Panamá: litros, L/100 km (km/L como alternativa), km, «$57.00», carro, llantas. Detalle en `DISENO.md`.
+- Un solo servidor Metro: el de Angel en el puerto 8081 (`npx expo start --port 8081`, o con `--tunnel` fuera del Wi-Fi), que sirve a Expo Go y a la web en `http://localhost:8081`. Las pruebas de Playwright usan `QA_BASE_URL` (por defecto ese). Si un agente necesita levantar uno, lo hace en 8770 y lo cierra al terminar. Después de cambiar dependencias, reiniciar con `--clear`.
 - Usa referencias para entender navegación, respuesta inmediata y progreso visible. Comprueba el flujo en pantalla, incluidos vacío, confirmación, edición y recuperación. Usa texto en español de Panamá y conserva el control de la persona sobre sus registros.
 - Para cada cambio de interfaz, lee `DISENO.md`. Define la tarea y el resultado visible, reutiliza el patrón compartido y comprueba la pantalla con datos de ejemplo, recuperación y accesibilidad aplicable. Si cambia el recorrido, compara alternativas con los mismos datos.
 - Los datos de prueba son ficticios. Los intervalos reales y la compatibilidad de piezas requieren fuentes verificables. Distingue lecturas reales de estimaciones.
