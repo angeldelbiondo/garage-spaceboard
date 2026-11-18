@@ -3,13 +3,15 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { ArrowLeft, Check } from "lucide-react-native";
 import { useCallback, useState, type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { CarroIlustrado } from "../carro-ilustrado";
 import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "../datos/apariencia";
 import { fotoModelo } from "../datos/foto-modelo";
+import { especificacionesDe } from "../datos/especificaciones-carga";
 import { borrarCarro, cantidad, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
 import {
-  aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, type DatosVehiculos, type Modelo,
+  aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, generacionPara, nombreGeneracion,
+  etiquetaMotor, claveTransmision, transmisionTexto, tracciones, type DatosVehiculos, type Modelo, type MotorReal, type Traccion,
 } from "../datos/vehiculos";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
@@ -23,8 +25,8 @@ import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "
 let catalogo: ReturnType<typeof crearCatalogo> | undefined;
 const leerCatalogo = () => (catalogo ??= crearCatalogo(require("../datos/vehiculos.json") as DatosVehiculos));
 
-type Paso = "marca" | "modelo" | "forma" | "color" | "anio" | "motor" | "km" | "resumen";
-const orden: Paso[] = ["marca", "modelo", "forma", "color", "anio", "motor", "km"];
+type Paso = "marca" | "modelo" | "forma" | "color" | "anio" | "motor" | "transmision" | "traccion" | "km" | "resumen";
+const orden: Paso[] = ["marca", "modelo", "forma", "color", "anio", "motor", "transmision", "traccion", "km"];
 
 export default function RutaCarro() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -54,8 +56,15 @@ function Asistente({ carro }: { carro?: Carro }) {
   const [carroceria, ponerCarroceria] = useState<Carroceria | null>(carro?.carroceria ?? null);
   const [color, ponerColor] = useState<ColorCarro>(carro?.color ?? "plata");
   const [necesitaForma, pedirForma] = useState(!carro?.carroceria);
-  const pasos = orden.filter((p) => p !== "forma" || necesitaForma);
   const [anio, ponerAnio] = useState<number | null>(carro?.anio ?? null);
+  const generacion = generacionPara(especificacionesDe(marca), marca, modelo, anio);
+  const [manual, usarManual] = useState(false);
+  const [motorElegido, elegirMotor] = useState<number | null>(null);
+  const [transmision, ponerTransmision] = useState<string | null>(carro?.transmision ?? null);
+  const [traccion, ponerTraccion] = useState<Traccion | null>(carro?.traccion ?? null);
+  const pasos = orden.filter((p) => (p !== "forma" || necesitaForma)
+    && (p !== "transmision" || (generacion?.transmisiones.length ?? 0) > 1)
+    && (p !== "traccion" || (generacion?.traccion.length ?? 0) > 1));
   const [combustible, ponerCombustible] = useState<Combustible>(carro?.combustible ?? "gasolina");
   const motorInicial = leerMotor(carro?.motor ?? null);
   const [litros, ponerLitros] = useState<number | null>(motorInicial.litros);
@@ -70,7 +79,7 @@ function Asistente({ carro }: { carro?: Carro }) {
 
   const motor = combustible === "electrico" ? null : motorTexto(litros, turbo);
   const datos = (foto: string | null): Carro => ({
-    id, marca: marca.trim() || null, modelo: modelo.trim() || null, anio, motor, combustible, foto, color, carroceria,
+    id, marca: marca.trim() || null, modelo: modelo.trim() || null, anio, motor, combustible, transmision, traccion, foto, color, carroceria,
     fotoEncuadre: foto && foto === carro?.foto ? carro.fotoEncuadre : null,
     kmLitroEstimado: carro?.kmLitroEstimado ?? null,
     apodo: apodo.trim() || nombreSugerido(marca.trim(), modelo.trim()) || carro?.apodo || "Mi carro",
@@ -80,6 +89,13 @@ function Asistente({ carro }: { carro?: Carro }) {
     if (!nuevo) return ir("resumen");
     if (actual === "marca") return router.back();
     ir(pasos[pasos.indexOf(actual) - 1]);
+  };
+  const limpiarVersion = () => {
+    ponerLitros(null); ponerTurbo(false); elegirMotor(null); usarManual(false); ponerTransmision(null); ponerTraccion(null);
+  };
+  const seleccionarMotor = (m: MotorReal, indice: number) => {
+    elegirMotor(indice); ponerLitros(m.litros); ponerTurbo(m.turbo);
+    if (m.combustible) ponerCombustible(m.combustible);
   };
 
   async function guardarNuevo(conKm: boolean) {
@@ -109,12 +125,13 @@ function Asistente({ carro }: { carro?: Carro }) {
   );
 
   if (paso === "marca") return <PasoMarca pasos={pasos} paso="marca" nuevo={nuevo} atras={() => atras("marca")} elegir={(valor) => {
-    if (valor !== marca) { ponerModelo(""); ponerRango(null); }
+    if (valor !== marca) { ponerModelo(""); ponerRango(null); limpiarVersion(); }
     ponerMarca(valor);
     ir("modelo");
   }} />;
 
   if (paso === "modelo") return <PasoModelo pasos={pasos} nuevo={nuevo} marca={marca} atras={() => (nuevo ? ir("marca") : ir("resumen"))} elegir={(valor, info) => {
+    if (valor !== modelo) limpiarVersion();
     ponerModelo(valor);
     ponerRango(info);
     ponerCarroceria(info?.carroceria ?? null);
@@ -156,25 +173,47 @@ function Asistente({ carro }: { carro?: Carro }) {
     return (
       <Pregunta pasos={pasos} paso="anio" nuevo={nuevo} titulo={`¿De qué año es tu ${modelo || marca}?`} atras={() => atras("anio")}
         ayuda="El año del modelo. Lo dice la factura o el registro del carro."
-        pie={<Boton titulo="No sé el año" secundario alPulsar={() => { ponerAnio(null); siguiente("anio"); }} />}>
+        pie={<Boton titulo="No sé el año" secundario alPulsar={() => { if (anio !== null) limpiarVersion(); ponerAnio(null); siguiente("anio"); }} />}>
         <Opciones>
           {anios.map((valor) => <Opcion key={valor} rotulo={String(valor)} activa={anio === valor}
-            cambiar={() => { ponerAnio(valor); siguiente("anio"); }} />)}
+            cambiar={() => { if (valor !== anio) limpiarVersion(); ponerAnio(valor); siguiente("anio"); }} />)}
         </Opciones>
       </Pregunta>
     );
   }
 
   if (paso === "motor") return (
-    <Pregunta pasos={pasos} paso="motor" nuevo={nuevo} titulo="¿Qué motor tiene?" atras={() => atras("motor")}
-      ayuda="Sirve para identificar la versión de tu carro. Si no sabes el tamaño, déjalo sin marcar y lo cambias después."
-      pie={<Boton titulo="Continuar" alPulsar={() => siguiente("motor")} />}>
+    <Pregunta pasos={pasos} paso="motor" nuevo={nuevo} titulo={generacion && !manual ? `Motores de la ${nombreGeneracion(generacion.nombre)} (${generacion.desde}–${generacion.hasta ?? "actualidad"})` : "¿Qué motor tiene?"} atras={() => atras("motor")}
+      ayuda={generacion && !manual ? "Opciones globales de esta generación; no todas se vendieron en Panamá. Confirma tu versión en el manual o registro del carro." : "Sirve para identificar la versión de tu carro. Si no sabes el tamaño, déjalo sin marcar y lo cambias después."}
+      pie={<><Boton titulo="Continuar" alPulsar={() => {
+        if (generacion?.transmisiones.length === 1) ponerTransmision(claveTransmision(generacion.transmisiones[0]));
+        if (generacion?.traccion.length === 1) ponerTraccion(generacion.traccion[0]);
+        siguiente("motor");
+      }} />{generacion && <Opcion rotulo="No aparece el mío" activa={manual} cambiar={() => { usarManual(true); elegirMotor(null); }} />}</>}>
+      {generacion && <>
+        <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(`${generacion.url}?oldid=${generacion.revid}`).catch(() => ponerError("No pudimos abrir Wikipedia. Puedes seguir y consultar la fuente después.")); }} style={local.fuente}>
+          <Texto style={{ color: tonos.universos.garaje.tinta }}>Según Wikipedia</Texto>
+        </Pressable>
+        {!manual && <>
+          {generacion.motores.map((m, indice) => <Pressable key={indice} accessibilityRole="button" accessibilityState={{ selected: motorElegido === indice }}
+            accessibilityLabel={[etiquetaMotor(m), m.codigo, m.hp ? `${m.hp} hp` : null, m.kW ? `${m.kW} kW` : null].filter(Boolean).join(" · ")}
+            onPress={() => seleccionarMotor(m, indice)} style={[local.motorReal, motorElegido === indice && local.elegida]}>
+            <Texto style={local.rotulo}>{motorElegido === indice ? "✓ " : ""}{etiquetaMotor(m)}</Texto>
+            {!!(m.codigo || m.hp || m.kW) && <Texto style={estilos.nota}>{[m.codigo, m.hp ? `${m.hp} hp` : null, m.kW ? `${m.kW} kW` : null].filter(Boolean).join(" · ")}</Texto>}
+          </Pressable>)}
+        </>}
+        {generacion.transmisiones.length === 1 && <Texto style={estilos.nota}>Transmisión de esta generación: {transmisionTexto(claveTransmision(generacion.transmisiones[0]))}</Texto>}
+        {generacion.traccion.length === 1 && <Texto style={estilos.nota}>Tracción de esta generación: {tracciones[generacion.traccion[0]]}</Texto>}
+        {manual && <Boton titulo="Ver motores de esta generación" secundario alPulsar={() => usarManual(false)} />}
+      </>}
+      {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
       <Texto style={local.rotulo}>¿Qué combustible usa?</Texto>
+      <Texto style={estilos.nota}>{generacion && !manual ? "Al elegir un motor completamos el combustible si la fuente lo indica. Puedes corregirlo aquí." : "Confírmalo en el registro o manual de tu carro. Puedes cambiarlo después."}</Texto>
       <Opciones>
         {(Object.keys(combustibles) as Combustible[]).map((valor) => <Opcion key={valor} rotulo={combustibles[valor]}
           activa={combustible === valor} cambiar={() => ponerCombustible(valor)} />)}
       </Opciones>
-      {combustible !== "electrico" && <>
+      {(!generacion || manual) && combustible !== "electrico" && <>
         <Texto style={local.rotulo}>¿De cuántos litros es el motor?</Texto>
         <Texto style={estilos.nota}>Suele estar escrito atrás del carro o en el manual, por ejemplo 1.5 o 2.0.</Texto>
         <Opciones>
@@ -185,6 +224,21 @@ function Asistente({ carro }: { carro?: Carro }) {
       </>}
     </Pregunta>
   );
+
+  if (paso === "transmision" || paso === "traccion") {
+    const esCaja = paso === "transmision";
+    const opciones = esCaja ? (generacion?.transmisiones ?? []).map((c) => [claveTransmision(c), transmisionTexto(claveTransmision(c))])
+      : (generacion?.traccion ?? []).map((t) => [t, tracciones[t]]);
+    return <Pregunta pasos={pasos} paso={paso} nuevo={nuevo} titulo={esCaja ? "¿Qué transmisión tiene?" : "¿Qué tracción tiene?"} atras={() => atras(paso)}
+      ayuda={esCaja ? "Elige la caja de tu carro. Son opciones de toda la generación; el artículo no confirma cada combinación con el motor." : "Indica qué ruedas reciben la fuerza del motor. Son opciones globales; confirma tu carro en el manual."}
+      pie={<Boton titulo="Continuar" alPulsar={() => siguiente(paso)} />}>
+      <Opciones>{opciones.map(([valor, rotulo]) => <Opcion key={valor} rotulo={rotulo} activa={(esCaja ? transmision : traccion) === valor}
+        cambiar={() => esCaja ? ponerTransmision(valor) : ponerTraccion(valor as Traccion)} />)}
+        <Opcion rotulo={esCaja ? "No sé la transmisión" : "No sé la tracción"} activa={(esCaja ? transmision : traccion) === null}
+          cambiar={() => esCaja ? ponerTransmision(null) : ponerTraccion(null)} />
+      </Opciones>
+    </Pregunta>;
+  }
 
   if (paso === "km") return (
     <Pregunta pasos={pasos} paso="km" nuevo={nuevo} titulo="¿Cuántos km marca hoy?" atras={() => atras("km")}
@@ -201,7 +255,7 @@ function Asistente({ carro }: { carro?: Carro }) {
   // Resumen para editar un carro guardado.
   const sucio = marca !== (carro?.marca ?? "") || modelo !== (carro?.modelo ?? "") || anio !== (carro?.anio ?? null)
     || combustible !== carro?.combustible || motor !== (carro?.motor ?? null) || apodo !== personalizado || fotos.cambio
-    || color !== carro?.color || carroceria !== carro?.carroceria;
+    || color !== carro?.color || carroceria !== carro?.carroceria || transmision !== carro?.transmision || traccion !== carro?.traccion;
   return (
     <Editor universo="garaje" titulo="Editar carro" subtitulo={datos(null).apodo} sucio={sucio}
       guardar={async () => {
@@ -218,6 +272,8 @@ function Asistente({ carro }: { carro?: Carro }) {
       <Fila titulo="Marca y modelo" detalle={nombreSugerido(marca, modelo) || "Sin elegir"} abrir={() => ir("marca")} />
       <Fila titulo="Año" detalle={anio ? String(anio) : "Sin año"} abrir={() => ir("anio")} />
       <Fila titulo="Motor" detalle={[combustibles[combustible], motor].filter(Boolean).join(" · ")} abrir={() => ir("motor")} />
+      <Fila titulo="Transmisión" detalle={transmision ? transmisionTexto(transmision) : "Sin elegir"} abrir={() => ir((generacion?.transmisiones.length ?? 0) > 1 ? "transmision" : "motor")} />
+      <Fila titulo="Tracción" detalle={traccion ? tracciones[traccion] : "Sin elegir"} abrir={() => ir((generacion?.traccion.length ?? 0) > 1 ? "traccion" : "motor")} />
       <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
       <Fila titulo="Color" detalle={coloresCarro[color]} abrir={() => ir("color")} />
       <Fila titulo="Forma del carro" detalle={carroceria ? carrocerias[carroceria] : "Sin elegir · ilustración de referencia"} abrir={() => ir("forma")} />
@@ -314,6 +370,8 @@ const local = crearEstilos(() => ({
   progreso: { flex: 1, height: 14, borderRadius: 7, backgroundColor: tonos.linea, overflow: "hidden" },
   relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.universos.garaje.color },
   rotulo: { fontWeight: "800" },
+  motorReal: { minHeight: 64, padding: 16, borderWidth: 2, borderColor: tonos.linea, borderRadius: 18, gap: 4 },
+  fuente: { minHeight: 44, justifyContent: "center" },
   rejilla: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   vistaPrevia: { alignItems: "center", backgroundColor: tonos.universos.garaje.suave, borderRadius: 24 },
   silueta: { width: "48%", alignItems: "center", padding: 8, borderRadius: 18, borderWidth: 2, borderColor: tonos.linea, gap: 4 },

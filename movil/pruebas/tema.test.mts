@@ -20,6 +20,8 @@ test("claro y oscuro tienen los mismos tonos y todo texto se lee", () => {
       ["texto/fondo", t.texto, t.fondo], ["secundario/fondo", t.secundario, t.fondo], ["enlace/fondo", t.enlace, t.fondo],
       ["sobreAccion/accion", t.sobreAccion, t.accion], ["verde/fondo", t.verde, t.fondo], ["error/fondo", t.error, t.fondo],
       ["texto/suave", t.texto, t.suave], ["secundario/suave", t.secundario, t.suave],
+      ["título/banner plano", t.banner.texto, t.universos.garaje.color],
+      ["botón/banner", t.banner.controlTexto, t.banner.controlFondo],
     ];
     for (const [nombre, u] of Object.entries(t.universos)) {
       pares.push([`${nombre} sobre/color`, u.sobre, u.color], [`${nombre} tinta/suave`, u.tinta, u.suave],

@@ -22,13 +22,13 @@ const universosClaro: Universos = {
   ia: { color: "#B42A80", sobre: "#FFFFFF", suave: "#FBE4F2", tinta: "#A1246F" },
 };
 const universosOscuro: Universos = {
-  garaje: { color: "#7FA6FF", sobre: "#0E1424", suave: "#1C2740", tinta: "#9DBBFF" },
+  garaje: { color: "#294FA8", sobre: "#FFFFFF", suave: "#1C2740", tinta: "#9DBBFF" },
   rutas: { color: "#4FD39B", sobre: "#0B1A14", suave: "#15302A", tinta: "#6EE0AE" },
   recordatorios: { color: "#FFCB3D", sobre: "#1F1F22", suave: "#3A300F", tinta: "#FFD666" },
   ia: { color: "#F07CC4", sobre: "#1F0B17", suave: "#3A1A2F", tinta: "#F59BD2" },
 };
 
-const banner = { texto: "#FFFFFF", velo: "#121212", opacidad: 0.8 };
+const banner = { texto: "#FFFFFF", velo: "#121212", opacidad: 0.8, controlFondo: "#FFFFFF", controlTexto: "#1F1F22" };
 const claro = {
   banner,
   fondo: "#FFFFFF", texto: "#1F1F22", secundario: "#5E5E62", linea: "#E4E3DF", borde: "#77777C",

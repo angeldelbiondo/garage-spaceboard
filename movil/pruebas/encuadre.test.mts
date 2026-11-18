@@ -27,11 +27,11 @@ test("v4 conserva foto, pintura, carrocería y registros de v3; el encuadre pers
   try {
     await iniciarDatos(db);
     const carro: Carro = { id: "A", apodo: "Hilux ficticia", marca: "Toyota", modelo: "Hilux", anio: 2024,
-      motor: "2.8 L", combustible: "diesel", foto, fotoEncuadre: null, color: "azul", carroceria: "pickup", kmLitroEstimado: null };
+      motor: "2.8 L", combustible: "diesel", transmision: null, traccion: null, foto, fotoEncuadre: null, color: "azul", carroceria: "pickup", kmLitroEstimado: null };
     await guardarCarro(db, carro, false, 12345);
-    sqlite.exec("ALTER TABLE carros DROP COLUMN foto_encuadre; PRAGMA user_version=3;");
+    sqlite.exec("ALTER TABLE carros DROP COLUMN foto_encuadre; ALTER TABLE carros DROP COLUMN transmision; ALTER TABLE carros DROP COLUMN traccion; PRAGMA user_version=3;");
     await iniciarDatos(db); await iniciarDatos(db);
-    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 4);
+    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 5);
     assert.deepEqual({ ...await leerCarro(db, "A") }, carro);
     assert.equal((await leerEventos(db, "A"))[0].odometro, 12345);
     assert.throws(() => sqlite.exec("UPDATE carros SET foto_encuadre='no es json'"), /CHECK/);

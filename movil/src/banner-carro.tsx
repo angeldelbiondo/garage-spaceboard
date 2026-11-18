@@ -31,15 +31,15 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
     {carro.foto || origen ? <FotoBanner key={`${carro.foto}-${carro.fotoEncuadre}-${origen}`} archivo={carro.foto} origen={origen}
       inicial={leerEncuadre(carro.fotoEncuadre)} encuadre={encuadre} editable={editable} alCargar={alCargar} />
       : <View pointerEvents="none" style={[local.carro, { paddingTop: insets.top + 56 }]}>
-        <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={Math.min(width - 24, 460)} credito={false} />
+        <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={Math.min(width - 16, 460)} credito={false} enBanner />
       </View>}
-    <View pointerEvents="none" style={[local.velo, { height: altoIdentidad + 70 }]}>
+    {!!(carro.foto || origen) && <View testID="velo-foto" pointerEvents="none" style={[local.velo, { height: altoIdentidad + 70 }]}>
       <Svg width="100%" height="100%" aria-hidden><Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
         <Stop offset="0" stopColor={tonos.banner.velo} stopOpacity={0} />
         <Stop offset="0.2" stopColor={tonos.banner.velo} stopOpacity={tonos.banner.opacidad} />
         <Stop offset="1" stopColor={tonos.banner.velo} stopOpacity={tonos.banner.opacidad} />
       </LinearGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`} /></Svg>
-    </View>
+    </View>}
     <View pointerEvents="none" style={local.identidad} onLayout={(e) => medirIdentidad(e.nativeEvent.layout.height)}>
       {!!pastilla && <View style={local.pastilla}><Texto style={local.rotulo}>{pastilla}</Texto></View>}
       <Texto accessibilityRole="header" style={local.titulo}>{carro.apodo || marcaModelo}</Texto>
@@ -109,6 +109,7 @@ function FotoBanner({ archivo, origen, inicial, encuadre, editable, alCargar }: 
 
 export const estilosFicha = crearEstilos(() => ({
   redondo: { width: 44, height: 44, borderRadius: 22, backgroundColor: tonos.fondo, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: tonos.linea },
+  controlBanner: { backgroundColor: tonos.banner.controlFondo },
   pie: { paddingHorizontal: 20, paddingTop: 12, gap: 12, backgroundColor: tonos.fondo },
 }));
 const local = crearEstilos(() => ({

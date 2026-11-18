@@ -3,6 +3,7 @@ import { z } from "zod";
 import { proximoAviso, ultimoCumplimiento, type Recordatorio } from "./garaje.ts";
 import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "./apariencia.ts";
 import { limitarEncuadre, type Encuadre } from "./encuadre.ts";
+import { transmisionesValidas, tracciones, type Traccion } from "./vehiculos.ts";
 
 export const tiposEvento = {
   mantenimiento: "Mantenimiento", reparacion: "Reparación", combustible: "Combustible",
@@ -15,6 +16,7 @@ export type Carro = {
   id: string; apodo: string; marca: string | null; modelo: string | null; anio: number | null; motor: string | null;
   combustible: Combustible; foto: string | null; fotoEncuadre: string | null;
   color: ColorCarro; carroceria: Carroceria | null; kmLitroEstimado: number | null;
+  transmision: string | null; traccion: Traccion | null;
 };
 export type Item = { descripcion: string; costo: number | null };
 export type Evento = {
@@ -25,7 +27,7 @@ export type DetalleEvento = Evento & { items: Item[]; fotos: string[] };
 export type Aviso = Recordatorio & { id: string; carroId: string; titulo: string };
 export type AvisoVisible = Aviso & { vence: ReturnType<typeof proximoAviso>; vencido: boolean; faltanKm: number | null };
 
-const columnasCarro = "id, apodo, marca, modelo, anio, motor, combustible, foto, foto_encuadre AS fotoEncuadre, color, carroceria, km_litro_estimado AS kmLitroEstimado";
+const columnasCarro = "id, apodo, marca, modelo, anio, motor, combustible, transmision, traccion, foto, foto_encuadre AS fotoEncuadre, color, carroceria, km_litro_estimado AS kmLitroEstimado";
 const columnasEvento = `id, carro_id AS carroId, tipo, fecha, odometro_km AS odometro,
   costo_centavos AS costo, titulo, notas, litros, tanque_lleno AS lleno, recordatorio_id AS recordatorioId`;
 const columnasAviso = "id, carro_id AS carroId, titulo, cada_dias AS cadaDias, cada_km AS cadaKm, fecha, desde_km AS desdeKm";
@@ -132,6 +134,8 @@ export async function odometroActual(db: SQLiteDatabase, carroId: string) {
 export async function guardarCarro(db: SQLiteDatabase, carro: Carro, editar = false, kmInicial: number | null = null) {
   if (!texto(40).safeParse(carro.apodo).success) throw new Error("Escribe un apodo de hasta 40 caracteres.");
   if (!Object.hasOwn(combustibles, carro.combustible)) throw new Error("Elige el combustible del carro.");
+  if (carro.transmision !== null && !transmisionesValidas.includes(carro.transmision)) throw new Error("Elige una transmisión de la lista.");
+  if (carro.traccion !== null && !Object.hasOwn(tracciones, carro.traccion)) throw new Error("Elige una tracción de la lista.");
   if (!Object.hasOwn(coloresCarro, carro.color)) throw new Error("Elige un color de la lista.");
   if (carro.carroceria !== null && !Object.hasOwn(carrocerias, carro.carroceria)) throw new Error("Elige la forma del carro.");
   if (kmInicial !== null && !entero.safeParse(kmInicial).success) throw new Error("Escribe los km del tablero, solo con números.");
@@ -141,10 +145,10 @@ export async function guardarCarro(db: SQLiteDatabase, carro: Carro, editar = fa
   archivo.nullable().parse(carro.foto);
   if (carro.fotoEncuadre !== null) validarEncuadre(JSON.parse(carro.fotoEncuadre));
   const { id, apodo, marca, modelo, anio, motor, combustible, foto, color, carroceria } = carro;
-  const valores = [apodo.trim(), marca, modelo, anio, motor, combustible, foto, color, carroceria, foto ? carro.fotoEncuadre : null] as const;
+  const valores = [apodo.trim(), marca, modelo, anio, motor, combustible, foto, color, carroceria, foto ? carro.fotoEncuadre : null, carro.transmision, carro.traccion] as const;
   if (editar) {
     const cambio = await db.runAsync(
-      "UPDATE carros SET apodo=?, marca=?, modelo=?, anio=?, motor=?, combustible=?, foto=?, color=?, carroceria=?, foto_encuadre=? WHERE id=?", ...valores, id
+      "UPDATE carros SET apodo=?, marca=?, modelo=?, anio=?, motor=?, combustible=?, foto=?, color=?, carroceria=?, foto_encuadre=?, transmision=?, traccion=? WHERE id=?", ...valores, id
     );
     if (cambio.changes !== 1) throw new Error("Este carro ya no está en tu garaje.");
     return;
@@ -153,7 +157,7 @@ export async function guardarCarro(db: SQLiteDatabase, carro: Carro, editar = fa
   await db.withTransactionAsync(async () => {
     const ahora = Date.now();
     await db.runAsync(
-      "INSERT INTO carros (id, apodo, marca, modelo, anio, motor, combustible, foto, color, carroceria, foto_encuadre, creado_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+      "INSERT INTO carros (id, apodo, marca, modelo, anio, motor, combustible, foto, color, carroceria, foto_encuadre, transmision, traccion, creado_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       id, ...valores, ahora
     );
     if (kmInicial !== null) await db.runAsync(

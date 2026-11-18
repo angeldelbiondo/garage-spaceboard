@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react-native";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, RotateCcw } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -92,16 +92,17 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
         <Texto accessibilityRole="header" style={estilos.subtitulo}>{guardado ? "Encuadre guardado" : "Ajusta tu foto"}</Texto>
         <Texto style={estilos.bajada}>{guardado ? "Así se verá en la ficha de tu carro." : "Arrastra para mover y pellizca para acercar. También puedes usar los botones. Guardar cambia solo el encuadre: tu foto queda completa."}</Texto>
         {!guardado && <>
-          <View style={local.fila}><View style={{ flex: 1 }}><Boton titulo="Alejar" secundario bloqueado={!lista || ocupado} alPulsar={() => cambiar({ escala: encuadre.value.escala - 0.25 })} /></View>
-            <View style={{ flex: 1 }}><Boton titulo="Acercar" secundario bloqueado={!lista || ocupado} alPulsar={() => cambiar({ escala: encuadre.value.escala + 0.25 })} /></View></View>
-          <Texto style={estilos.nota}>Al acercar puedes mover la foto sin dejar bordes vacíos.</Texto>
-          <View style={local.flechas}>{([
-            ["Mover foto a la izquierda", ArrowLeft, -0.15, 0], ["Mover foto hacia arriba", ArrowUp, 0, -0.15],
-            ["Mover foto hacia abajo", ArrowDown, 0, 0.15], ["Mover foto a la derecha", ArrowRight, 0.15, 0],
-          ] as const).map(([etiqueta, Icono, x, y]) => <Pressable key={etiqueta} accessibilityRole="button" accessibilityLabel={etiqueta}
+          <ScrollView horizontal contentContainerStyle={local.flechas}>{([
+            ["Alejar", Minus, () => cambiar({ escala: encuadre.value.escala - 0.25 })],
+            ["Acercar", Plus, () => cambiar({ escala: encuadre.value.escala + 0.25 })],
+            ["Mover foto a la izquierda", ArrowLeft, () => cambiar({ x: encuadre.value.x - 0.15 })],
+            ["Mover foto hacia arriba", ArrowUp, () => cambiar({ y: encuadre.value.y - 0.15 })],
+            ["Mover foto hacia abajo", ArrowDown, () => cambiar({ y: encuadre.value.y + 0.15 })],
+            ["Mover foto a la derecha", ArrowRight, () => cambiar({ x: encuadre.value.x + 0.15 })],
+            ["Restablecer", RotateCcw, () => { encuadre.value = encuadreInicial; }],
+          ] as const).map(([etiqueta, Icono, accion]) => <Pressable key={etiqueta} accessibilityRole="button" accessibilityLabel={etiqueta}
             disabled={!lista || ocupado} accessibilityState={{ disabled: !lista || ocupado }} style={estilosFicha.redondo}
-            onPress={() => cambiar({ x: encuadre.value.x + x, y: encuadre.value.y + y })}><Icono color={tonos.texto} size={22} /></Pressable>)}</View>
-          <Boton titulo="Restablecer" secundario bloqueado={!lista || ocupado} alPulsar={() => { encuadre.value = encuadreInicial; }} />
+            onPress={accion}><Icono color={tonos.texto} size={22} /></Pressable>)}</ScrollView>
         </>}
       </View>
     </ScrollView>
@@ -112,13 +113,13 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
         <Boton titulo="Volver a la ficha" bloqueado={ocupado || limpieza} alPulsar={volver} />
       </> : <>
         <Boton titulo={ocupado ? "Guardando…" : "Guardar encuadre"} bloqueado={!lista || ocupado} alPulsar={() => void guardar()} />
-        <Boton titulo="Cancelar" secundario bloqueado={ocupado} alPulsar={volver} />
+        <Pressable accessibilityRole="button" disabled={ocupado} accessibilityState={{ disabled: ocupado }} onPress={volver} style={local.cancelar}><Texto style={{ color: tonos.enlace }}>Cancelar</Texto></Pressable>
       </>}
     </View>
   </View>;
 }
 const local = crearEstilos(() => ({
   controles: { padding: 20, gap: 14, backgroundColor: tonos.fondo },
-  fila: { flexDirection: "row", gap: 12 },
-  flechas: { flexDirection: "row", justifyContent: "center", gap: 16 },
+  flechas: { flexDirection: "row", gap: 6 },
+  cancelar: { minHeight: 44, alignItems: "center", justifyContent: "center" },
 }));

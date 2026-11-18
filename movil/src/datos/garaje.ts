@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import { carrocerias, coloresCarro } from "./apariencia.ts";
+import { transmisionesValidas, tracciones } from "./vehiculos.ts";
 
 /*
  * Modelo de datos de la versión 1 (decidido el 14 de noviembre de 2026, PLAN-INICIO.md).
@@ -116,6 +117,10 @@ const migraciones = [
      CHECK (carroceria IS NULL OR carroceria IN (${Object.keys(carrocerias).map((c) => `'${c}'`).join(",")}));`,
   `ALTER TABLE carros ADD COLUMN foto_encuadre TEXT
      CHECK (foto_encuadre IS NULL OR json_valid(foto_encuadre));`,
+  `ALTER TABLE carros ADD COLUMN transmision TEXT
+     CHECK (transmision IS NULL OR transmision IN (${transmisionesValidas.map((v) => `'${v}'`).join(",")}));
+   ALTER TABLE carros ADD COLUMN traccion TEXT
+     CHECK (traccion IS NULL OR traccion IN (${Object.keys(tracciones).map((v) => `'${v}'`).join(",")}));`,
 ];
 
 export async function iniciarDatos(db: SQLiteDatabase) {

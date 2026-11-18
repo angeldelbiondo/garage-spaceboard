@@ -1,0 +1,1273 @@
+{{Short description|Compact crossover SUV}}
+{{Use British English|date=June 2024}}
+{{Infobox automobile
+| name = Kia Sportage
+| image = 2025 Kia Sportage S front only.jpg
+| manufacturer = [[Kia]]
+| production = 1993–present
+| class = [[Compact SUV]] (1993–2004)<br />[[Compact crossover SUV]] ([[C-segment|C]]) (2004–present)
+| body_style = 5-door [[SUV]]<br />3-door [[convertible]] (1990–2001)
+| predecessor = [[Kia Retona]]
+| successor = 
+| layout = {{Plainlist|
+*[[Front-engine, rear-wheel-drive]] (1993–2004)
+*[[Front-engine, front-wheel-drive]] (2004–present)
+*[[Front-engine, all-wheel-drive]] (1993–present)
+}}
+| chassis = {{ubl
+  | [[Body-on-frame]] (1993–2004)
+  | [[Unibody]] (2004–present)
+  }}
+| model_years = 1995–present
+}}
+
+The '''Kia Sportage''' ({{langx|ko|기아 스포티지}}) is a [[compact SUV]] manufactured by the South Korean manufacturer [[Kia]] through five generations. At its launch in 1993, the nameplate was used for a vehicle produced under a joint venture with [[Mazda]], and shared its platform with the [[Mazda Bongo]].
+
+In 2004, the [[#Second generation (JE/KM; 2004)|second-generation Sportage]] was released as a [[crossover SUV]] based on the unibody J platform, moving away from the [[body-on-frame]] chassis format. At the time of its release, it was originally developed and sold alongside the [[Hyundai Tucson]] and later with the [[Hyundai Santa Fe]] and the [[Kia Sorento]], from model year 2022 onwards.
+
+The Sportage has been the best-selling Kia model globally since 2016 after surpassing the [[Kia Rio|Rio]]. In 2018, the model reached the 5 million production milestone.<ref>{{Cite web |title=Kia Sportage Hits 5 Million Sale |url=https://www.kia.com/au/util/news/sportage-global-sale.html |access-date=2023-01-21 |website=Kia Australia |language=en-AU}}</ref> {{As of|2023}}, the Sportage is positioned between the [[Kia Seltos|Seltos]] or [[Kia Niro|Niro]] and the three-row Sorento in Kia's global SUV lineup with the latter sharing platform with the Sportage.
+
+__TOC__
+{{clear}}
+
+== <span class="anchor" id="NB"></span><span class="anchor" id="NB-7"></span><span class="anchor" id="first"></span><span class="anchor" id="1993"></span>First generation (NB; 1993) ==
+{{Infobox automobile
+| name = First generation
+| image = Kia Sportage AWD NB-Ⅶ Purplish Blue (5).jpg
+| caption = Pre-facelift
+| model_code = NB
+| aka = Wanli Sportage (China)
+| production = July 1993–2005
+| model_years = 1995–2004<br />1995–2002 (North America)
+| assembly = South Korea: [[Hwaseong, Gyeonggi|Hwaseong]] ([[List of Kia design and manufacturing facilities#Hwaseong Plant|Hwaseong Plant]])<br />Germany: [[Osnabrück]] ([[Karmann]]: 1995–1998)<br />Russia: [[Kaliningrad]] ([[Avtotor]])<br />Pakistan: [[Karachi]]<br />China: [[Zhanjiang]], [[Guangdong]]
+| body_style = 5-door [[SUV]]<br />3-door [[convertible]]
+| layout = [[Front-engine, rear-wheel drive layout|Front-engine, rear-wheel drive]]<br />[[Front-engine, four-wheel drive layout|Front-engine, four-wheel drive]]
+| related = [[Mazda Bongo]]
+| engine = {{ubl
+  | '''[[Petrol engine|Petrol]]:'''
+  | 2.0&nbsp;L ''[[Mazda F engine#FE|FE]]'' [[SOHC]] [[Straight-four engine|I4]]
+  | 2.0&nbsp;L ''[[Mazda F engine#FE-DOHC|FE]]'' [[DOHC]] I4
+  | '''[[Diesel engine|Diesel]]:''' 
+  | 2.0&nbsp;L ''[[Mazda diesel engines#RF|RF]]'' [[turbo-diesel|turbo]] I4
+}}
+| transmission = 4-speed [[automatic transmission|automatic]]<br />5-speed [[manual transmission|manual]]
+| wheelbase = {{ubl | {{convert|2360|mm|in|1|abbr=on}} | {{convert|2650|mm|in|1|abbr=on}} }}
+| length = {{ubl | {{cvt|4030|mm|in|1}} (3-door) | {{cvt|4245|mm|in|1}} (5-door) | {{cvt|4440|mm|in|1}} (Grand Wagon)}}
+| width = {{convert|1855|mm|in|1|abbr=on}}
+| height = {{convert|1635|mm|in|1|abbr=on}}
+}}
+The first-generation Kia Sportage was developed with a [[Mazda Bongo]] engineering base [[car platform|platform]]. It shares many mechanical components such as the engine, transmissions (early versions), and differentials with the [[Mazda]] line of vehicles. This was during Kia's alliance with [[Ford Motor Company|Ford]] and [[Mazda]], which involved Ford/Mazda providing technology and Kia providing inexpensive manufacturing facilities for Ford Company.
+
+From 1995 to 1998, the Sportage was built by [[Karmann]] in Germany; European buyers received German-built versions in that period, while the rest of the world received South Korean-built versions. It was launched in Asia in July 1993 and European sales started two years later.
+
+The Sportage was sold in either a five-door [[sport utility vehicle|SUV]] or a three-door soft-top [[convertible]]. Kia initially developed the wagon in standard length form, but in circa 1996, the company released an extended length version. This stretched model—mainly sold in Asian markets under the name "Sportage Grand", but also as the "Grand Wagon"—featured a {{convert|305|mm|in|1|abbr=on}} longer body utilizing the same wheelbase, an increase in luggage capacity from {{convert|1570|to|2220|L|cuft|1|sp=us}}, and the relocation of the spare wheel from the tailgate to underneath the floor.<ref>{{cite web |url=http://www.goauto.com.au/mellor/mellor.nsf/carfamilytree?ReadForm&ID=DB15233FB89414A1CA25712A0025FB78 |title=Kia Sportage (Sportage) |work=GoAuto |publisher=John Mellor |access-date=13 November 2011 |archive-date=11 June 2012 |archive-url=https://web.archive.org/web/20120611093350/http://www.goauto.com.au/mellor/mellor.nsf/carfamilytree?ReadForm&ID=DB15233FB89414A1CA25712A0025FB78 |url-status=dead }}</ref>
+
+Kia offered three Mazda-sourced engines in the Sportage, beginning with the 2.0-litre ''[[Mazda F engine#FE-DOHC|FE DOHC]]'' [[Straight-four engine|inline-four]] petrol unit producing {{convert|128|hp|kW|0|abbr=on|order=flip}} and the 2.0-litre ''[[Mazda diesel engines#RF|RF]]'' inline-four diesel rated at {{convert|82|hp|kW|0|abbr=on|order=flip}}. Diesel-engined models were mostly restricted to European markets, as was the more basic [[overhead camshaft|single overhead camshaft]] (SOHC) version of the 2.0-litre ''[[Mazda F engine#FE|FE]]'' petrol inline-four. Delivering {{convert|117|hp|kW|0|abbr=on|order=flip}}, this petrol engine was available from 2000 onwards. In North America, the 2.0-litre ''FE DOHC'' engine produced {{convert|130|hp|kW|0|abbr=on}} and had optional [[four-wheel drive]]. The 1997 model year Kia Sportage was the world's first production vehicle to be equipped with a knee [[airbag]].<ref>{{cite web |url=http://www.iihs.org/ratings/rating.aspx?id=102 |title=Kia Sportage 1998-2002 models |publisher=[[Insurance Institute for Highway Safety]] |access-date=13 November 2011 |archive-date=9 August 2013 |archive-url=https://web.archive.org/web/20130809171354/http://www.iihs.org/ratings/rating.aspx?id=102 |url-status=dead }}</ref>
+
+This first-generation model (1993–2002) sold in low numbers, even domestically in South Korea, and models after [[Hyundai Motor Group|Hyundai]]'s 1998 partial takeover of Kia (1997–2002) were recalled twice for rear wheels dismounting while driving. The first-generation Sportage was discontinued in South Korea in 2002, and in North America after the 2002 model year. By 2003, most international markets had discontinued the Sportage range, although it remained on sale in some developing countries until its second-generation replacement arrived in 2005.
+
+The Kia Sportage scored the lowest possible result in the Australian ANCAP crash tests – one star out of five. As well as a failure of the seat belts, the vehicle structure collapsed.<ref>{{Cite web |url=http://www.mynrma.com.au/motoring/reviews/ancap/compact-suv/kia-sportage-19978199-wagon.htm |title=Kia Sportage 1997-8/1999 Wagon ANCAP Review & Crash Test &#124; NRMA Motoring & Services |access-date=2012-09-12 |archive-url=https://web.archive.org/web/20130224075030/http://www.mynrma.com.au/motoring/reviews/ancap/compact-suv/kia-sportage-19978199-wagon.htm |archive-date=2013-02-24 |url-status=dead }}</ref>
+
+<gallery widths="200" heights="150">
+File:Kia Sportage AWD NB-Ⅶ Purplish Blue (13).jpg|Rear view (standard 5-door)
+File:2001 Kia Sportage (NB-7 MY01) wagon (2011-11-18) 02.jpg|Rear view (Grand Wagon)
+File:Kia Sportage JA interior.JPG|Interior 
+</gallery>
+
+=== Facelift ===
+<gallery widths="200" heights="132">
+File:1st Kia Sportage 4-door.jpg|1998–2001 Kia Sportage
+File:Kia Grand Sportage 2.0 DLX 2001 (36383240692).jpg|1998–2002 Kia Grand Sportage
+File:'98-'99 Kia Sportage 4-Door.JPG|2002–2005 Kia Sportage
+2001 Kia Sportage 4WD two-door soft-top (5819375058).jpg|Kia Sportage soft-top
+</gallery>
+
+==== Engines ====
+{| class="wikitable"
+!Model name
+!Power
+!Capacity
+!Fuel
+!Year of construction
+|-
+|2.0 TD 4WD (RF)
+|83 HP
+|1,998 cc
+|Diesel
+|1997–2003
+|-
+|[https://auto-info.tech/en/engines/kia/engine/fee 2.0 (FE 8V)]
+|95 HP
+|1,998 cc
+|Petrol
+|1994–1995
+|-
+|2.0 4WD
+|118 HP
+|1,998 cc
+|Petrol
+|2000–2003
+|-
+|[https://auto-info.tech/en/engines/kia/engine/fed 2.0 ( FED )] {{Webarchive|url=https://web.archive.org/web/20240119071023/https://auto-info.tech/en/engines/kia/engine/fed |date=2024-01-19 }}
+|128–140 HP
+|1,998 cc
+|Petrol
+|1994–2006
+|-
+|2.2 D 4WD
+|63 HP
+|2,184 cc
+|Diesel
+|1994–1998
+|-
+|2.2 D 4WD
+|71 HP
+|2,184 cc
+|Diesel
+|1994–1999
+|}
+{{clear}}
+
+== <span class="anchor" id="JE"></span><span class="anchor" id="KM"></span> Second generation (JE/KM; 2004) ==
+{{Infobox automobile
+| name = Second generation
+| image = Kia Sportage front 20091003.jpg
+| caption = Pre-facelift
+| model_code = JE/KM
+| production = 2004 – February 2010
+| model_years = 2005–2010<br />2006–2015 (China)
+| assembly = {{ubl
+  | South Korea: [[Gwangju]] ([[List of Kia design and manufacturing facilities#Gwangju Plant|Gwangju Plant]])
+  | Slovakia: [[Žilina]] ([[Kia Motors Slovakia]])
+  | China: [[Yancheng]] ([[List of Kia design and manufacturing facilities#Yancheng Plant|DYK]])
+  | Malaysia: [[Gurun, Kedah|Gurun]] ([[Naza Automotive Manufacturing#Kia|NAM]])
+  | Russia: [[Kaliningrad]] ([[Avtotor]])<ref>{{cite web |url=http://www.avtotor.ru/kia/ |title=Группа компаний Автотор :: Автомобили KIA |publisher=Avtotor.ru |access-date=20 July 2010 |language=ru |url-status=dead |archive-url=https://web.archive.org/web/20090404134823/http://www.avtotor.ru/kia/ |archive-date=4 April 2009 }}</ref>
+  | Ukraine: [[Zaporizhzhia]] ([[AvtoZAZ]])<ref>{{cite web |title=CJSC "ZAZ" started to produce КІА cars |url=http://www.avtozaz.com/en/press/news/185/2009/cjsc_%E2%80%9Czaz%E2%80%9D_started_to_produce_kia_cars. |publisher=AvtoZAZ |access-date=11 October 2011 |date=2 June 2009 |archive-date=7 June 2019 |archive-url=https://web.archive.org/web/20190607065824/http://www.avtozaz.com/en/press/news/185/2009/cjsc_%25E2%2580%259Czaz%25E2%2580%259D_started_to_produce_kia_cars. |url-status=dead }}</ref>
+  | Ecuador: [[Quito]] ([[Aymesa|AYMESA]])
+}}
+| layout = [[Front-engine, front-wheel-drive layout|Front-engine, front-wheel-drive]]<br />[[Front-engine, four-wheel drive layout|Front-engine, all-wheel drive]]
+| related = [[Hyundai Tucson#JM|Hyundai Tucson (JM)]]
+| engine = {{ubl
+  | '''[[Petrol engine|Petrol]]:'''
+  | 2.0&nbsp;L [[Hyundai Beta engine#G4GC|''Beta II'']] [[CVVT]] [[Straight-four engine|I4]]
+  | 2.7&nbsp;L [[Hyundai Delta engine#G6BA|''Delta'']] [[V6 engine|V6]]
+  | '''[[Diesel engine|Diesel]]:'''
+  | 2.0&nbsp;L  [[Hyundai D engine#D4EA|''D'']] [[CRDi]]-[[Variable-geometry turbocharger|VGT]] I4
+}}
+| transmission = 5/6-speed [[Manual transmission|manual]]<br />4-speed [[Automatic transmission|automatic]]
+| wheelbase = {{convert|2630|mm|in|1|abbr=on}}
+| length = {{cvrt|4350|mm|in|1}}
+| width = {{convert|1820-1840|mm|in|1|abbr=on}}
+| height = {{convert|1695-1730|mm|in|1|abbr=on}}
+| weight = {{convert|1480|-|1685|kg|lb|0|abbr=on}}
+}}
+After a two-year hiatus, the Sportage returned in model-year 2005, sharing a [[Hyundai Elantra]]-based platform with the [[Hyundai Tucson#JM|first-generation Hyundai Tucson]]. A 2.0&nbsp;L [[straight-4]] [[diesel engine]] was available in the United Kingdom. Fans of the original pre-[[Hyundai Motor Company|Hyundai]] Sportage and critics complained that it was considerably larger than the original Sportage and had none of its off-road capability, the two keys to its success. However, buyers of the second-generation model were likely to favor the available {{cvt|173|PS|kW|0}} [[V6]], with {{cvt|241|Nm|lbft|0}}. Overall fit/finish and quality was noticeably improved over the first-generation model.{{Citation needed|date=July 2010}}
+
+A facelift model of the second generation was introduced in May 2008. From 2006, it was manufactured at the [[Kia Design and Manufacturing Facilities#Žilina Plant|Žilina Plant]] in [[Slovakia]]. A second facelift was introduced in the UK in early 2009, only a few months after its first facelift.
+
+The Sportage was named as one of the most reliable vehicles from the 2009 [[Consumer Reports]] reliability survey.<ref>[https://www.reuters.com/article/pressRelease/idUS200106+27-Oct-2009+PRN20091027 Consumer Reports' 2009 Annual Car Reliability Survey] {{webarchive|url=https://web.archive.org/web/20091031192519/http://www.reuters.com/article/pressRelease/idUS200106+27-Oct-2009+PRN20091027 |date=2009-10-31 }} 27 October 2009. Reuters</ref> and ranked second in the "20 least expensive 2009 vehicles to insure" list by Insure.com.<ref>[http://usnews.rankingsandreviews.com/cars-trucks/daily-news/090603-The-Most-Expensive-Cars-to-Insure/ The Most Expensive Cars to Insure] {{webarchive|url=https://web.archive.org/web/20160110211546/http://usnews.rankingsandreviews.com/cars-trucks/daily-news/090603-The-Most-Expensive-Cars-to-Insure/ |date=2016-01-10 }} 3 June 2009, U.S. News Rankings & Reviews</ref>
+
+<gallery widths="200" heights="150">
+File:Kia Sportage rear 20091003.jpg|Rear view
+File:Kia Sportage front interior.jpg|Interior
+</gallery>
+
+=== First facelift ===
+<gallery widths="200" heights="113">
+File:2008 Kia Sportage XE CRDi 2WD Automatic 2.0 Front.jpg|First facelift (front; UK)
+File:2008 Kia Sportage XE CRDi 2WD Automatic 2.0 Rear.jpg|First facelift (rear; UK)
+</gallery>
+
+=== Second facelift ===
+<gallery widths="200" heights="150">
+File:2009-2010 Kia Sportage (KM2) EX wagon (2011-01-05).jpg|Second facelift (front; Australia)
+File:0 Kia Sportage (KM) 4.jpg|Second facelift (rear; South Korea)
+</gallery>
+
+{{clear|left}}
+
+===Safety===
+[[File:2008 Kia Sportage IIHS.jpg|thumb|The [[Insurance Institute for Highway Safety]] displays a 2008 Sportage as an example of a weak roof.]]
+
+The second-generation Sportage earned a top rating of five stars in crash tests by the [[National Highway Traffic Safety Administration]]. However, the [[Insurance Institute for Highway Safety]] (IIHS) rated it only “acceptable” for frontal and side impact crash protection and “poor” for roof strength.<ref>[http://www.iihs.org/ratings/ratingsbyseries.aspx?id=430 IIHS/HLDI: Kia Sportage] {{Webarchive|url=https://web.archive.org/web/20130901205726/http://www.iihs.org/ratings/ratingsbyseries.aspx?id=430 |date=2013-09-01 }} IIHS</ref>
+
+{| class="wikitable"
+|+[[Insurance Institute for Highway Safety|IIHS]] scores
+|-
+| style="text-align:center;"|'''Test'''
+| style="text-align:center;"|'''Rating'''
+|-
+|Overall:
+| style="text-align:center;"|{{rating|2|5}}
+|-
+| Moderate overlap front || style="background: yellow"|Acceptable 
+|-
+| Side || style="background: yellow"|Acceptable 
+|-
+| Roof strength || style="color:white;background: red"|Poor
+|-
+| Head restraints and seats || style="color:white;background: red"|Poor 
+|}
+
+==== Engines ====
+{| class="wikitable"
+|+
+!Model name
+!Power
+!Capacity
+!Fuel
+!Year of construction
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/g4gc 2.0 ( G4GC )] {{Webarchive|url=https://web.archive.org/web/20240119071941/https://auto-info.tech/en/engines/hyundai/engine/g4gc |date=2024-01-19 }}
+|141 HP
+|1,975 cc
+|Petrol
+|2004–2010
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/g6ba 2.7 ( G6BA )] {{Webarchive|url=https://web.archive.org/web/20240119071931/https://auto-info.tech/en/engines/hyundai/engine/g6ba |date=2024-01-19 }}
+|175 HP
+|2,656 cc
+|Petrol
+|2004–2010
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/d4ea 2.0 ( D4EA )] {{Webarchive|url=https://web.archive.org/web/20240119071941/https://auto-info.tech/en/engines/hyundai/engine/d4ea |date=2024-01-19 }}
+|113 HP
+|1,991 cc
+|Diesel
+|2005–2010
+|-
+|2.0 CRDi
+|150 HP
+|1,991 cc
+|Diesel
+|2008–2010
+|-
+|2.0 CRDi 4WD
+|140 HP
+|1,991 cc
+|Diesel
+|2006–2010
+|}
+
+== <span class="anchor" id="SL"></span>Third generation (SL; 2010) ==
+{{Infobox automobile
+| name = Third generation
+| image = 2013 Kia Sportage 1 1.6 Front.jpg
+| caption = Pre-facelift
+| model_code = SL
+| production = March 2010 – August 2015<br />2010–2018 (China)
+| model_years = 2011–2016
+| assembly = {{ubl
+  | South Korea: [[Gwangju]] ([[List of Kia design and manufacturing facilities#Gwangju Plant|Gwangju Plant]])
+  | Slovakia: [[Žilina]] ([[Kia Motors Slovakia]])
+  | China: [[Yancheng]] ([[List of Kia design and manufacturing facilities#Yancheng Plant|DYK]])
+  | Malaysia: [[Gurun, Kedah|Gurun]] ([[Naza Automotive Manufacturing#Kia|NAM]])
+  | Russia: [[Kaliningrad]] ([[Avtotor]])
+}}
+| designer = [[Peter Schreyer]]
+| layout = [[Front-engine, front-wheel-drive layout|Front-engine, front-wheel-drive]]<br />[[Front-engine, four-wheel drive layout|Front-engine, all-wheel drive]]
+| related = [[Hyundai Tucson#LM|Hyundai Tucson (LM)]]
+| engine = {{ubl
+  | '''[[Petrol engine|Petrol]]:'''
+  | 1.6&nbsp;L [[Hyundai Gamma engine#G4FD|''Gamma'']] [[Gasoline direct injection|GDi]] [[Straight-four engine|I4]]
+  | 2.0&nbsp;L [[Hyundai Theta engine#G4KD|''Theta II'']] MPi I4
+  | 2.0&nbsp;L [[Hyundai Theta engine#G4KH|''Theta II'']] [[Turbocharger|T]]-GDi I4
+  | 2.4&nbsp;L [[Hyundai Theta engine#G4KE|''Theta II'']] MPi I4
+  | 2.4&nbsp;L [[Hyundai Theta engine#G4KJ|''Theta II'']] GDi I4
+  | '''[[Diesel engine|Diesel]]:'''
+  | 1.7&nbsp;L [[Hyundai U engine#D4FD|''U'']] [[CRDi]]-[[Variable-geometry turbocharger|VGT]] I4
+  | 2.0&nbsp;L [[Hyundai R engine#D4HA|''R'']] CRDi-VGT I4
+}}
+| transmission = {{ubl |5/6-speed [[manual transmission|manual]] |6-speed [[automatic transmission|automatic]]}}
+| wheelbase = {{convert|2640|mm|in|1|abbr=on}}<ref name = de_KIA_sportage>{{cite web |language=de |url=http://www.ksuvde.com/kia_sportage-639/abmessungen-1536.html |title=Kia Sportage: Abmessungen |trans-title=Kia Sportage: Dimensions |type=owner's manual |access-date=2018-07-24}}</ref>
+| length = {{convert|4440|-|4450|mm|1|abbr=on}}<ref name = de_KIA_sportage/><ref name = 2013_us_KIA_sportage>{{cite web |language=en |url=https://cdn.dealereprocess.net/cdn/brochures/kia/2013-sportage.pdf |title=2013 KIA Sportage Brochure |publisher=KIA MOTORS AMERICA |pages=11–12 |date=2012 |access-date=2018-07-24 }}</ref>
+| width = {{convert|1855|mm|in|1|abbr=on}}<ref name = de_KIA_sportage/>
+| height = {{convert|1635|-|1645|mm|1|abbr=on}}<ref name = de_KIA_sportage/>
+| weight = {{convert|1410|-|1625|kg|lb|abbr=on}}
+}}
+The SL series Sportage was released to Asian and European markets in April 2010, the North and Central American markets in August 2010, and the Australian market in October 2010, for the 2011 model year.<ref>{{cite web |url=http://www.autoexpress.co.uk/news/autoexpressnews/253999/sportage_makes_early_uk_debut.html |title=Sportage makes early UK debut |work=[[Auto Express]] |access-date=20 July 2010}}</ref> Two engines were available, a 2.0-litre [[Hyundai R engine|Hyundai R diesel engine]] with {{convert|184|hp|kW|0|abbr=on}}, and a 2.0-litre ''[[Hyundai Theta engine#G4KH|Theta T-GDi]]'' petrol engine. In China, it was released by [[Dongfeng Yueda Kia]] in October 2010 and called the Sportage R, and was to be built and marketed alongside the previous generation rather than as a replacement for it.<ref>{{cite web |url=http://chinaautoweb.com/2010/10/with-2011-sportage-r-hyundai-kia-engages-a-rare-4wd-mode/ |title=With 2011 Sportage R, Hyundai-Kia Engages a Rare "4WD" Mode |publisher=ChinaAutoWeb.com}}</ref>
+
+The Sportage won the 2011 ''[[Car of the Year]]'' (originally "Auto roku 2011 na Slovensku") in Slovakia and "Truck of the Year" nomination of [[International Car of the Year]]. It was top of the JD Power Survey for 2012, the only car in the survey to score five stars across all categories, from mechanical reliability to ownership costs and the dealer experience. In South Africa, it took the 2013 [[Standard Bank]] People's Wheels Award for "SUVs and Crossovers – City & Suburban".<ref>{{cite web |url=http://www.blog.standardbank.com/blog/2013/11/standard-bank-people-s-wheels-awards-winner-announced |title=Standard Bank People's Wheels Awards winner announced |publisher=[[Standard Bank]] |date=27 November 2013 |access-date=22 December 2013 |archive-url=https://web.archive.org/web/20131224084123/http://www.blog.standardbank.com/blog/2013/11/standard-bank-people-s-wheels-awards-winner-announced |archive-date=2013-12-24 |url-status=dead }}</ref><ref>{{cite web |url=http://kia-buzz.com/kia-wins-big-at-the-annual-standard-bank-peoples-wheels-awards/ |title= Kia wins big at the annual Standard Bank People's Wheels Awards |publisher=Kia Motors |date=26 November 2013 |access-date=22 December 2013}}</ref>
+
+<gallery widths="200" heights="133">
+File:2013 Kia Sportage 1 1.6 Rear.jpg|Rear view
+File:Kia Sportage LX 2011 interior.jpg|Interior
+</gallery>
+
+=== Facelift ===
+The third generation received a facelift for the 2014 model year that included a new grille with a redesigned Kia logo, LED tail lights and redesigned alloy wheels.<ref>{{Cite web |title=Kia Sportage updated for 2014 |url=https://www.autoexpress.co.uk/kia/sportage/85155/kia-sportage-updated-2014 |access-date=2022-03-11 |website=Auto Express |language=en}}</ref>
+
+<gallery widths="200" heights="131">
+File:Kia Sportage 2.0 CRDi AWD Platinum Edition (III, Facelift) – Frontansicht, 4. Mai 2014, Düsseldorf.jpg|Facelift
+File:Kia Sportage - Mondial de l'Automobile de Paris 2014 - 004 (2).jpg|Facelift
+</gallery>
+
+=== Safety ===
+====Euro NCAP====
+The Sportage in its standard European market configuration received 5 stars from [[Euro NCAP]] in 2010.<ref>{{Cite web|url=https://www.euroncap.com/en/results/kia/sportage/11014|title=Official Kia Sportage 2010 safety rating results|website=www.euroncap.com}}</ref><ref>{{Cite web|url=https://cdn.euroncap.com/media/7105/euroncap_kia_sportage_2009_5stars.pdf|title=Euro NCAP test results for KIA Sportage, 2010}}</ref>
+
+====IIHS====
+The third-generation Sportage received a "Top Safety Pick" rating from the [[Insurance Institute for Highway Safety]] in the United States.<ref>[http://www.prnewswire.com/news-releases/2011-kia-sportage-named-2010-top-safety-pick-by-insurance-institute-for-highway-safety-100977954.html 2011 Kia Sportage Named '2010 Top Safety Pick' By Insurance Institute for Highway Safety] 19 August 2010. PR Newswire</ref> Earning the award became tougher in 2010 when IIHS added the rollover crash test, which measures roof strength and is twice as stringent as the federal requirement. To pass this test, a vehicle's roof must be able to withstand the force of three times the vehicle's weight (acceptable rating). The federal standard requires a roof to hold 1.5 times the vehicle's weight.<ref>[http://blogs.cars.com/kickingtires/2010/08/2011-kia-sportage-named-iihs-top-safety-pick.html 2011 Kia Sportage Named IIHS Top Safety Pick] {{Webarchive|url=https://web.archive.org/web/20111202230854/http://blogs.cars.com/kickingtires/2010/08/2011-kia-sportage-named-iihs-top-safety-pick.html |date=2011-12-02 }} 19 August 2010. Cars.com</ref> 
+
+{| class="wikitable"
+|+[[Insurance Institute for Highway Safety|IIHS]] scores
+|-
+| style="text-align:center;"|'''Test'''
+| style="text-align:center;"|'''Rating'''
+|-
+|Overall
+| style="text-align:center;"|{{rating|5|5}}
+|-
+| Small overlap front (Driver) || style="color:white;background: red"|Poor
+|-
+| Moderate overlap front || style="color:white;background: green"|Good 
+|-
+| Side|| style="color:white;background: green"|Good 
+|-
+| Roof strength || style="color:white;background: green"|Good 
+|-
+| Head restraints and seats || style="color:white;background: green"|Good 
+|}
+
+==== ANCAP ====
+{{ANCAP
+|overall_stars=5
+|year=2011
+|reference_code=af3efb
+|description=Kia Sportage all variants
+|frontal_offset=15.10/16
+|side_impact=16/16
+|pole=2/2
+|seat_belt_reminders=2/3
+|whiplash_protection=Good
+|pedestrian_protection=Marginal
+|electronic_stability_control=Standard
+}}
+
+=== Engines ===
+{| class="wikitable"
+|+
+!Model name
+!Power
+!Capacity
+!Fuel
+!Year of construction
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/g4fd 1.6 ( G4FD )] {{Webarchive|url=https://web.archive.org/web/20240119072800/https://auto-info.tech/en/engines/hyundai/engine/g4fd |date=2024-01-19 }}
+|135 HP
+|1,591 cc
+|Petrol
+|2011–present
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/g4kd 2.0 ( G4KD )] {{Webarchive|url=https://web.archive.org/web/20240119072759/https://auto-info.tech/en/engines/hyundai/engine/g4kd |date=2024-01-19 }}
+|163 HP
+|1,998 cc
+|Petrol
+|2010–present
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/g4nc 2.0 ( G4NC )] {{Webarchive|url=https://web.archive.org/web/20240119072759/https://auto-info.tech/en/engines/hyundai/engine/g4nc |date=2024-01-19 }}
+|166 HP
+|1,998 cc
+|Petrol
+|2014–present
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/g4ke 2.4 ( G4KE )] {{Webarchive|url=https://web.archive.org/web/20240119072802/https://auto-info.tech/en/engines/hyundai/engine/g4ke |date=2024-01-19 }}
+|177 HP
+|2,359 cc
+|Petrol
+|2010–present
+|-
+|[https://auto-info.tech/en/engines/hyundai/engine/d4ha 2.0 ( D4HA )] {{Webarchive|url=https://web.archive.org/web/20240119072801/https://auto-info.tech/en/engines/hyundai/engine/d4ha |date=2024-01-19 }}
+|136–184 HP
+|1,995 cc
+|Diesel
+|2010–present
+|}
+
+== <span class="anchor" id="QL"></span>Fourth generation (QL; 2015) ==
+{{Infobox automobile
+| name = Fourth generation
+| image = 2018 Kia Sportage GT-Line S CRDi Automatic 2.0 Front.jpg
+| caption = Kia Sportage GT-Line pre-facelift (UK)
+| model_code = QL
+| aka = Kia KX5 (China)
+| production = September 2015 – 2021<br />2019–2025 (Pakistan)
+| model_years = 2017–2022
+| assembly = {{ubl 
+  | South Korea: [[Gwangju]] ([[List of Kia design and manufacturing facilities#Gwangju Plant|Gwangju Plant]])
+  | Slovakia: [[Žilina]] ([[Kia Motors Slovakia]])
+  | China: [[Yancheng]] ([[List of Kia design and manufacturing facilities#Yancheng Plant|DYK]])
+  | Malaysia: [[Gurun, Kedah|Gurun]] ([[Naza Automotive Manufacturing#Kia|NAM]])
+  | Russia: [[Kaliningrad]] ([[Avtotor]])
+  | Pakistan: [[Karachi]] ([[Kia Lucky Motors]])
+  | Algeria: [[Batna, Algeria|Batna]] (GLOVIZ)<ref>{{cite web |url=https://www.autobip.com/kia-al-djazaïr-gloviz-le-nouveau-sportage-à-partir-de-3-990-000-da-ttc-actualite-auto-algerie-d4750|title=Kia Al Djazaïr/ Gloviz : Le nouveau Sportage à partir de 3 990 000 da TTC|last=Bouchaàla|first=Faris|date=2017-09-21|work=Autobip|language=fr|archive-url=https://web.archive.org/web/20170923233238/https://www.autobip.com/kia-al-djaza%C3%AFr-gloviz-le-nouveau-sportage-%C3%A0-partir-de-3-990-000-da-ttc-actualite-auto-algerie-d4750#.WcbvF2_P32c|archive-date=2017-09-23|url-status=dead}}</ref><ref>{{Cite web|url=https://www.dzairauto.com/kia-al-djazair-livraison-des-premiers-sportage-assembles-par-gloviz/|website=dzairauto.com|date=2018-03-12|title=Kia Al Djazair : Livraison des premiers Sportage assemblés par Gloviz|language=fr|trans-title=Kia Al Djazair: Delivery of the first Sportage vehicles assembled by Gloviz|access-date=2026-09-07}}</ref>
+  }}
+| designer = Park Jae Kwon <br> Min Jae Kwon (facelift)<ref>{{Cite patent|country=US|number=D867930|title=Automobile|pubdate=2019-11-26|inventor1-last=Kwon|inventor1-first=Min Jae
+|assign1=[[Hyundai Motor Company|Hyundai Motor Co. Ltd.]]|assign2=[[Kia Motors Corp.]]}}</ref><br>Under the lead of [[Peter Schreyer]]
+| layout = {{ubl
+  | [[Front-engine, front-wheel-drive layout|Front-engine, front-wheel-drive]]
+  | [[Front-engine, four-wheel drive layout|Front-engine, all-wheel drive]]
+  }}
+| related = [[Hyundai Tucson#TL|Hyundai Tucson (TL)]]
+| engine = {{ubl
+  | '''[[Petrol engine|Petrol]]:'''
+  | 1.6&nbsp;L ''[[Hyundai Gamma engine#G4FD|Gamma]]'' [[Gasoline direct injection|GDi]] [[Straight-four engine|I4]]
+  | 1.6&nbsp;L ''[[Hyundai Gamma engine#G4FJ|Gamma]]'' [[Turbocharger|T]]-GDi I4
+  | 2.0&nbsp;L ''[[Hyundai Nu engine#G4ND|Nu]]'' [[Multi-point injection|MPi]] I4
+  | 2.0&nbsp;L ''[[Hyundai Nu engine#G4NC|Nu]]'' GDi I4
+  | 2.0&nbsp;L ''[[Hyundai Theta engine#G4KH|Theta II]]'' T-GDi I4
+  | 2.4&nbsp;L ''[[Hyundai Theta engine#G4KE|Theta II]]'' MPi I4
+  | 2.4&nbsp;L ''[[Hyundai Theta engine#G4KJ|Theta II]]'' GDi I4
+  | '''[[Diesel engine|Diesel]]:'''
+  | 1.6&nbsp;L ''[[Hyundai Smartstream engine#D4FE|Smartstream D1.6]]'' [[Common rail|CRDi]] I4
+  | 1.7&nbsp;L ''[[Hyundai U engine#D4FD|U II]]'' CRDi I4
+  | 2.0&nbsp;L ''[[Hyundai R engine#DH4A|R II]]'' CRDi I4
+  }}
+| transmission = {{ubl
+  |6-speed [[Manual transmission|manual]]
+  |6-speed [[Automatic transmission|automatic]]
+  |7-speed [[Dual-clutch transmission|DCT]]
+  |8-speed automatic
+  }}
+| wheelbase = {{convert|2670|mm|in|1|abbr=on}}
+| length = {{convert|4480|mm|in|1|abbr=on}}<br />{{convert|4550|mm|in|1|abbr=on}} (China)
+| width = {{convert|1855|mm|in|1|abbr=on}}
+| height = {{convert|1635|-|1645|mm|in|1|abbr=on}}<br />{{convert|1655|mm|in|1|abbr=on}} (China)
+| weight = {{convert|1465|-|1770|kg|lb|abbr=on}}
+| drivetrain = [[Mild Hybrid]] (EcoDynamics+)
+| motor = Mild-Hybrid-Starter-Generator (MHSG)
+}}
+Kia unveiled its newly redesigned Sportage at the [[International Motor Show Germany#2015|Frankfurt Motor Show]] in September 2015, and brought it to market in 2016 (as a 2017 model in North America). The company said the contrasting sharp edges and smooth surfaces were inspired by modern fighter jets.<ref>{{cite web |url=https://www.forbes.com/sites/matthewdepaula/2015/08/31/all-new-kia-sportage-fashion-forward-for-better-or-worse/ |title=For Better Or Worse, Kia Sportage Gets Major Redesign For 2017 |work=[[Forbes]] |date=31 August 2015 |access-date=15 September 2015}}</ref>
+
+There are three petrol engines, as well as one diesel engine in the line-up. The petrol options are a 1.6-litre, 2.0-litre or 2.4-litre, offering {{cvt|97|kW|PS|0}} and {{cvt|161|Nm|lbft|0}}, {{cvt|120|kW|PS|0}} and {{cvt|200|Nm|lbft|0}}, and {{cvt|138|kW|PS|0}} and {{cvt|241|Nm|lbft|0}} respectively, while the diesel is a 2.0-litre, R-series turbo producing {{cvt|135|kW|PS|0}} and {{cvt|400|Nm|lbft|0}}. A {{cvt|130|kW|PS|0}} and {{cvt|265|Nm|lbft|0}} 1.6 T-GDi turbo-petrol with an optional seven-speed [[Dual-clutch transmission|dual-clutch automatic]] is also available. [[Front-wheel drive|Front-]] (FWD) and [[all-wheel drive]] (AWD) configurations are available.
+
+In North America, the fourth generation Sportage was offered with three trim levels (LX, EX, and SX). Much like the previous model, it is available with two inline-four engine choices, a naturally aspirated 2.4-litre and a [[turbocharged]] 2.0-litre. The 2.4-litre produces {{cvt|181|hp|kW|0}} and {{cvt|175|lbft|Nm|0}}, while the turbocharged engine makes {{cvt|240|hp|kW|0}} and {{cvt|260|lbft|Nm|0}}, with small variations in performance dependent on whether FWD or AWD is configured. Both engines are mated to a six-speed [[automatic transmission]].
+
+<gallery widths="200" heights="133">
+File:2018 Kia Sportage GT-Line S CRDi Automatic 2.0 Rear.jpg|Rear view (UK)
+File:Kia Sportage (QL) interior.jpg|Interior
+</gallery>
+
+=== Facelift ===
+In North America, the facelift model was introduced mid-2019 as an early 2020 model year. The changes included redesigned headlights and bumpers, with the front end taking cues from the recently introduced [[Kia Stinger|Stinger]]. Equipment levels were raised somewhat across the board, while a new, somewhat sporty model called "S" was introduced, priced between the LX and EX models.<ref name=CD19>{{cite magazine | magazine = [[Car and Driver]] | url = https://www.caranddriver.com/news/a26218469/2020-kia-sportage-photos-info/ | archive-url = https://web.archive.org/web/20210613125010/https://www.caranddriver.com/news/a26218469/2020-kia-sportage-photos-info/ | archive-date = 2021-06-13 | first = Drew | last = Dorian | date = 2019-02-07 | title = 2020 Kia Sportage Looks a Little Cooler and Gets New Standard Features | publisher = Hearst Autos, Inc. }}</ref>
+
+<gallery widths="200" heights="115">
+File:2019 Kia Sportage 2 CRDi ISG S-A 1.6 Front.jpg|Facelift (UK)
+File:2019 Kia Sportage 2 CRDi ISG S-A 1.6 Rear.jpg|Facelift (UK)
+File:2019 Kia Sportage 2.0 EX (32).jpg|Facelift interior
+</gallery>
+
+=== Safety ===
+The Latin American Sportage has ventilated front [[disc brakes]] and solid ones in the rear.<ref>{{Cite web|url=https://www.elcarrocolombiano.com/novedades/kia-sportage-edicion-plus-en-colombia-precios-versiones-y-caracteristicas/|title=Kia Sportage edición Plus en Colombia: Precios, versiones y características|first=Fabián Rojas|last=Castañeda|date=November 3, 2021}}</ref>
+
+====Euro NCAP====
+The Sportage in its standard European market configuration received 5 stars from [[Euro NCAP]] in 2015.<ref>{{Cite web|url=https://www.euroncap.com/en/results/kia/sportage/22033|title=Official Kia Sportage 2015 safety rating|website=www.euroncap.com}}</ref>
+
+====Latin NCAP====
+The Korean-made Sportage in its most basic Latin American market configuration with 2 airbags and no [[Electronic stability control|ESC]] received 0 stars from [[Latin NCAP]] 3.0 in 2021 (similar to [[Euro NCAP]] 2014).<ref>{{Cite web|url=https://www.latinncap.com/en/result/158/kia-sportage-+-2-airbags|title=Official results of the Kia Sportage + 2 Airbags 2021|website=LATIN NCAP - PARA AUTOS MAS SEGUROS}}</ref>
+
+{{Latin NCAP
+|year=2021
+|description=Kia Sportage + 2 Airbags
+|reference_code=158/kia-sportage-+-2-airbags
+|overall_stars=0
+|adult_percent=48
+|child_percent=15
+|pedestrian_percent=58
+|safety_percent=7
+|adult_points=19.26
+|child_points=7.29
+|pedestrian_points=27.67
+|safety_points=3.00
+}}
+
+====IIHS====
+=====2017=====
+The 2017 Sportage received a "Top Safety Pick" rating from the [[Insurance Institute for Highway Safety]].<ref>{{cite web |url=http://www.iihs.org/iihs/ratings/vehicle/v/kia/sportage-4-door-suv |title=2017 Kia Sportage |publisher=[[Insurance Institute for Highway Safety]] |access-date=2017-05-29 |archive-date=2015-03-27 |archive-url=https://web.archive.org/web/20150327184747/http://www.iihs.org/iihs/ratings/vehicle/v/kia/sportage-4-door-suv |url-status=dead }}</ref>
+
+{| class="wikitable"
+|+[[Insurance Institute for Highway Safety|IIHS]] scores
+|-
+| style="text-align:center;" |'''Test'''
+| style="text-align:center;" |'''Rating'''
+|-
+|Overall:
+| style="text-align:center;" |{{rating|5|5}}
+|-
+| Small overlap front (Driver) || style="color:white;background: green"|Good 
+|-
+| Small overlap front (Passenger) || style="color:white;background: green"|Good 
+|-
+| Moderate overlap front || style="color:white;background: green"|Good 
+|-
+| Side (original test) || style="color:white;background: green"|Good 
+|-
+| Side (updated test) || style="background: orange"|Marginal
+|-
+| Roof strength || style="color:white;background: green"|Good 
+|-
+| Head restraints and seats || style="color:white;background: green"|Good 
+|-
+| Headlights || style="color:white;background: red"|Poor
+|-
+| Front crash prevention (Vehicle-to-Vehicle) || style="color:white;background: green"|Superior || optional
+|-
+| Child seat anchors (LATCH) ease of use || style="background: yellow"|Acceptable 
+|-
+|}
+
+=====2022=====
+The 2022 Sportage was tested by the [[Insurance Institute for Highway Safety|IIHS]] and its top trim received a ''Top Safety Pick'' award:<ref>{{Cite web|url=https://www.iihs.org/ratings/vehicle/kia/sportage-4-door-suv/2022|title=2022 Kia Sportage 4-door SUV|website=IIHS-HLDI crash testing and highway safety}}</ref>
+
+{| class="wikitable"
+|+[[Insurance Institute for Highway Safety|IIHS]] scores
+|-
+| Small overlap front (Driver) || style="color:white;background: green"|Good 
+|-
+| Small overlap front (Passenger) || style="color:white;background: green"|Good 
+|-
+| Moderate overlap front || style="color:white;background: green"|Good 
+|-
+| Side (original test) || style="color:white;background: green"|Good 
+|-
+| Side (updated test) || style="background: orange"|Marginal
+|-
+| Roof strength || style="color:white;background: green"|Good 
+|-
+| Head restraints and seats || style="color:white;background: green"|Good 
+|-
+| Headlights
+| style="margin:0;padding:0" |
+{| border=0 cellspacing=0 
+|-
+| style="background: yellow"|Acceptable || style="color:white;background: red"|Poor
+|}
+| varies by trim/option
+|-
+| Front crash prevention (Vehicle-to-Vehicle) || style="color:white;background: green"|Superior || optional
+|-
+| Front crash prevention (Vehicle-to-Vehicle) || style="color:white;background: green"|Superior || standard
+|-
+| Front crash prevention (Vehicle-to-Pedestrian, day) || style="background: yellow"|Advanced|| optional
+|-
+| Seat belt reminders || style="background: yellow"|Acceptable 
+|-
+| Child seat anchors (LATCH) ease of use || style="background: yellow"|Acceptable 
+|-
+|}
+
+==== ANCAP ====
+{{ANCAP
+|overall_stars=5
+|year=2016
+|reference_code=af7cf6
+|description=Kia Sportage all variants
+|frontal_offset=13.62/16
+|side_impact=16/16
+|pole=2/2
+|seat_belt_reminders=3/3
+|whiplash_protection=Good
+|pedestrian_protection=Adequate
+|electronic_stability_control=Standard
+}}
+
+=== Awards ===
+The Sportage won the 2016 [[Red Dot Design Award|Red Dot]] Award for Car Design.<ref>{{cite web |url=http://www.thenewsmarket.com/global/latest-news/all/new-kia-sportage-and-optima-win-new-design-awards/s/f5f12f44-68d2-47f4-abbf-feb595ea696f |title=New Kia Sportage and Optima win new design awards |publisher=thenewsmarket.com |date=30 March 2016 |access-date=1 April 2016}}</ref>
+
+=== Kia KX5 (Chinese version) ===
+In China, the fourth generation Sportage was sold as the Kia KX5, the third generation model was sold alongside as the Sportage R, while the Kia Sportage name was used on a separate model developed from the second generation Hyundai ix35 chassis and also sold alongside.
+
+The Kia KX5 received a facelift in 2019 conducted by [[Dongfeng Yueda Kia]] that would exclusively be sold in China only.
+
+Available from March 2019, the front fascia was completely restyled with headlamps integrated with the grille and the rear end of the KX5 was also slightly redesigned for the Chinese market. Despite the exclusively restyled exterior, the wheels of the Chinese version are the same as the ones on the international Kia Sportage facelift.<ref>{{Cite web|url=https://www.autohome.com.cn/news/201903/930842.html|title=【图】3月19日上市 东风悦达起亚新款KX5到店|website=www.autohome.com.cn}}</ref>
+
+<gallery widths="200" heights="135">
+File:KIA SPORTAGE (KIA KX5) (QL) China (6) (cropped).jpg|Facelift Kia KX5
+File:KIA SPORTAGE (KIA KX5) (QL) China (17).jpg|Facelift Kia KX5
+</gallery>
+
+== <span class="anchor" id="NQ5"></span>Fifth generation (NQ5; 2021) ==
+{{Infobox automobile
+| name = Fifth generation
+| image = 2022 Kia Sportage GT-Line ISG HEV Automatic 1.6 Front.jpg
+| caption = Kia Sportage (Europe; SWB)
+| model_code = NQ5
+| production = 2021–present
+| model_years = 2023–present 
+| assembly = {{ubl 
+  | South Korea: [[Gwangju]] ([[List of Kia design and manufacturing facilities#Gwangju Plant|Gwangju Plant]])
+  | Slovakia: [[Žilina]] ([[Kia Motors Slovakia|Kia Slovakia]])
+  | United States: [[West Point, Georgia]] ([[List of Kia design and manufacturing facilities#Georgia Plant (KMMG)|KMMG]], 2021–present); [[Bryan County, Georgia]] ([[HMG Metaplant America]], 2026–present)<ref>{{Cite web |last=Hye-jin |first=Byun |date=2026-06-03 |title=Kia starts Sportage Hybrid production at new Georgia plant |url=https://www.koreaherald.com/article/10762879 |access-date=2026-06-03 |website=The Korea Herald |language=en}}</ref>
+  | China: [[Yancheng]] ([[Yueda Kia]])
+  | Pakistan: [[Karachi]] ([[Kia Lucky Motors]])
+  | Malaysia: [[Kulim]], [[Kedah]]
+([[Inokom]])
+  | Russia: [[Kaliningrad]] ([[Avtotor]])
+  | Vietnam: [[Chu Lai]] ([[List of Kia design and manufacturing facilities#Chu Lai Plant|THACO Kia]])<ref>{{Cite web |last=VCCorp.vn |title=Ảnh thực tế Kia Sportage 2022 tại Việt Nam: Giá chốt từ 899 triệu đồng, 8 phiên bản, lắp ráp trong nước, đắt hơn Hyundai Tucson |trans-title=Actual photo of Kia Sportage 2022 in Vietnam: The price starts from 899 million VND, 8 versions, assembled domestically, more expensive than Hyundai Tucson |url=https://autopro.com.vn/anh-thuc-te-kia-sportage-2022-tai-viet-nam-gia-chot-tu-899-trieu-dong-8-phien-ban-lap-rap-trong-nuoc-dat-hon-hyundai-tucson-20220610232100527.chn |access-date=2022-06-16 |website=autopro.com.vn |language=vi}}</ref>
+  | Bangladesh: [[Sreepur Upazila, Gazipur]] ([[Meghna Group]])<ref>{{Cite web |last=Chakma |first=Jagaran |date=2024-09-23 |title=Assembled by Meghna, three brand new KIA SUVs hit the road |url=https://www.thedailystar.net/business/economy/news/assembled-meghna-three-brand-new-kia-suvs-hit-the-road-3709746 |access-date=2024-09-25 |website=The Daily Star |language=en}}</ref>
+  }}
+| designer = Gregory Guillaume<br>Jochen Paesen
+| layout = {{ubl
+  | [[Front-engine, front-wheel-drive]]
+  | [[Front-engine, all-wheel drive]]
+  }}
+| platform = [[Hyundai-Kia N platforms|Hyundai-Kia N3]]<ref>{{Cite web|title=Kia presents all-new Sportage, the ultimate urban SUV|url=https://news.hyundaimotorgroup.com/MediaCenter/News/Press-Releases/Kia-presents-all-new-Sportage-the-ultimate-urban-SUV|access-date=2021-07-06|website=news.hyundaimotorgroup.com|language=ko|archive-date=2021-07-06|archive-url=https://web.archive.org/web/20210706013220/https://news.hyundaimotorgroup.com/MediaCenter/News/Press-Releases/Kia-presents-all-new-Sportage-the-ultimate-urban-SUV|url-status=dead}}</ref>
+| related = [[Hyundai Tucson#NX4|Hyundai Tucson (NX4)]]<br/>[[Hyundai Santa Cruz]]<br/>[[Hyundai Mufasa]]<br>[[Hyundai Santa Fe#TM|Hyundai Santa Fe (TM)]]<br>[[Hyundai Santa Fe#MX5|Hyundai Santa Fe (MX5)]]<br>[[Kia Sorento#MQ4|Kia Sorento (MQ4)]]
+| engine = {{Plainlist|
+*'''[[Petrol engine|Petrol]]:'''
+*1.6 L [[Hyundai Smartstream engine#G4FP|''Smartstream G1.6'']] [[Turbocharger|T]]-[[Gasoline direct injection|GDi]] [[Straight-four engine|I4]] 
+*2.0 L [[Hyundai Smartstream engine#G4NM|''Smartstream G2.0'']] [[Multi-point injection|MPi]] I4
+*2.0&nbsp;L ''[[Hyundai Smartstream engine#G4NN|Smartstream G2.0]]'' [[Turbocharger|T]]-[[Gasoline direct injection|GDi]] [[Straight-four engine|I4]]
+*2.5 L [[Hyundai Smartstream engine#G4KN|''Smartstream G2.5'']] GDi I4
+*'''[[Petrol engine|Petrol]] [[Hybrid electric vehicle|hybrid]]:'''
+*1.6 L [[Hyundai Smartstream engine#G4FT|''Smartstream G1.6'']] T-GDi 48V I4
+*1.6 L [[Hyundai Smartstream engine#G4FT|''Smartstream G1.6'']] T-GDi HEV I4
+*'''[[Petrol engine|Petrol]] [[plug-in hybrid]]:'''
+*1.6 L [[Hyundai Smartstream engine#G4FT|''Smartstream G1.6'']] T-GDi PHEV I4
+*'''[[Autogas|LPG]]:'''
+*2.0 L [[Hyundai Smartstream engine#L4NB|''Smartstream L2.0'']] LPi I4
+*'''[[Diesel engine|Diesel]]:'''
+*1.6 L [[Hyundai Smartstream engine#D4FE|''Smartstream D1.6'']] [[Common rail|CRDi]] I4
+*2.0 L [[Hyundai Smartstream engine#D4HD|''Smartstream D2.0'']] CRDi I4
+*'''[[Diesel engine|Diesel]] [[Hybrid electric vehicle|hybrid]]:'''
+*1.6 L [[Hyundai Smartstream engine#D4FE|''Smartstream D1.6'']] [[Common rail|CRDi]] 48V I4
+}}
+| motor = {{ubl
+  | Mild-Hybrid Starter-Generator (MHSG) (EcoDynamics+)
+  | {{convert|44.7|kW|PS hp|abbr=on}} permanent magnet electric motor (FHEV)
+  | {{convert|66.9|kW|PS hp|abbr=on}} permanent magnet traction electric motor (PHEV)
+  }}
+| transmission = 6-speed [[Manual transmission|manual]]<br />6-speed [[automatic transmission|automatic]]<br />7-speed [[Dual-clutch transmission|DCT]]<br />8-speed automatic
+| drivetrain = {{ubl
+  | [[Mild hybrid|EcoDynamics+ MHEV]]
+  | [[Hybrid Electric Vehicle|Full Hybrid Electric Vehicle (FHEV)]]
+  | [[PHEV]] (Sportage PHEV)
+  }}
+| battery = {{ubl
+  | 0.44 kWh 48-volt lithium-ion battery (MHEV)
+  | 1.49 kWh 270-volt [[Lithium polymer battery|Lithium-polymer (LiPo)]] (FHEV)
+  | 13.8 kWh 360-volt [[Lithium polymer battery|Lithium-polymer (LiPo)]] (PHEV)
+  }}
+| wheelbase = {{convert|2680|mm|in|1|abbr=on}} (SWB)<br />{{convert|2755|mm|in|1|abbr=on}} (LWB)
+| length = {{convert|4515|mm|in|1|abbr=on}} (SWB)<br />{{convert|4660|mm|in|1|abbr=on}} (LWB)
+| width = {{convert|1865|mm|in|1|abbr=on}}
+| height = {{convert|1650-1660|mm|in|1|abbr=on}}
+| weight = {{convert|1525|-|1615|kg|lb|abbr=on}} (1.6T)<br />{{convert|1615|-|1715|kg|lb|abbr=on}} (2.0D)
+}}
+The fifth-generation Sportage was unveiled on 8 June 2021,<ref>{{Cite web|title=2022 Kia Sportage Full Design Reveals Sharp Looks, Two-Tone Cabin|url=https://www.motor1.com/news/512590/2022-kia-sportage-design-reveal/|access-date=2021-06-08|website=Motor1.com|language=en}}</ref><ref>{{Cite news|title=All-new Kia Sportage unveiled|work=Motoring|url=https://www.motoring.com.au/all-new-kia-sportage-unveiled-130365/|access-date=June 8, 2021}}</ref> with specifications revealed in July 2021.<ref>{{Cite web|date=2021-07-06|title=New Kia Sportage detailed|url=https://www.motoring.com.au/new-kia-sportage-detailed-130841/|access-date=2021-07-06|website=motoring.com.au|language=en-AU}}</ref> Based on the brand’s latest [[Hyundai-Kia N platforms|N3 platform]], Kia developed two versions of the Sportage with different body length and wheelbase depending on the market.<ref>{{Cite web|last1=Anderson |first1=Brad |date=2021-07-06|title=2023 Kia Sportage Gets 1.6-Liter Turbo And 2.0-Liter Diesel At Launch, Hybrid And PHEV Coming Soon|url=https://www.carscoops.com/2021/07/2023-kia-sportage-gets-1-6-liter-turbo-and-2-0-liter-diesel-at-launch-hybrid-and-phev-coming-soon/|access-date=2021-07-06|website=Carscoops|language=en-US}}</ref>
+
+The model is equipped with a Terrain Mode that automatically adjusts various settings depending on conditions, including snow, mud, and sand. It also features electric control suspension (ECS) on some models that provides continuous damping control in real-time. Hybrid and plug-in hybrid models will also feature an E-Handling system. lt is also equipped with a more compact [[shift-by-wire]] [[transmission dial]] for the automatic model.
+
+The vehicle has also been equipped with updated safety systems such as autonomous emergency braking (AEB), navigation-augmented adaptive cruise control, lane centering assist and advanced blind-spot collision-avoidance assistance system.<ref>{{Cite news|title=New 2022 Kia Sportage revealed: price, specs and release date|work= Carwow |url=https://www.carwow.co.uk/kia/sportage/news/5307/new-kia-sportage-suv-price-specs-release-date#gref|access-date=June 8, 2021}}</ref>
+
+For the long-wheelbase model (LWB), Kia claims the fifth-generation Sportage received an increased {{convert|80|mm|in|1|abbr=on}} of legroom and {{convert|7|mm|in|1|abbr=on}} of headroom, with overall dimensions at {{convert|1050|mm|in|1|abbr=on}} and {{convert|1000|mm|in|1|abbr=on}} respectively.<ref>{{Cite web |last=Margeit |first=Rob |date=2021-11-11 |title=2022 Kia Sportage review: Australian launch |url=https://www.drive.com.au/reviews/2022-kia-sportage-review-australian-launch/ |access-date=2022-09-05 |website=Drive |language=en-AU}}</ref> 
+
+<gallery widths="200" heights="145">
+File:2022 Kia Sportage GT-Line ISG HEV Automatic 1.6 Rear.jpg|Rear view (SWB)
+File:Kia Sportage Gravity NQ5 Snow White Pearl (2) (cropped).jpg|Rear view (LWB)
+File:Kia Sportage Plug-in-Hybrid (NQ5) IAA 2021 1X7A0114.jpg|Interior
+</gallery>
+
+=== 2024 facelift ===
+Kia released the facelift model of the fifth-generation Sportage on 5 November 2024 for the 2026 model year.<ref>{{Cite web |last=Pappas |first=Thanos |date=2024-11-05 |title=2026 Kia Sportage Brings Sharper Looks, Swaps DCT For 8-Speed Auto |url=https://www.carscoops.com/2024/11/2026-kia-sportage-teases-its-sharp-leds-ahead-of-november-debut/ |access-date=2024-11-05 |website=Carscoops |language=en}}</ref> Changes includes an updated front fascia with new headlights (replacing the prior boomerang headlights) and updated front bumper design, new LED graphics for the taillights, new exterior colours and new alloy wheel designs. Inside, there is a new 2-spoke design steering wheel, a new curved digital cockpit houses the digital instrument cluster and 12.3-inch touchscreen infotainment system, new air-con vents and new interior features. Other changes are an improved dampening system on the front axle, additional sound-absorbing materials, and the 7-speed dual-clutch automatic used for 1.6 T-GDi turbocharged petrol engine was replaced with the 8-speed automatic.<ref>{{Cite web |last=Padeanu |first=Adrian |date=2024-11-05 |title=The New Kia Sportage Has a Baby Mode for Smoother Trips |url=https://www.motor1.com/news/739822/kia-sportage-facelift-details/ |access-date=2024-11-05 |website=Motor1.com |language=en}}</ref>
+<gallery widths="200" heights="145">
+File:2025 Kia Sportage SX front.jpg|2024 facelift (LWB)
+File:2025 Kia Sportage SX rear.jpg|Rear view (LWB)
+File:2025 Kia Sportage (NQ5) Automesse Ludwigsburg 2025 DSC 2539.jpg|Rear view (SWB)
+File:Kia Sportage Signature NQ5 PE Black (1).jpg|Interior
+</gallery>
+
+=== Markets ===
+
+==== Asia ====
+
+===== Malaysia =====
+The fifth-generation Sportage was launched in Malaysia on 4 December 2024. Locally assembled at the [[Inokom|Inokom plant]] in [[Kulim District|Kulim]], [[Kedah]], it is available with four variants: 2.0G 2WD, 2.0G 2WD High, 1.6T 2WD High and 1.6T AWD High. Two powertrains were available: a 1.6-litre T-GDi turbocharged petrol and a 2.0-litre MPi petrol.<ref>{{Cite web |last=Lye |first=Gerard |date=2024-12-04 |title=2025 Kia Sportage CKD launched in Malaysia – four variants; 2.0L NA, 1.6L turbo; from RM147k-RM187k |url=https://paultan.org/2024/12/04/2025-kia-sportage-ckd-now-in-malaysia/ |access-date=2026-04-11 |website=Paul Tan's Automotive News |language=en-US}}</ref>
+
+=====Pakistan=====
+The fifth-generation Sportage was launched in Pakistan in 29 January 2025 in long-wheelbase version marketed as the Sportage L. Three variants are available: Alpha, FWD and 1.6 HEV. The base Alpha and FWD variants comes with a 2.0-litre MPi petrol while the top HEV variant comes with a 1.6-litre T-GDi hybrid shared with the Tucson. Unlike the previous model marketed in Pakistan, all models are front-wheel drive only.<ref>{{Cite web |last=Faruq |first=Omar |date=2025-01-29 |title=New Kia Sportage L Unveiled in Pakistan - Features & Specifications |url=https://www.pakwheels.com/blog/new-kia-sportage-l-unveiled-in-pakistan-features-specifications/ |access-date=2026-06-30 |website=PakWheels Blog |language=en-US}}</ref>
+
+===== Philippines =====
+The fifth-generation Sportage was launched in the Philippines on 24 July 2026, with two trim levels: EX and SX. Both variants are powered by the 1.6-litre T-GDi hybrid engine paired to a 6-speed automatic.<ref>{{cite news|url=https://www.topgear.com.ph/features/feature-articles/kia-sportage-2027-ph-specs-prices-features-a2578-20260724-lfrm|title=Specs, prices, features: Everything you need to know about the 2027 Kia Sportage|first=Sharleen|last=Banzon|work=Top Gear|location=Philippines|date=2026-07-24|access-date=2026-07-24|language=en-US}}</ref>
+
+===== Taiwan =====
+The fifth-generation Sportage was launched in Taiwan on 8 June 2022, with three trim levels: Trendy, Apex and X-Line. All variants are powered by the 1.6-litre T-GDi turbocharged petrol paired with a 7-speed DCT, and all-wheel drive comes standard on the X-Line trim.<ref>{{Cite web |last=旭傳科技股份有限公司 |date=2022-06-08 |title=維持與預售價相同、114.9萬起三車型設定，Kia大改款Sportage國內發表 |trans-title=Maintaining the same pre-sale price and a starting price of 1.149 million yuan with three models, the redesigned Kia Sportage was launched in China. |url=https://news.u-car.com.tw/news/article/70821 |access-date=2026-01-10 |website=U-CAR汽車網站 |language=ZH-tw}}</ref> In July 2024, the Sportage 30th Anniversary Edition model was made available limited to 200 units.<ref>{{Cite web |last=旭傳科技股份有限公司 |date=2024-07-10 |title=售價136.9萬元、限量200輛，Kia Sportage 30th Anniversary Edition國內發表 |trans-title=Priced at 1.369 million yuan and limited to 200 units, the Kia Sportage 30th Anniversary Edition was launched in China. |url=https://news.u-car.com.tw/news/article/78785 |access-date=2026-01-10 |website=U-CAR汽車網站 |language=ZH-tw}}</ref> In October 2024, the X-Line 2WD variant was added to the line-up and the former X-Line variant equipped with all-wheel drive became the X-Line 4WD.<ref>{{Cite web |last=旭傳科技股份有限公司 |date=2024-10-15 |title=售價133.9萬元，新年式Kia Sportage車系增X-Line 2WD車型 |trans-title=Priced at 1.339 million yuan, the new Kia Sportage series adds an X-Line 2WD model. |url=https://news.u-car.com.tw/news/article/80677 |access-date=2026-01-10 |website=U-CAR汽車網站 |language=ZH-tw}}</ref> In May 2025, the Sportage Adventure Edition based on the X-Line 4WD variant was made available in limited quantities.<ref>{{Cite web |last=旭傳科技股份有限公司 |date=2025-05-07 |title=售價138.9萬元、搭載專屬套件，Kia推出Sportage Adventure Edition特式車款 |trans-title=Priced at NT$1.389 million and equipped with exclusive kits, Kia launches the Sportage Adventure Edition special edition motorcycle. |url=https://news.u-car.com.tw/news/article/84477 |access-date=2026-01-10 |website=U-CAR汽車網站 |language=ZH-tw}}</ref>
+
+The facelifted Sportage was released in Taiwan in May 2026, with four trim levels: Turbo-Hybrid Trendy, Turbo-Hybrid Apex, Turbo-Hybrid Signature and X-Line 4WD.<ref>{{Cite web |last=旭傳科技股份有限公司 |date=2026-05-06 |title=導入全新渦輪油電動力，綜效235匹，正式售價119.9萬起，Kia小改款Sportage國內發表 |trans-title=Introducing a brand-new turbocharged hybrid powertrain with a combined output of 235 horsepower, the Kia Sportage facelift has been launched in China with a starting price of 1.199 million yuan. |url=https://news.u-car.com.tw/news/article/87580 |access-date=2026-05-16 |website=U-CAR汽車網站 |language=ZH-tw}}</ref>
+
+===== Vietnam =====
+The fifth-generation Sportage was launched in Vietnam on 10 June 2022, in four trim levels: Luxury, Premium, Signature and Signature X-Line. Three powertrains were available: a 1.6-litre T-GDi turbocharged petrol, a 2.0-litre MPi petrol and a 2.0-litre CRDi turbocharged petrol, all-wheel drive is standard on the 1.6-litre T-GDi turbocharged petrol while the latter two powertrains comes standard with front-wheel drive.<ref>{{Cite web |last=Khôi |first=Đức |date=2022-06-11 |title=Ảnh thực tế Kia Sportage 2022 tại Việt Nam: Giá chốt từ 899 triệu đồng, 8 phiên bản, lắp ráp trong nước, đắt hơn Hyundai Tucson |trans-title=Actual photos of Kia Sportage 2022 in Vietnam: Price starts from 899 million VND, 8 versions, domestically assembled, more expensive than Hyundai Tucson |url=https://autopro.com.vn/anh-thuc-te-kia-sportage-2022-tai-viet-nam-gia-chot-tu-899-trieu-dong-8-phien-ban-lap-rap-trong-nuoc-dat-hon-hyundai-tucson-20220610232100527.chn |access-date=2024-06-14 |website=AutoPro |language=vi}}</ref> 
+
+The facelifted Sportage was launched in Vietnam on 10 June 2026, with four trim levels: Deluxe, Luxury, Premium and Signature. For powertrains, the Deluxe and Luxury trims are equipped with 2.0-litre MPi petrol, while the Premium and Signature trims are equipped with the 1.6-litre T-GDi Hybrid turbocharged petrol hybrid, and all-wheel drive optional on the Signature trim.<ref>{{Cite web |last=Phúc |first=Vĩnh |date=2026-06-10 |title=Kia Sportage 2026 chốt giá từ 769 triệu tại Việt Nam, thấp hơn đời cũ, 2 tùy chọn động cơ |trans-title=The 2026 Kia Sportage is priced starting at 769 million VND in Vietnam, lower than the previous generation, with two engine options. |url=https://autopro.com.vn/kia-sportage-2026-chot-gia-tu-769-trieu-tai-viet-nam-thap-hon-doi-cu-2-tuy-chon-dong-co-177260610160335339.chn |access-date=2026-07-10 |website=AutoPro |language=vi}}</ref>
+
+==== Europe ====
+The short-wheelbase, European-spec fifth-generation Sportage was announced in September 2021.<ref>{{Cite web |last1=Bell |first1=Sebastien |date=2021-09-01 |title=2022 Kia Sportage Debuts In European Spec With A Shorter Body, Hybrid, PHEV And Diesel Powertrains |url=https://www.carscoops.com/2021/09/2022-kia-sportage-debuts-in-european-spec-with-a-shorter-body-and-a-hybrid-powertrain/ |access-date=2021-09-01 |website=Carscoops |language=en-US}}</ref> It is shorter in length by {{convert|135|mm|in|1|abbr=on}}, and shorter in wheelbase by {{convert|75|mm|in|1|abbr=on}} compared to the international model. Other differences include the deletion of a window on the rear quarter panel, and a modified front fascia.<ref>{{Cite web |title=2022 Kia Sportage Makes Euro Debut With Familiar Look, Shorter Wheelbase |url=https://www.motor1.com/news/530188/2022-kia-sportage-euro-debut/ |access-date=2021-09-01 |website=Motor1.com |language=en}}</ref>
+
+For the European market, Kia offers several range of drivetrains that includes [[plug-in hybrid]], [[Hybrid electric vehicle|hybrid]], [[mild hybrid]], and diesel engine. The PHEV version features a 1.6-litre four-cylinder T-GDi engine and a 66.9&nbsp;kW [[Permanent magnet motor|permanent magnet traction electric motor]] with a 13.8&nbsp;kWh [[lithium-ion]] battery. The whole system produces {{cvt|261|hp|PS kW|0|abbr=on}}. The hybrid model with same T-GDi engine and a 44.2&nbsp;kW electric motor paired with a 1.49&nbsp;kWh battery and produces {{cvt|226|hp|PS kW|0|abbr=on}}.
+
+The mild-hybrid model also uses the 1.6-litre T-GDi engine, which produces either {{cvt|147|hp|PS kW|0|abbr=on}} or {{cvt|177|hp|PS kW|0|abbr=on}}. The 1.6-litre four-cylinder diesel engine is available with an option of {{cvt|113|hp|PS kW|0|abbr=on}} or {{cvt|134|hp|PS kW|0|abbr=on}} of power output. A 7-speed dual-clutch transmission is available for the 1.6-litre while a 6-speed manual transmission is standard for all variants. All European models are equipped with [[Start-stop system|Stop-and-Go]] technology.<ref>{{Cite web |title=New 2022 Kia Sportage SUV: European version revealed in full |url=https://www.autoexpress.co.uk/kia/sportage/353700/new-2022-kia-sportage-suv-european-version-revealed-full |access-date=2021-09-01 |website=Auto Express |language=en |archive-date=2021-09-01 |archive-url=https://web.archive.org/web/20210901101129/https://www.autoexpress.co.uk/kia/sportage/353700/new-2022-kia-sportage-suv-european-version-revealed-full |url-status=dead }}</ref>
+
+==== Latin America ====
+
+===== Argentina =====
+The fifth-generation Sportage was launched in Argentina on 7 November 2023, with two variants: EX 2WD and X Line 4WD, both variants are powered by the 1.6-litre T-GDi turbocharged petrol paired with a 7-speed DCT.<ref>{{Cite news |last=Calaza |first=Hernando |date=2023-11-07 |title=Nueva KIA Sportage, lanzamiento y precios en Argentina |trans-title=New KIA Sportage, launch and prices in Argentina |url=https://noticias.autocosmos.com.ar/2023/11/07/nueva-kia-sportage-lanzamiento-y-precios-en-argentina |archive-url=https://web.archive.org/web/20250521072908/https://noticias.autocosmos.com.ar/2023/11/07/nueva-kia-sportage-lanzamiento-y-precios-en-argentina |archive-date=2025-05-21 |access-date=2026-09-16 |work=Autocosmos |language=es-AR}}</ref>
+
+The facelifted Sportage was launched in Argentina on 20 August 2025, with two variants: EX 2WD and X Line 4WD. For powertrains, the EX 2WD variant use the 1.6-litre T-GDi turbocharged petrol and the X Line 4WD variant use the 2.0-litre MPi petrol.<ref>{{Cite news |last=Gaona |first=Juan Ignacio |date=2025-08-20 |title=El Kia Sportage la renovación ya tiene precios en Argentina |trans-title=The updated Kia Sportage now has pricing in Argentina |url=https://noticias.autocosmos.com.ar/2025/08/20/el-kia-sportage-la-renovacion-ya-tiene-precios-en-argentina |archive-url=https://web.archive.org/web/20250911030905/https://noticias.autocosmos.com.ar/2025/08/20/el-kia-sportage-la-renovacion-ya-tiene-precios-en-argentina |archive-date=2025-09-11 |access-date=2026-09-16 |work=Autocosmos |language=es-AR}}</ref>
+
+===== Brazil =====
+The fifth-generation Sportage in the short-wheelbase version was launched in Brazil on 1 July 2022, with two trim levels: EX and EX Prestige, it is powered by a 1.6 T-GDi 48V turbocharged petrol mild hybrid.<ref>{{Cite web |last=Paixão |first=André |date=2022-07-01 |title=Kia Sportage 2023 chega ao Brasil em duas versões e mais caro do que Jeep Compass |trans-title=Kia Sportage 2023 arrives in Brazil in two versions and more expensive than Jeep Compass |url=https://autoesporte.globo.com/lancamentos/noticia/2022/07/kia-sportage-2023-chega-ao-brasil-em-duas-versoes-e-mais-caro-do-que-jeep-compass.ghtml |access-date=2024-06-14 |website=autoesporte |language=pt-br}}</ref>
+
+The facelifted Sportage was launched in Brazil on 10 November 2025, in the sole EX Prestige variant powered by the 1.6 T-GDi 48V turbocharged petrol mild hybrid.<ref>{{Cite web |last=Rodrigues |first=Gabriely |date=2025-11-10 |title=Kia Sportage 2026 entra em pré-venda no Brasil com novo visual; veja preço |trans-title=The 2026 Kia Sportage goes on pre-sale in Brazil with a new look; see the price. |url=https://autoesporte.globo.com/carros/lancamentos-de-carros/noticia/2025/11/kia-sportage-2026-pre-venda-brasil.ghtml |access-date=2026-09-16 |website=autoesporte |language=pt-br}}</ref>
+
+===== Mexico =====
+The fifth-generation Sportage was launched in Mexico on 14 March 2023, in three trim levels: EX, EX Pack and SXL. Two powertrains are available: 2.0-litre MPi petrol and a 2.5-litre GDi petrol.<ref>{{Cite web |last=Juárez |first=Mau |date=2023-03-13 |title=El KIA Sportage 2023 ya tiene precio en México: más grande y mejor tecnología |trans-title=The 2023 KIA Sportage is now priced in Mexico: bigger and better technology |url=https://www.motorpasion.com.mx/industria/kia-sportage-2023-precios-versiones-equipamiento-mexico |access-date=2024-06-14 |website=Motorpasión México |language=es}}</ref> In February 2024, the Hybrid version based on the SXL trim was added to the range.<ref>{{Cite web |last=Trujillo |first=Estefanía |date=2024-02-29 |title=Kia Sportage Híbrida 2024 ya tiene precio en México: misma cara, mejor rendimiento de combustible |trans-title=The 2024 Kia Sportage Hybrid is now priced in Mexico: same price, better fuel efficiency. |url=https://www.motorpasion.com.mx/industria/kia-sportage-hibrida-llega-a-mexico |access-date=2024-06-14 |website=Motorpasión México |language=es}}</ref>
+
+The facelifted Sportage was released in Mexico in May 2025, with the new X-Line trim for the Hybrid version.<ref>{{Cite web |last=García |first=Gerardo |date=2025-05-23 |title=El Kia Sportage 2026 estrena rediseño en México: más estilo y mejor equipamiento para el SUV estrella de los coreanos. Este es su precio |trans-title=The 2026 Kia Sportage debuts a redesign in Mexico: more style and better equipment for the Korean brand's flagship SUV. Here's its price. |url=https://www.motorpasion.com.mx/industria/kia-sportage-2026-precio-mexico |access-date=2025-05-27 |website=Motorpasión México |language=es}}</ref>
+
+In August 2026, the Sportage was updated for the 2027 model year which saw equipment changes, the introduction of the 1.6-litre T-GDi turbocharged petrol for the SX and X Line trims, and an updated trim structure. The 2027 model year Sportage is available in EX, SX and X Line trims for the petrol models, while the Hybrid models is available in EX Pack and X Line trims.<ref>{{Cite web |last=Brugada |first=Alonso |date=2026-09-02 |title=La Kia Sportage 2027 llega con nuevo motor turbo: así queda su gama y precio en México |trans-title=The 2027 Kia Sportage arrives with a new turbo engine: here's how its range and price look in Mexico |url=https://www.motorpasion.com.mx/industria/kia-sportage-2027-estrena-motor-mexico-mejora-equipamiento-este-su-precio |access-date=2026-09-16 |website=Motorpasión México |language=es}}</ref>
+
+==== North America ====
+The long-wheelbase, fifth-generation Sportage for United States and Canada was revealed in October 2021 as a 2023 model year.<ref>{{Cite web |last=Padeanu |first=Adrian |date=2021-07-06 |title=2022 Kia Sportage Technical Specifications And Features Detailed |url=https://www.motor1.com/news/518343/2022-kia-sportage-specs-engines/ |access-date=2021-07-06 |website=Motor1.com |language=en}}</ref> It is locally produced in [[West Point, Georgia]] instead of imported from [[South Korea]].<ref>{{Cite web |last=Bruce |first=Chris |date=2022-02-03 |title=2023 Kia Sportage Revealed With New Design, Rugged X-Pro Trim |url=https://www.motor1.com/news/543604/2023-kia-sportage-debut/ |access-date=2021-10-28 |website=Motor1.com |language=en}}</ref> The hybrid version is equipped with the [[Hyundai Gamma engine|T-GDi]] engine and a 44.2&nbsp;kW [[electric motor]] combined with a 1.49 kWh battery that also delivers {{cvt|226|hp|PS kW|0|abbr=on}}. It has an estimated range of {{convert|500|mi|km|abbr=on}} and can be optioned with [[front-wheel drive]] or [[all-wheel drive]] with [[Differential (mechanical device)|central differential lock]].<ref>{{Cite web |last=Bonilla |first=Darwin |date=November 23, 2021 |title=Kia Sportage PHEV 2023: Así es su nueva variante híbrida para América |url=https://www.deagenciapanama.com/kia-sportage-hibrido-lanzamiento-en-eua/}}</ref> It is available in seven trim levels in the US: LX, EX, X-Line, SX, SX Prestige, X-Pro and X-Pro Prestige,<ref>{{Cite web |last=Alaniz |first=Anthony |date=2022-02-25 |title=2023 Kia Sportage Pricing Starts at $27,205, AWD Is $1,800 Extra |url=https://www.motor1.com/news/570002/2023-kia-sportage-pricing-cost/ |access-date=2025-05-09 |website=Motor1.com |language=en}}</ref> while in Canada, it is available in five trim levels: LX, X-Line, EX, EX Premium and X-Line Limited.<ref>{{Cite press release |date=2022-03-03 |title=All-new 2023 Kia Sportage rewrites the rules of SUV design, arriving this Spring |url=https://www.globenewswire.com/news-release/2022/03/03/2396237/0/en/All-new-2023-Kia-Sportage-rewrites-the-rules-of-SUV-design-arriving-this-Spring.html |access-date=2025-05-09 |website=GlobeNewswire News Room |language=en-us}}</ref>
+
+The facelifted Sportage was released in North America in May 2025.<ref>{{Cite web |last=Smith |first=Christopher |date=2025-05-07 |title=The 2026 Kia Sportage Is Surprisingly Cheap |url=https://www.motor1.com/news/758904/2026-kia-sportage-price/ |access-date=2025-05-09 |website=Motor1.com |language=en}}</ref>
+
+==== Oceania ====
+
+===== Australia =====
+The fifth-generation Sportage was launched in Australia on 4 November 2021, with four trim levels: S, SX, SX+ and GT Line. Four powertrains were available: a 1.6-litre T-GDi turbocharged petrol with a 7 speed DCT (AWD), a 2.0-litre MPi petrol with either a 6 speed manual or 6 speed auto (FWD), and a 2.0-litre CRDi turbocharged diesel with an 8 speed auto (AWD).<ref>{{Cite web |last=Stopford |first=William |date=2021-11-04 |title=2022 Kia Sportage price and specs |url=https://www.carexpert.com.au/car-news/2022-kia-sportage-price-and-specs |access-date=2024-06-14 |website=CarExpert |language=en}}</ref> In March 2024, the FWD Hybrid version was added to the range for the SX and GT Line trim levels.<ref>{{Cite web |last=Stopford |first=William |date=2024-03-11 |title=2024 Kia Sportage Hybrid price and specs |url=https://www.carexpert.com.au/car-news/2024-kia-sportage-hybrid-price-and-specs |access-date=2024-06-14 |website=CarExpert |language=en}}</ref>
+
+The facelifted Sportage was released in Australia in May 2025, with manual variants being discontinued and the all-wheel drive option became available for the Hybrid version. The 7-speed DCT on 1.6 T-GDi was replaced with a 8-speed automatic.<ref>{{Cite web |last=Nguyen |first=Tung |date=2025-05-29 |title=2026 Kia Sportage price and specs: Added equipment but increased cost for popular family SUV |url=https://www.drive.com.au/news/2026-kia-sportage-price-and-specs-added-equipment-but-increased-cost-for-popular-family-suv/ |access-date=2025-05-30 |website=Drive |language=en}}</ref>
+
+===== New Zealand =====
+The fifth-generation Sportage was released in New Zealand on 4 November 2021 with sales commenced in January 2022. At launch, four trim levels were available: LX, LX+, Deluxe and X-Line. Three powertrains were available: a 1.6-litre T-GDi turbocharged petrol (AWD), a 2.0-litre MPi petrol (FWD) marketed as the 'Urban{{'}} and a 2.0-litre CRDi turbocharged diesel (AWD).<ref>{{Cite web |last=Bijoux |first=Nile |date=2021-11-03 |title=Kia confirms new Sportage pricing |url=https://www.stuff.co.nz/motoring/126859578/kia-confirms-new-sportage-pricing |access-date=2024-06-14 |website=Stuff Motoring}}</ref><ref>{{Cite web |date=2021-11-04 |title=Kia NZ reveals details of all-new Sportage range {{!}} Giltrap Group |url=https://www.newmarket.giltrap.com/2021/november/kia-nz-reveals-details-of-all-new-sportage-range/ |access-date=2024-06-14 |website=www.newmarket.giltrap.com |language=en}}</ref>
+
+In January 2024, the Hybrid version was added to the range with two variants available.<ref>{{Cite web |last=Buchan |first=Grace |date=2024-01-30 |title=Kia Sportage Hybrid Specs and Price Released |url=https://www.milesgroup.co.nz/news/kia-news/kia-sportage-hybrid-specs/ |access-date=2024-06-14 |website=Miles Group |language=en-NZ}}</ref>
+
+==== South Africa ====
+The fifth-generation Sportage in the short-wheelbase version was launched in South Africa on 15 September 2022, with five trim levels: LX, EX, GT Line, GT Line Plus and GT Line S. All variants are powered by a 1.6-litre T-GDi turbocharged petrol engine.<ref>{{Cite news |last=Taylor |first=Michael |date=2022-09-15 |title=New Kia Sportage launched in South Africa – Pricing and specifications |url=https://topauto.co.za/news/57090/new-kia-sportage-launched-in-south-africa-pricing-and-specifications/ |work=TopAuto}}</ref>
+
+In May 2023, the 1.6-litre CRDi turbo-diesel engine was added for the LX, EX and GT Line Plus trim levels.<ref>{{Cite news |last=Du Toit |first=Albert |date=2023-05-02 |title=Kia launches turbo-diesel Sportage in South Africa – The details |url=https://topauto.co.za/news/74890/kia-launches-turbo-diesel-sportage-in-south-africa-the-details/ |work=TopAuto}}</ref>
+
+In November 2023, the Sportage range was updated which saw the Advanced Driver Assistance Systems (ADAS) safety package became standard on all variants. The 1.6-litre T-GDi petrol option was dropped for the LX and EX trim levels.<ref>{{Cite news |last=Du Toit |first=Albert |date=2023-11-24 |title=New entry-level Kia Sportage in South Africa – What you get for R638,000 |url=https://topauto.co.za/features/92273/new-entry-level-kia-sportage-in-south-africa-what-you-get-for-r638000/ |work=TopAuto}}</ref>{{clear}}
+
+=== Powertrain ===
+{| class="wikitable collapsible" style="text-align:left; font-size:90%;"
+|+Specs
+|-
+! Model
+! Years
+! Engine
+! width="10%" | Transmissions
+! Power
+! Torque
+! 0–100&nbsp;km/h<br />(0-62&nbsp;mph)<br />(Official)
+! Top speed
+|-
+! colspan="8" |Petrol engines
+|-
+|''Smartstream G1.6'' T-GDi
+|rowspan=5|2021–present
+|{{convert|1598|cc||abbr=on}} turbocharged I4
+| 7-speed DCT (dry)
+| {{convert|180|PS|kW hp|0|abbr=on}} @ 5,500&nbsp;rpm
+| {{convert|27|kgm|0|abbr=on}} @ 1,500–4,000&nbsp;rpm
+| 
+| 
+|-
+|rowspan=2|''Smartstream G2.0'' MPi
+|rowspan=2|{{convert|1,999|cc||abbr=on}} I4
+|6-speed manual
+|rowspan=2|{{convert|152|PS|kW hp|0|abbr=on}} @ 6,200&nbsp;rpm<br/ >{{convert|156|PS|kW hp|0|abbr=on}} @ 6,200&nbsp;rpm
+|rowspan=2|{{convert|19.6|kgm|0|abbr=on}} @ 4,500 rpm
+| 10.9s (FWD)<br />11.2s (AWD)
+| {{convert|183|km/h|mi/h|0|abbr=on}}
+|-
+| 6-speed automatic
+| 11.7s (FWD)<br />11.9s (AWD)
+| {{convert|180|km/h|mi/h|0|abbr=on}}
+|-
+|''Smartstream G2.0'' T-GDi
+|{{convert|1,975|cc||abbr=on}} I4
+|8-speed automatic
+|{{convert|236|PS|kW hp|0|abbr=on}} @ 6,000&nbsp;rpm
+|{{convert|36.0|kgm|0|abbr=on}} @ 1,500-4,000 rpm
+| 
+| {{convert|210|km/h|mi/h|0|abbr=on}}
+|-
+|''Smartstream G2.5'' GDi
+|{{convert|2,497|cc||abbr=on}} I4
+|8-speed automatic
+|{{convert|190|PS|kW hp|0|abbr=on}} @ 6,100&nbsp;rpm
+|{{convert|25|kgm|0|abbr=on}} @ 4,000 rpm
+| 9.4s
+| {{convert|197|km/h|mi/h|0|abbr=on}}
+|-
+! colspan="8" |Petrol hybrid
+|-
+|rowspan="2" |''Smartstream G1.6'' T-GDi [[Mild hybrid|48V]]
+|rowspan="4" |2021–present
+|rowspan="4" |{{convert|1598|cc||abbr=on}} turbocharged I4
+|6-speed manual
+|rowspan="2" |{{convert|150|PS|kW hp|0|abbr=on}} @ 5,500&nbsp;rpm
+|rowspan="2" |{{convert|25.5|kgm|0|abbr=on}} @ 1,500–4,000&nbsp;rpm
+| 10.3s
+|{{convert|182|km/h|mi/h|0|abbr=on}}
+|-
+| 7-speed DCT (dry)
+| 9.7s (FWD)<br />9.8s (AWD)
+|{{convert|188|km/h|mi/h|0|abbr=on}}
+|-
+| ''Smartstream G1.6'' T-GDi Hybrid
+| rowspan="2" |6-speed automatic
+| {{convert|230|PS|kW hp|0|abbr=on}} @ 5,500&nbsp;rpm
+| rowspan=2|{{convert|35.7|kgm|0|abbr=on}} @ 1,500–4,500&nbsp;rpm
+| 8.0s (FWD)<br /> 8.3s (AWD)
+| {{convert|193|km/h|mi/h|0|abbr=on}}
+|-
+| ''Smartstream G1.6'' T-GDi Plug-in Hybrid
+| {{convert|265|PS|kW hp|0|abbr=on}} @ 5,500&nbsp;rpm
+| 8.2s (AWD)
+|{{convert|192|km/h|mi/h|0|abbr=on}}
+|-
+! colspan="8" |LPG
+|-
+| ''Smartstream L2.0'' LPi
+| 2022–present
+| {{convert|1999|cc||abbr=on}} I4
+|6-speed automatic
+|{{convert|146|PS|kW hp|0|abbr=on}} @ 6,000&nbsp;rpm
+|{{convert|19.5|kgm|0|abbr=on}} @ 4,200&nbsp;rpm
+| 
+| 
+|-
+! colspan="8" |Diesel
+|-
+| rowspan="2" |''Smartstream D1.6'' CRDi
+| rowspan="3" |2021–present
+| rowspan="2" |{{convert|1598|cc||abbr=on}} turbocharged I4
+|6-speed manual
+|{{convert|115|PS|kW hp|0|abbr=on}} @ 4,000&nbsp;rpm
+|{{convert|28.6|kgm|0|abbr=on}} @ 1,500–2,750&nbsp;rpm
+| 12.1s
+| {{convert|175|km/h|mi/h|0|abbr=on}}
+|-
+|7-speed DCT (dry)
+|{{convert|136|PS|kW hp|0|abbr=on}} @ 4,000&nbsp;rpm
+|{{convert|32.6|kgm|0|abbr=on}} @ 2,000–2,250&nbsp;rpm
+| 11.4s (FWD)<br /> 11.6s (AWD)
+| {{convert|180|km/h|mi/h|0|abbr=on}}
+|-
+| ''Smartstream D2.0'' CRDi
+|{{convert|1998|cc||abbr=on}} turbocharged I4
+| 8-speed automatic
+| {{convert|186|PS|kW hp|0|abbr=on}} @ 4,000&nbsp;rpm
+| {{convert|42.5|kgm|0|abbr=on}} @ 2,000–2,750&nbsp;rpm
+| 
+| 
+|}
+
+===Safety===
+{| class="wikitable"
+|+
+|
+{{ANCAP
+|overall_stars=5
+|year=2022
+|reference_code=92c727
+|description=Kia Sportage all variants
+|adult_points=33.43
+|adult_percent=87
+|child_points=42.73
+|child_percent=87
+|pedestrian_points=36.10
+|pedestrian_percent=66
+|safety_points=11.90
+|safety_percent=74
+}}
+|{{Euro NCAP|year=2022|description=Kia Sportage|reference=https://cdn.euroncap.com/media/76412/euroncap-2022-kia-sportage-datasheet.pdf|reference_name=Kia Sportage 2022 Test Results|overall_stars=5|adult_points=33.4|child_points=42.5|adult_percent=87|child_percent=86|pedestrian_points=36.1|pedestrian_percent=66|safety_points=11.6|safety_percent=72}}
+|
+{| class="wikitable"
+|+[[Insurance Institute for Highway Safety|IIHS]] scores<ref>{{Cite web |title=2023 Kia Sportage 4-door SUV |url=https://www.iihs.org/ratings/vehicle/kia/sportage-4-door-suv/2023 |access-date=2024-06-14 |website=IIHS-HLDI crash testing and highway safety |language=en}}</ref>
+|-
+| Small overlap front (Driver) || colspan="2" style="color:white;background: green" |Good ||
+|-
+| Small overlap front (Passenger) || colspan="2" style="color:white;background: green" |Good ||
+|-
+| Moderate overlap front || colspan="2" style="color:white;background: green" |Good ||
+|-
+| Side (original test) || colspan="2" style="color:white;background: green" |Good ||
+|-
+| Roof strength || colspan="2" style="color:white;background: green" |Good ||
+|-
+| Head restraints and seats || colspan="2" style="color:white;background: green" |Good ||
+|-
+| Headlights
+| style="margin:0;padding:0" style="background: yellow" |Acceptable
+| style="margin:0;padding:0" style="background: red" |Poor
+| varies by trim/option
+|-
+| Front crash prevention: vehicle-to-vehicle || colspan="2" style="color:white;background: green" |Superior || optional
+|-
+| Front crash prevention: vehicle-to-vehicle || colspan="2" style="color:white;background: green" |Superior || standard
+|-
+| Front crash prevention: vehicle-to-pedestrian (Day) || colspan="2" style="color:white;background: green" |Superior || optional
+|-
+| Front crash prevention: vehicle-to-pedestrian (Day) || colspan="2" style="color:white;background: green" |Superior || standard
+|-
+| Child seat anchors (LATCH) ease of use || colspan="2" style="background: yellow" |Acceptable ||
+|}
+|}
+{{Latin NCAP |year=2022 |description=Kia Sportage + 6 Airbags |reference_code=175/kia-sportage-+-6-airbags |overall_stars=3 |adult_percent=82 |child_percent=72 |pedestrian_percent=48 |safety_percent=56 |adult_points=32.92 |child_points=35.07 |pedestrian_points=22.82 |safety_points=24.00 }}
+{{Latin NCAP |year=2025 |description=Kia Sportage + 6 Airbags |reference_code=209/kia-sportage-+-6-airbags |overall_stars=5 |adult_percent=90 |child_percent=92 |pedestrian_percent=71 |safety_percent=98 |adult_points=35.92 |child_points=45.00 |pedestrian_points=34.05 |safety_points=42.23 }}
+{{TNCAP
+| overall_stars = 2
+| year = 2026
+| reference_code = 0788a1cd-b789-4c52-aead-ff8b995a0b3e
+| description = Kia Sportage 'Apex'
+| adult_points = 27.931
+| adult_percent = 73
+| child_points = 25.371
+| child_percent = 51
+| pedestrian_points = 33.32
+| pedestrian_percent = 69
+| safety_points = 7.811
+| safety_percent = 52
+}}
+
+=== Awards ===
+In 2022, the Sportage won the 'Family SUV' and 'Full Hybrid' categories in the Scottish Car of the Year Awards.<ref>{{Cite web |date=December 2022 |title=New Honda Civic e:HEV is Scottish Car of the Year 2022 – and Kia grabs three awards |url=https://www.carsuk.net/new-honda-civic-ehev-is-scottish-car-of-the-year-2022-and-kia-grabs-three-awards/ |access-date=7 December 2023 |website=Cars UK}}</ref> In 2023, the Sportage was chosen as Car of the Year in Morocco.<ref>{{Cite web |date=9 January 2024 |title=L'AIVAM lance la cinquième édition du Car Of The Year Morocco |url=https://lematin.ma/automobile/laivam-lance-la-cinquieme-edition-du-car-of-the-year-morocco/208311 |access-date=11 January 2024 |website=Le Matin}}</ref><ref>{{Cite web |date=7 March 2023 |title=Tout savoir sur le Kia Sportage, élu voiture de l'année 2023 |url=https://lematin.ma/express/2023/savoir-kia-sportage-elu-voiture-lannee-2023/387429.html |access-date=11 January 2024 |website=Le Matin}}</ref><ref>{{Cite web |title=Car Of The Year Morocco 2023. Le Kia Sportage remporte le titre |url=https://www.challenge.ma/car-of-the-year-morocco-2023-le-kia-sportage-remporte-le-titre-256419/ |access-date=11 January 2024 |website=Challenge|date=3 March 2023 }}</ref>
+
+== Sales ==
+The Sportage was Kia's best selling model worldwide in 2016, overtaking the Rio.<ref name="sales2016">{{cite web|url=https://www.kianewscenter.com/News/kia-motors-posts-3.2--rise-in-2016-global-sales/s/bbbb5165-5178-4a22-b9ac-fbe29cf2d4f2|title=Kia Motors posts 3.2% rise in 2016 Global Sales|website=Kia Motors Global Media Center|date=6 January 2017 |publisher=Kia Motors}}</ref>
+
+{|class="wikitable"
+|-
+! rowspan=2| Calendar year
+! rowspan=2| US<ref>{{cite web|url=https://www.kiamedia.com/us/en/sales|title=News - Sales Data|website=Kia Media|publisher=Kia Motors}}</ref>
+! rowspan="2" |Canada<ref>{{Cite web |last=Sales |first=Kia Model |title=Kia Sportage Sales Figures |url=https://www.goodcarbadcar.net/kia-sportage-sales-figures/ |access-date=2024-03-18 |website=GCBC |language=en-US}}</ref>
+! rowspan="2" | Mexico<ref>{{Cite web|title=Venta al público y producción de vehículos ligeros por marca, modelo, segmento y país origen|url=https://www.inegi.org.mx/app/tabulados/pxwebv2/pxweb/es/RAIAVL/RAIAVL/RAIAVL_8_9.px/|access-date=2021-10-29|website=Instituto Nacional de Estadística, Geografía e Informática (INEGI)|language=es-MX}}</ref>
+! rowspan="2" | Brazil
+! rowspan=2| South Korea<ref>{{Cite web|url=https://worldwide.kia.com/int/company/ir/archive/sales-results|title = Sales Results; Kia Global Brand Site}}</ref>
+! rowspan=1 colspan=3| China
+! rowspan=2| Europe{{efn-lr|Europe: [[European Union|2020 EU 27]] + UK + Switzerland + Norway + Iceland}}<ref>{{Cite web|url=https://carsalesbase.com/europe-kia-sportage/|title=Kia Sportage European sales figures|date=29 January 2014|access-date=28 January 2021|archive-date=19 October 2021|archive-url=https://web.archive.org/web/20211019124010/https://carsalesbase.com/europe-kia-sportage/|url-status=dead}}</ref><ref>{{Cite web |last=Kia |title=Sales Results {{!}} IR Library {{!}} Kia Global Brand Site |url=https://worldwide.kia.com/int/company/ir/archive/sales-results |access-date=2025-03-01 |website=Kia |language=en}}</ref>
+! rowspan="2" |Turkey
+! rowspan="2" |Australia
+! colspan="2" |Malaysia<ref>{{Cite web |title=Car Popularity |url=https://data.gov.my/dashboard/car-popularity |website=data.gov.my}}</ref>{{Efn-lr|Figures based on registration (Malaysia)}}
+! rowspan="2" | Global
+|-
+! Sportage<ref>{{Cite web|url = https://carsalesbase.com/china-kia-sportage/|title = Kia Sportage China auto sales figures|date = 22 April 2015|access-date = 28 January 2021|archive-date = 21 May 2022|archive-url = https://web.archive.org/web/20220521151635/https://carsalesbase.com/china-kia-sportage/|url-status = dead}}</ref>
+! Sportage R<ref>{{Cite web|url = https://carsalesbase.com/china-kia-sportage-r/|title = Kia Sportage R China auto sales figures|date = 22 April 2015|access-date = 28 January 2021|archive-date = 10 February 2023|archive-url = https://web.archive.org/web/20230210201634/https://carsalesbase.com/china-kia-sportage-r/|url-status = dead}}</ref>
+! KX5<ref>{{cite web| url = https://carsalesbase.com/china-kia-kx5/| title = Kia KX5 China auto sales figures - Left-Lane.com| access-date = 2021-01-28| archive-date = 2023-02-10| archive-url = https://web.archive.org/web/20230210201634/https://carsalesbase.com/china-kia-kx5/| url-status = dead}}</ref>
+!Kia Sportage
+!Naza Sportage
+|-
+| 1998
+| 28,582 
+| || || || || || || || 5,830 
+| 
+| ||
+|
+|
+|-
+| 1999
+| 52,383 
+| || || || || || || || 13,133 
+| 
+| ||
+|
+|
+|-
+| 2000
+| 62,350 
+| || || || 2,506 || || || || 18,320 
+| 
+| 
+|139
+|
+||
+|-
+| 2001
+| 52,369 
+| || || || 2,922 || || || || 13,508 
+| 
+| 
+|597
+|
+||
+|-
+| 2002
+| 39,436 
+| || || || 1,399 || || || || 5,820 
+| 
+| 
+|525
+|
+||
+|-
+| 2003
+| 5,616 
+| || || 585<ref>{{Cite web |date=2022-02-03 |title=Brazil 2003 |url=https://www.fenabrave.org.br/portal/files/2_2003_12_2.pdf |access-date=2023-01-06 |website=Fenabrave}}</ref> || 0 || || || || 2,913 
+| 
+| 
+|327
+|
+||
+|-
+| 2004
+| 121 
+| || || 178<ref>{{Cite web |date=2022-02-03 |title=Brazil 2004 |url=https://online.fliphtml5.com/ordey/wpob/index.html#p=6 |access-date=2023-01-06 |website=Fenabrave}}</ref> || 27,559 || || || || 1,394 
+| 
+| 
+|202
+|
+||
+|-
+| 2005
+| 29,009 
+| || || 184<ref>{{Cite web |date=2022-02-03 |title=Brazil 2005 |url=https://online.fliphtml5.com/ordey/yffn/index.html#p=6 |access-date=2023-01-06 |website=Fenabrave}}</ref> || 57,031 || || || || 38,631 
+| 
+| 
+|378
+|
+||
+|-
+| 2006
+| 37,071 
+| || || 281<ref>{{Cite web |date=2022-02-03 |title=Brazil 2006 |url=https://online.fliphtml5.com/ordey/omnh/index.html#p=6 |access-date=2023-01-06 |website=Fenabrave}}</ref> || 35,867 || || || || 32,147 
+| 
+| 
+|263
+|1
+||
+|-
+| 2007
+| 49,393 
+| || || 2,180<ref>{{Cite web |date=2022-02-03 |title=Brazil 2007 |url=https://online.fliphtml5.com/ordey/hyly/index.html#p=6 |access-date=2023-01-06 |website=Fenabrave}}</ref> || 32,563 || 5,713 || || || 32,076 
+| 
+| 
+|222
+|7
+||
+|-
+| 2008
+| 32,754 
+| || || 7,106<ref>{{Cite web |date=2022-02-03 |title=Brazil 2008 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2008 |access-date=2023-01-06 |website=autoo}}</ref> || 23,974 || 32,500 || || || 26,372 
+| 
+| 
+|317
+|0
+||
+|-
+| 2009
+| 42,509 
+| || || 7,900<ref>{{Cite web |date=2022-02-03 |title=Brazil 2009 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2009 |access-date=2023-01-06 |website=autoo}}</ref> || 27,874 || 43,828 || || || 22,687 
+| 
+| 
+|637
+|
+||
+|-
+| 2010
+| 23,873 
+| || || 7,436<ref>{{Cite web |date=2022-02-03 |title=Brazil 2010 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2010 |access-date=2023-01-06 |website=autoo}}</ref> || 44,770 || 67,740 || 11,713 || || 29,219 
+| 
+| 
+|143
+|
+||
+|-
+| 2011
+| 47,463 
+| || || 8,376<ref>{{Cite web |date=2022-02-03 |title=Brazil 2011 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2011 |access-date=2023-01-06 |website=autoo}}</ref> || 52,018 || 44,754 || 64,341 || || 67,623 
+| 
+| 
+|641
+|
+||
+|-
+| 2012
+| 36,357 
+|8,107|| || 9,137<ref>{{Cite web |date=2022-02-03 |title=Brazil 2012 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2012 |access-date=2023-01-06 |website=autoo}}</ref> || 43,993 || 41,182 || 75,969 || || 83,023 
+| 
+|4,260<ref name=":1">{{Cite web |last=Fallah |first=Alborz |date=2023-01-05 |title=Kia sales in Australia in 2022 |url=https://www.carexpert.com.au/car-news/kia-sales-in-australia-in-2022 |access-date=2025-03-01 |website=CarExpert |language=en}}</ref>
+|1,643
+|
+|| 359,742<ref>{{Cite web |url=http://www.kianewscenter.com/News/News/kia-motors-ends-2012-with-9.3--increase-in-global-sales/s/24631c7c-2e3a-45c2-bdfd-9996787f52f4 |title=Kia Motors Global Media Center : Kia Motors Ends 2012 with 9.3% Increase in Global Sales |access-date=2017-09-08 |archive-url=https://web.archive.org/web/20170908020612/http://www.kianewscenter.com/News/News/kia-motors-ends-2012-with-9.3--increase-in-global-sales/s/24631c7c-2e3a-45c2-bdfd-9996787f52f4 |archive-date=2017-09-08 |url-status=dead }}</ref>
+|-
+| 2013
+| 32,965 
+|6,935|| || 9,440<ref>{{Cite web |date=2022-02-03 |title=Brazil 2013 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2013 |access-date=2023-01-06 |website=autoo}}</ref> || 29,168 || 44,952 || 88,285 || || 90,342 
+| 
+| 
+|1,408
+|
+||
+|-
+| 2014
+| 42,945 
+|6,025|| || 10,381<ref>{{Cite web |date=2022-02-03 |title=Brazil 2014 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2014 |access-date=2023-01-06 |website=autoo}}</ref> || 47,729 || 40,474 || 96,472 || || 96,556 
+| 
+| 
+|1,192
+|
+||
+|-
+| 2015
+| 53,739
+|6,509
+| 5,875
+| 6,893<ref>{{Cite web |date=2022-02-03 |title=Brazil 2015 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2015 |access-date=2023-01-06 |website=autoo}}</ref>
+| 52,748
+|| 29,461 || 81,522 || || 104,984 
+| 
+| 
+|541
+|
+||399,969<ref>{{cite web|url=https://www.kianewscenter.com/News/kia-motors-posts-0.3--rise-in-2015-global-sales/s/e578391e-6783-4ce8-bd4a-d6c0103fcd1e|title=Kia Motors posts 0.3% rise in 2015 global sales|website=Kia Motors Global Media Center|date=7 January 2016 |publisher=Kia Motors}}</ref>
+|-
+| 2016
+| 81,066 
+|11,410|| 18,772 || 4,505<ref>{{Cite web |date=2022-02-03 |title=Brazil 2016 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2016 |access-date=2023-01-06 |website=autoo}}</ref> || 49,877 || 9,302 || 78,176 || 62,254 || 138,218 
+| 
+| 
+|615
+|
+|| 515,067<ref name="sales2016"/>
+|-
+| 2017
+| 72,824 
+|13,284|| 20,278 || 3,639<ref>{{Cite web |date=2022-02-03 |title=Brazil 2017 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2017 |access-date=2023-01-06 |website=autoo}}</ref> || 42,232 || || 32,514 || 20,641 || 129,595 
+| 
+| 
+|703
+|
+||
+|-
+| 2018
+| 82,823 
+|12,210|| 18,864 || 5,648<ref>{{Cite web |date=2022-02-03 |title=Brazil 2018 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2018 |access-date=2023-01-06 |website=autoo}}</ref> || 37,373 || 13,873 || 75,180 || 5,951 || 121,197 
+| 
+|14,042<ref>{{Cite web |last=Costello |first=Mike |date=2019-01-04 |title=VFACTS: 2018 annual sales wrap |url=https://www.drive.com.au/news/vfacts-2018-annual-sales-wrap/ |access-date=2025-03-01 |website=Drive |language=en}}</ref>
+|414
+|
+|| 501,367<ref>{{Cite web|url=https://www.kianewscenter.com/News/kia-motors-posts-2.4--increase-in-2018-global-sales/s/a45dcd25-eae4-43e6-8747-7eb89a1b2c43|title = Kia Global Media Center : Kia Motors posts 2.4% increase in 2018 global sales| date=2 January 2019 }}</ref>
+|-
+| 2019
+| 89,278 
+|12,637|| 15,876 || 4,083<ref>{{Cite web |date=2022-02-03 |title=Brazil 2019 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2019 |access-date=2023-01-06 |website=autoo}}</ref> || 28,271 || || 85,708 || 8,703 || 110,514 
+| 
+|13,645<ref>{{Cite web |last=Hilliard |first=Justin |date=2020-01-13 |title=Top 100 new cars sold in Australia in 2019 - Car News |url=https://www.carsguide.com.au/car-news/top-100-new-cars-sold-in-australia-in-2019-77618 |access-date=2025-03-01 |website=CarsGuide |language=en}}</ref>
+|237
+|
+||
+|-
+| 2020
+| 84,343 
+|11,789|| 8,168 || 1,625<ref>{{Cite web |date=2022-02-03 |title=Brazil 2020 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2020 |access-date=2023-01-06 |website=autoo}}</ref> || 18,425 || || 68,750 || 11,285 || 69,016 
+| 
+|9,579<ref>{{Cite web |last=Hilliard |first=Justin |date=2021-01-09 |title=Top 100 new cars sold in Australia in 2020 - Car News |url=https://www.carsguide.com.au/car-news/top-100-new-cars-sold-in-australia-in-2020-82038/ |access-date=2025-03-01 |website=CarsGuide |language=en}}</ref>
+|46
+|
+|| 366,929<ref>{{Cite web|url=https://www.kianewscenter.com/news/all/kia-motors-announces-2020-global-sales-and-2021-goals/s/36a6faa2-51a4-44d0-9667-9dfc51271765|title = Kia Global Media Center : Kia Motors announces 2020 global sales and 2021 goals| date=4 January 2021 }}</ref>
+|-
+| 2021
+| 94,601 
+|11,837||  8,372|| 1,192<ref>{{Cite web |date=2022-02-03 |title=Brazil 2021 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2021 |access-date=2023-01-06 |website=autoo}}</ref> || 39,762|| ||  31,751||  2,445||  85,509
+| 
+|7,949<ref>{{Cite web |last=Hilliard |first=Justin |date=2022-01-15 |title=Top 100 new cars sold in Australia in 2021: From Toyota HiLux and Ford Ranger to Mitsubishi's Pajero and Mirage - Car News |url=https://www.carsguide.com.au/car-news/top-100-new-cars-sold-in-australia-in-2021-from-toyota-hilux-and-ford-ranger-to-mitsubishis/ |access-date=2025-03-01 |website=CarsGuide |language=en}}</ref>
+|0
+|
+||363,630<ref>{{Cite web |date=2022-01-03 |title=Kia Global Media Center : Kia announces 2021 global sales and 2022 targets |url=https://www.kianewscenter.com/news/all/kia-announces-2021-global-sales-and-2022-targets/s/40a35bff-212b-47ee-9de6-322e881eb141 |access-date=2024-03-18 |website=Kia News Center}}</ref>
+|-
+|2022
+|125,245
+|
+|1,975<ref>{{Cite web |last=García |first=Gerardo |date=2023-01-06 |title=Los 371 autos más vendidos de México en 2022: el ranking completo con todos los modelos |url=https://www.motorpasion.com.mx/industria/autos-vendidos-mexico-2022 |access-date=2023-01-12 |website=Motorpasión México |language=es}}</ref>
+|872<ref>{{Cite web |date=2022-02-03 |title=Brazil 2022 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2022 |access-date=2023-01-06 |website=autoo}}</ref>
+|55,394
+|19,586<ref name=":0">{{Cite web |title=【易车销量榜】全国2022年起亚零售量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?flag=2022&brandId=28 |access-date=2024-03-18 |website=car.yiche.com |language=zh}}</ref>
+|
+|1,243<ref name=":0" />
+|140,327
+|3,404<ref>{{Cite web |title=2022'de satılan her 100 otomobilin 28'i Bursalı - Emre Özpeynirci |url=https://www.bursadabugun.com/yazarlar/emre-ozpeynirci-120/2022-de-satilan-her-100-otomobilin-28-i-bursali-30896.html |access-date=2023-01-11 |website=Bursada Bugün}}</ref>
+|18,792<ref name=":1" />
+|2
+|
+|452,068<ref>{{Cite web |date=2023-01-03 |title=Kia Global Media Center : Kia Announces 2022 Global Sales and 2023 Targets |url=https://www.kianewscenter.com/news/asia-pacific-news/kia-announces-2022-global-sales-and-2023-targets/s/b94ce489-5d61-4d59-b99e-ce9c76d70f0b |access-date=2024-03-18 |website=www.kianewscenter.com}}</ref>
+|-
+|2023
+|140,780
+|
+|6,855<ref>{{Cite web |last=García |first=Gerardo |date=2024-01-10 |title=Los autos más vendidos en México en 2023: así queda el ranking con los 389 modelos |url=https://www.motorpasion.com.mx/industria/autos-vendidos-mexico-2023 |access-date=2024-03-18 |website=Motorpasión México |language=es}}</ref>
+|1,064<ref>{{Cite web |date=2022-02-03 |title=Brazil 2023 |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2023 |access-date=2023-01-06 |website=autoo}}</ref>
+|69,749
+|9,680<ref>{{Cite web |title=【易车销量榜】全国2023年起亚终端量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=28&saleType=2&flag=2023 |access-date=2026-02-08 |website=car.yiche.com}}</ref>
+|
+|695<ref>{{Cite web |title=【易车销量榜】全国2023年起亚零售量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?flag=2023&brandId=28&page=2 |access-date=2024-03-18 |website=car.yiche.com |language=zh}}</ref>
+|202,303
+|
+|15,747<ref>{{Cite web |last=Baker |first=Tom |date=2024-01-04 |title=Top 100 most popular cars in Australia in 2023: every best selling vehicle |url=https://www.chasingcars.com.au/news/car-industry/top-100-most-popular-cars-in-australia-every-best-selling-vehicle/ |access-date=2025-03-01 |website=Chasing Cars |language=en-AU}}</ref>
+|2
+|
+|523,502<ref>{{Cite web |date=2024-01-03 |title=Kia Global Media Center : Kia announces global sales record for 2023 and shares 2024 targets |url=https://www.kianewscenter.com/news/all/kia-announces-global-sales-record-for-2023-and-shares-2024-targets/s/5f5455d1-6abd-4b2b-a17a-95499ad73ede |access-date=2024-03-18 |website=Kia News Center}}</ref>
+|-
+|2024
+|161,917
+|15,423<ref>{{cite press release |title=Kia Canada sets another historic annual sales record in 2024 |url=https://www.kia.ca/en/about-kia/news/kia-annual-sales-records-in-2024 |date=2025-01-07 |access-date=2026-02-06 |website=Kia Canada}}</ref>
+|6,846
+|1,127<ref>{{Cite web |date=2024-02-06 |title=Carros mais vendidos do Brasil em 2024 - ranking completo |url=https://www.autoo.com.br/emplacamentos/veiculos-mais-vendidos/2024/ |access-date=2025-03-01 |website=AUTOO |language=pt-es}}</ref>
+|74,255
+|11,136<ref>{{Cite web |title=【易车销量榜】全国2024年起亚终端量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=28&saleType=2&flag=2024 |access-date=2026-02-08 |website=car.yiche.com}}</ref>
+|
+| rowspan="2" |{{Em dash}}
+|221,917
+|
+|22,210<ref>{{Cite web |last=Spinks |first=Jez |date=2025-01-08 |title=Top 100 most popular cars in Australia in 2024: best-selling vehicles Top 100 most popular cars in Australia in 2024: best-selling vehicles |url=https://www.chasingcars.com.au/news/car-industry/top-100-most-popular-cars-in-australia-in-2024-best-selling-vehicles/ |access-date=2025-03-01 |website=Chasing Cars |language=en-AU}}</ref>
+|20
+|
+|587,717<ref>{{Cite web |date=2025-01-03 |title=Kia Announces Global Sales Record for 2024 and Shares 2025 Targets |url=https://www.kianewscenter.com/News/kia-announces-global-sales-record-for-2024-and-shares-2025-targets/s/ef503380-4cb3-4157-bf80-b077a4b45743 |access-date=2025-03-01 |website=Kia Global Media Center |language=en}}</ref>
+|-
+|2025
+|182,823
+|23,906<ref>{{cite press release |title=Kia Canada achieves another all-time sales record in 2025 with nearly 1.5 million units sold to date |url=https://www.kia.ca/en/about-kia/news/kia-canada-achieves-all-time-sales-record-in-2025 |date=2026-01-07 |access-date=2026-02-06 |website=Kia Canada}}</ref>
+|
+|
+|
+|8,729<ref>{{Cite web |title=【易车销量榜】全国2025年起亚终端量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=28&saleType=2&flag=2025 |access-date=2026-02-08 |website=car.yiche.com}}</ref>
+|
+|
+|
+|19,137<ref>{{Cite web |url=https://www.carexpert.com.au/car-news/vfacts-2025-another-record-year-for-new-vehicle-sales-in-australia-but-growth-modest-overall |title=VFACTS 2025: Another record year for new vehicle sales in Australia, but growth modest overall |date=2026-01-06 |access-date=2026-01-12 |website=CarExpert |language=en}}</ref>
+|
+|
+|
+|}
+{{notelist-lr}}
+
+== References ==
+{{reflist|colwidth=30em}}
+
+{{Commons category}}
+
+{{Kia}}
+{{Kia Motors}}
+{{Kia timeline 1970–1999}}
+{{Kia automobile timeline, European market, 1991–present}}
+{{Kia North America}}{{Kia light truck/SUV timeline, international markets, 1980–present}}
+[[Category:2000s cars]]
+[[Category:2010s cars]]
+[[Category:2020s cars]]
+[[Category:All-wheel-drive vehicles]]
+[[Category:Cars introduced in 1993]]
+[[Category:Compact sport utility vehicles]]
+[[Category:Compact crossover sport utility vehicles]]
+[[Category:Front-wheel-drive vehicles]]
+[[Category:Kia vehicles|Sportage]]
+[[Category:Rear-wheel-drive vehicles]]
+[[Category:ANCAP medium SUVs]]
+[[Category:Euro NCAP small off-road]]
+[[Category:Latin NCAP small off-road]]
+[[Category:Diesel hybrid vehicles]]
+[[Category:Cars of Slovakia]]
+[[Category:Hybrid sport utility vehicles]]
+[[Category:Plug-in hybrid vehicles]]

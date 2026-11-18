@@ -53,7 +53,9 @@ La prueba del paso 1 usa dos carros ficticios. Registra un servicio a 25,000 km 
 
 Verificado en Chrome con Expo web: ese recorrido completo, una carga de US$20 sin litros, conservar la edición al cancelar la salida y eliminar fotos del navegador al borrar un evento o un carro. En iPhone queda comprobar el selector de fotos, la eliminación de archivos y el movimiento y cierre de la cortina con Expo Go.
 
-La app usa las tablas SQLite v4. Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
+La app usa las tablas SQLite v5. Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
+
+Las [especificaciones por generación](ESPECIFICACIONES.md) provienen de Wikipedia en inglés (CC BY-SA 4.0), con revisión exacta y selector manual cuando falta el dato. Incluyen motores, transmisiones y tracción globales, sin asegurar versiones vendidas en Panamá. El informe de cobertura y los comandos de regeneración y pruebas están en ese documento.
 
 Para fotos en el teléfono se usan los paquetes oficiales expo-image-picker y expo-file-system. La ficha permite galería o cámara; sin permiso ofrece abrir Ajustes. Conviene comprobar selección, cancelación y eliminación en Expo Go antes de la prueba privada. Los campos usan los controles de React Native ya instalados. Expo UI queda pendiente de instalar.
 

@@ -13,7 +13,7 @@ import { nombreSugerido } from "../../datos/vehiculos";
 import { AccionIlustrada, Anillo, EscenaCarro } from "../../garaje-graficos";
 import { useGaraje } from "../../garaje-contexto";
 import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
-import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos } from "../../visual";
+import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos, type NombreUniverso } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 1 });
 
@@ -71,13 +71,13 @@ function Historial({ carro }: { carro: Carro }) {
     {!carro.carroceria && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
-        <Dato sinDato={km === null} titulo="Kilometraje actual" valor={km !== null ? `${numero.format(km)} km` : "Anota los km"} detalle={km !== null ? "Lectura del tablero" : "Para saber qué le toca"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
-        <Dato sinDato={!proximo} titulo="Próximo servicio" valor={proximo ? proximo.vencido ? "Ya toca" : plazo || "Actualiza los km" : "Crea un recordatorio"}
-          detalle={proximo?.aviso.titulo ?? "Según tu manual o taller"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
-        <Dato sinDato={gasto?.centavos == null} titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "Registra un gasto"}
-          detalle={gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos registrados"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={24} />} />
-        <Dato sinDato={!consumo} titulo="Consumo" valor={consumo ? `${numero.format(consumo.valor)} km/L` : carro.combustible === "electrico" ? "Carro eléctrico" : "Completa dos llenos"}
-          detalle={consumo ? consumo.etiqueta : carro.combustible === "electrico" ? "No usa combustible" : "Con litros y km del tablero"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={24} />} />
+        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${numero.format(km)} km` : "—"} detalle={km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
+        <Dato universo="recordatorios" titulo="Próximo servicio" valor={proximo ? proximo.vencido ? "Ya toca" : plazo || "—" : "—"}
+          detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
+        <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
+          detalle={gasto?.centavos == null ? "Anota un gasto" : gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={24} />} />
+        <Dato universo="rutas" titulo="Consumo" valor={consumo ? `${numero.format(consumo.valor)} km/L` : "—"}
+          detalle={consumo ? consumo.etiqueta : carro.combustible === "electrico" ? "No usa combustible" : "Completa dos llenos"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={24} />} />
       </View>
       <View testID="te-toca" style={local.siguiente}>
         <View style={local.fila}><Bell color={tonos.universos.recordatorios.tinta} size={24} /><Texto accessibilityRole="header" style={estilos.subtitulo}>Te toca…</Texto></View>
@@ -106,23 +106,23 @@ function Historial({ carro }: { carro: Carro }) {
   </>;
 }
 
-function Dato({ titulo, valor, detalle, icono, abrir, sinDato }: { titulo: string; valor: string; detalle: string; icono: ReactNode; abrir: () => void; sinDato: boolean }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${titulo}: ${valor}. ${detalle}`} onPress={abrir} style={local.dato}>
+function Dato({ titulo, valor, detalle, icono, abrir, universo }: { titulo: string; valor: string; detalle: string; icono: ReactNode; abrir: () => void; universo: NombreUniverso }) {
+  const u = tonos.universos[universo];
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${titulo}: ${valor}. ${detalle}`} onPress={abrir} style={[local.dato, { backgroundColor: u.suave }]}>
     <View style={local.fila}>{icono}<ChevronRight color={tonos.secundario} size={17} /></View>
-    <Texto style={estilos.nota}>{titulo}</Texto><Texto style={[local.valor, sinDato && local.sinDato]}>{valor}</Texto><Texto style={estilos.nota}>{detalle}</Texto>
+    <Texto style={estilos.nota}>{titulo}</Texto><Texto style={[local.valor, { color: u.tinta }]}>{valor}</Texto><Texto style={estilos.nota}>{detalle}</Texto>
   </Pressable>;
 }
 
 const local = crearEstilos(() => ({
   protagonista: { borderRadius: 26, overflow: "hidden", backgroundColor: tonos.fondo },
-  identidad: { paddingHorizontal: 18, paddingTop: 18, gap: 3 },
+  identidad: { paddingTop: 8, gap: 3 },
   gestion: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 16 },
   rotulo: { fontWeight: "800", fontSize: 14, flexShrink: 1 },
   vacio: { alignItems: "center" },
   bento: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   dato: { flexGrow: 1, flexBasis: "46%", minWidth: 120, padding: 14, gap: 7, borderRadius: 22, backgroundColor: tonos.suave },
   valor: { fontSize: 22, lineHeight: 27, fontWeight: "900", fontVariant: ["tabular-nums"] },
-  sinDato: { fontSize: 17, lineHeight: 22, fontWeight: "800" },
   siguiente: { padding: 18, gap: 12, borderWidth: 2, borderColor: tonos.universos.recordatorios.tinta, borderRadius: 24 },
   fila: { flexDirection: "row", alignItems: "center", gap: 10 },
   rapidos: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

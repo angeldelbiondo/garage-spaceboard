@@ -19,17 +19,17 @@ const formas = {
   familiar: { cuerpo: "M23 125 L39 80 Q43 67 58 67 L173 67 Q185 68 198 86 L219 110 L278 117 Q304 122 311 141 L311 154 Q307 162 292 162 L30 162 Q20 156 22 143Z", vidrio: "M43 107 L52 80 L91 80 L91 107Z M103 80 L140 80 L140 108 L103 107Z M152 80 L172 80 Q180 81 188 94 L200 109 L152 108Z", frente: "M278 117 Q304 122 311 141 L311 154 Q307 162 292 162 L275 160Z" },
 };
 
-export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo, credito = true }: {
-  carroceria: Carroceria | null; color: ColorCarro; tamano?: number; marca?: string | null; modelo?: string | null; credito?: boolean;
+export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo, credito = true, enBanner = false }: {
+  carroceria: Carroceria | null; color: ColorCarro; tamano?: number; marca?: string | null; modelo?: string | null; credito?: boolean; enBanner?: boolean;
 }) {
   const foto = fotoModelo(marca, modelo);
   const sombra = useId().replaceAll(":", "");
   const [fallo, marcarFallo] = useState<string>();
   if (foto && fallo !== foto.archivo) return <View testID="foto-modelo" style={{ width: tamano, maxWidth: "100%", gap: 4, padding: 8 }}>
     <View testID="escenario-foto" style={local.escenario}>
-      <Svg pointerEvents="none" width="100%" height={32} viewBox="0 0 340 32" style={local.sombra} aria-hidden>
-        <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={tonos.dibujo.sombra} stopOpacity={0.18} /><Stop offset="1" stopColor={tonos.dibujo.sombra} stopOpacity={0} /></RadialGradient></Defs>
-        <Ellipse cx={170} cy={16} rx={145} ry={14} fill={`url(#${sombra})`} />
+      <Svg pointerEvents="none" width="100%" height={enBanner ? 52 : 32} viewBox={enBanner ? "0 0 340 52" : "0 0 340 32"} style={local.sombra} aria-hidden>
+        <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={tonos.dibujo.sombra} stopOpacity={enBanner ? 0.6 : 0.18} /><Stop offset="1" stopColor={tonos.dibujo.sombra} stopOpacity={0} /></RadialGradient></Defs>
+        <Ellipse cx={170} cy={enBanner ? 26 : 16} rx={enBanner ? 165 : 145} ry={enBanner ? 24 : 14} fill={`url(#${sombra})`} />
       </Svg>
       <Image testID="foto-referencia" source={fotosRecursos[foto.archivo]} accessible={false} aria-hidden
         loading="eager" contentFit="contain" style={{ width: "100%", height: tamano * 0.58 }} onError={() => marcarFallo(foto.archivo)} />
@@ -40,8 +40,8 @@ export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo,
   const forma = formas[carroceria ?? "sedan"];
   const d = tonos.dibujo;
   return <Svg testID="carro-ilustrado" accessible={Platform.OS === "web" ? undefined : false} width={tamano} height={tamano * 0.58} viewBox="0 0 340 197" aria-hidden>
-    <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={d.sombra} stopOpacity={0.18} /><Stop offset="1" stopColor={d.sombra} stopOpacity={0} /></RadialGradient></Defs>
-    <Ellipse cx={172} cy={177} rx={147} ry={12} fill={`url(#${sombra})`} />
+    <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={d.sombra} stopOpacity={enBanner ? 0.4 : 0.18} /><Stop offset="1" stopColor={d.sombra} stopOpacity={0} /></RadialGradient></Defs>
+    <Ellipse cx={172} cy={177} rx={enBanner ? 165 : 147} ry={enBanner ? 18 : 12} fill={`url(#${sombra})`} />
     <Path d={forma.cuerpo} fill={tonos.pinturas[color]} stroke={d.contorno} strokeWidth={3.5} strokeLinejoin="round" />
     <Path d={forma.frente} fill={d.contorno} opacity={0.14} />
     <Path d={forma.vidrio} fill={d.vidrio} stroke={d.contorno} strokeWidth={3} strokeLinejoin="round" />

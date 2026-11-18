@@ -21,6 +21,10 @@ export default function AcercaDatos() {
     <Boton titulo="Wikidata · CC0" secundario alPulsar={() => abrir("https://www.wikidata.org/wiki/Wikidata:Licensing")} />
     <Boton titulo={avisos ? "Ocultar avisos de las fuentes" : "Ver avisos de las fuentes"} secundario alPulsar={() => verAvisos(!avisos)} />
     {avisos && <Texto style={estilos.nota}>{require("../datos/vehiclesdb-atribucion.json").texto}</Texto>}
+    <Texto accessibilityRole="header" style={estilos.subtitulo}>Especificaciones: Wikipedia (CC BY-SA 4.0)</Texto>
+    <Texto style={estilos.bajada}>Garage Spaceboard adapta los infobox de Wikipedia en inglés a listas por generación. Son opciones globales, no versiones confirmadas para Panamá ni combinaciones garantizadas de motor, transmisión y tracción. En la ficha del carro puedes abrir el artículo y la revisión usados. El catálogo puede estar incompleto; siempre puedes anotar tu motor.</Texto>
+    <Boton titulo="Licencia de especificaciones · CC BY-SA 4.0" secundario alPulsar={() => abrir("https://creativecommons.org/licenses/by-sa/4.0/")} />
+    <Texto style={estilos.nota}>Los autores figuran en el historial de cada artículo enlazado desde la ficha.</Texto>
     <Texto accessibilityRole="header" style={estilos.subtitulo}>Fotos de referencia</Texto>
     <Texto style={estilos.bajada}>Fotos de Wikimedia Commons. Pueden mostrar otro año, versión o color. Cada una fue recortada (fondo eliminado) por Garage Spaceboard. Las derivadas CC BY-SA conservan esa licencia y su versión.</Texto>
     {fotosModelos.map((foto) => <View key={foto.archivo} style={{ gap: 8 }}>

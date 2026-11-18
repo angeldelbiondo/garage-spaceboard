@@ -87,6 +87,43 @@ export function leerMotor(texto: string | null) {
   return partes ? { litros: Number(partes[1]), turbo: Boolean(partes[2]) } : { litros: null, turbo: false };
 }
 
+export type MotorReal = { litros: number | null; cilindros: number | null; combustible: "gasolina" | "diesel" | "hibrido" | "electrico" | null; turbo: boolean; codigo?: string; hp?: number; kW?: number };
+export const tiposTransmision = { manual: "Manual", automatica: "Automática", cvt: "CVT", dct: "Doble embrague", "e-cvt": "e-CVT" } as const;
+export type Caja = { tipo: keyof typeof tiposTransmision; velocidades: number | null };
+export function claveTransmision(caja: Caja) { return `${caja.tipo}${caja.velocidades === null ? "" : `-${caja.velocidades}`}`; }
+export const transmisionesValidas = Object.keys(tiposTransmision).flatMap((tipo) => [tipo, ...Array.from({ length: 12 }, (_, i) => `${tipo}-${i + 1}`)]);
+export function transmisionTexto(valor: string) {
+  const partes = valor.match(/^(manual|automatica|cvt|dct|e-cvt)(?:-(\d+))?$/);
+  return partes ? `${tiposTransmision[partes[1] as Caja["tipo"]]}${partes[2] ? ` ${partes[2]} vel.` : ""}` : valor;
+}
+export const tracciones = { delantera: "4x2 delantera", trasera: "4x2 trasera", "4x4": "4x4", awd: "AWD" } as const;
+export type Traccion = keyof typeof tracciones;
+export type Generacion = { nombre: string; desde: number; hasta: number | null; motores: MotorReal[]; transmisiones: Caja[]; traccion: Traccion[]; url?: string; revid?: number };
+export type Especificaciones = { fuente: string; generada: string; modelos: Record<string, { url: string; revid: number; generaciones: Generacion[] }> };
+
+/** Solapamientos de mercados: gana el inicio más reciente; fuera del rango no se ofrecen specs. */
+export function generacionPara(datos: Especificaciones, marca: string | null, modelo: string | null, anio: number | null) {
+  const fuente = datos.modelos[`${marca}|${modelo}`];
+  if (!fuente || anio === null) return null;
+  const generacion = fuente.generaciones.filter((g) => g.desde <= anio && (g.hasta === null || anio <= g.hasta))
+    .sort((a, b) => b.desde - a.desde)[0];
+  return generacion ? { ...generacion, url: generacion.url ?? fuente.url, revid: generacion.revid ?? fuente.revid } : null;
+}
+
+export function nombreGeneracion(nombre: string) {
+  const ordinales = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"];
+  return nombre.replace(/\b([a-z]+)[ -]generation\b/gi, (texto, ordinal: string) => {
+    const indice = ordinales.indexOf(ordinal.toLowerCase());
+    return indice < 0 ? texto : `${indice + 1}.ª generación`;
+  }).replace(/\b(\d+)(?:st|nd|rd|th)[ -]generation\b/gi, "$1.ª generación");
+}
+
+export function etiquetaMotor(motor: MotorReal) {
+  const fuel = { gasolina: "gasolina", diesel: "diésel", hibrido: "híbrido", electrico: "eléctrico" };
+  return [motor.litros === null ? null : `${motor.litros.toFixed(1)} L`, motor.combustible ? fuel[motor.combustible] : null,
+    motor.turbo ? "turbo" : null].filter(Boolean).join(" ") + (motor.cilindros ? ` · ${motor.cilindros} cil.` : "");
+}
+
 /** Nombre visible del carro cuando la persona no le pone apodo. */
 export function nombreSugerido(marca: string | null, modelo: string | null) {
   return [marca, modelo].filter(Boolean).join(" ").trim().slice(0, 40);

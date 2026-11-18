@@ -1,0 +1,109 @@
+{{Short description|Chinese subcompact crossover SUV}}
+{{Infobox automobile
+| name = Changan CS35 Plus
+| image = Changan CS35 Plus facelift 003.jpg
+| caption = Changan CS35 Plus (facelift)
+| manufacturer = [[Changan Automobile]]
+| aka = [[SAIPA|Saipa]] 421P (Iran)<br/>DR 5 (Belgium)<br/>DR Stilnovo 5 (Italy)
+| production = 2018–present
+| assembly = China: [[Chongqing]]<br>Belarus: [[Apchak]]<br>Iran: [[Tehran]] ([[Pars Khodro]])
+| designer = 
+| class = [[Subcompact crossover SUV]]
+| body_style = 5-door [[SUV]]
+| layout = [[Front-engine, front-wheel-drive layout|Front-engine, front-wheel-drive]]
+| platform = Changan PF-C<ref>https://autotechinsight.spglobal.com/page/65/cutaways</ref> 
+| related = 
+| engine = {{ubl
+  | 1.4 L [[Straight-four engine|I4]] ([[Turbocharger|Turbocharged]] [[Petrol engine|petrol]])
+  | 1.6 L ''JL478QEP'' I4 (petrol)
+  }}
+| transmission = {{ubl
+  | 5-speed [[Manual transmission|manual]]
+  | 6-speed [[Semi-automatic transmission|semi-automatic]]
+  | 7-speed [[Dual-clutch transmission|DCT]]
+  }}
+| wheelbase = {{cvt|2600|mm|in|1}}
+| length = {{cvt|4335|mm|in|1}}
+| width = {{cvt|1825|mm|in|1}}
+| height = {{cvt|1660|mm|in|1}}
+| weight = 
+| sp = 
+| predecessor = [[Changan CS35]]
+| successor = 
+}}
+
+The '''Changan CS35 Plus''' is a [[subcompact crossover SUV]] produced by [[Changan Automobile]] positioned slightly above the [[Changan CS35]] as a slightly more premium model.<ref>{{cite web|url=https://carnewschina.com/2018/09/03/highlights-of-the-2018-chengdu-auto-show-in-china-part-2/|title=Highlights Of The 2018 Chengdu Auto Show In China Part 2|date=3 September 2018|website=CarNewsChina|author=Tycho de Feijter|access-date=2024-05-28}}</ref>
+
+==Overview==
+The Changan CS35 Plus debuted on the 2018 Chengdu Auto Show with prices ranging from 69,900&nbsp;yuan to 104,900&nbsp;yuan and the official market launch in October 2018.<ref>{{cite web|url=https://www.autohome.com.cn/news/201809/922566.html|title=全新长安CS35 PLUS将于10月下旬上市|website=autohome.com.cn|language=zh}}</ref>
+
+The CS35 Plus was originally planned to be the replacement of the CS35 during development phase, however the plan was changed and the previously launched CS35 was now positioned slightly lower in the market but remained to be in production. The lone engine option of the CS35 Plus at launch is a 1.6-liter engine producing 117 horsepower.<ref>{{cite web|url=https://www.autohome.com.cn/advice/201808/921787.html|title=造型让人眼前一亮 体验全新长安CS35|website=autohome.com.cn|language=zh}}</ref>
+
+<gallery widths="220" heights="130">
+File:Chang'an CS35 Plus 01 China 2019-03-25.jpg|Changan CS35 Plus
+File:Chang'an CS35 Plus 03 China 2019-03-25.jpg|Changan CS35 Plus rear
+</gallery>
+
+===2021 facelift===
+A facelift of the CS35 Plus was launched in January 2021, featuring redesigned front down road graphics and rear end styling to be more inline with the latest Changan vehicles.
+
+The updated model is powered by a 1.6-liter natural aspirated engine codenamed "JL478QEP" producing {{cvt|128|hp|PS kW|0}}. Transmission options includes a 5-speed manual gearbox, CVT (simulating 8 gears) and a 6-speed automatic transmission.<ref>{{cite web|url=https://www.autohome.com.cn/news/202101/1097394.html#pvareaid=102624|title=焕然一新 新款长安CS35PLUS官图发布|website=autohome.com.cn|language=zh}}</ref>
+
+As of March 2021, the official announcement introduced a 1.4-liter turbo engine also available starting from the 2021 model year developing {{cvt|158|hp|PS kW|0}} and {{cvt|260|Nm|0}} mated to a 7-speed wet DCT.<ref>{{cite web|url=https://www.autohome.com.cn/news/202103/1124032.html#pvareaid=102624|title=新款CS35PLUS/逸动PLUS将于3月10日上市|website=autohome.com.cn|language=zh}}</ref>
+
+<gallery widths="220" heights="130">
+File:Changan CS35 Plus facelift IMG003.jpg|Changan CS35 Plus 2021 (facelift)
+File:Changan CS35 Plus facelift IMG004.jpg|Changan CS35 Plus 2021 (facelift) rear
+</gallery>
+
+{{clear}}
+
+== Sales ==
+{| class="wikitable"
+!Year
+!China
+!Mexico
+!Total production
+|-
+|2021
+|
+|212<ref name=":0">{{Cite web |title=Venta al público y producción de vehículos ligeros por marca, modelo, segmento y país origen |url=http://www.inegi.org.mx/app/tabulados/pxwebv2app/tabulados/pxwebv2/pxweb/es/RAIAVL/RAIAVL/RAIAVL_8_9.px/ |access-date=2026-05-16 |website=PX-Web |language=es}}</ref>
+|80,152<ref>{{Cite web |title=December, 2021 auto sales of Changan Auto _in China - Gasgoo |url=https://autonews.gasgoo.com/sales/article/66853.html |access-date=2025-04-07 |website=autonews.gasgoo.com}}</ref>
+|-
+|2022
+|
+|1,816<ref name=":0" />
+|76,968<ref>{{Cite web |title=December, 2022 auto sales of Changan Auto _in China - Gasgoo |url=https://autonews.gasgoo.com/sales/article/69891.html |access-date=2025-04-07 |website=autonews.gasgoo.com}}</ref>
+|-
+|2023
+|42,905<ref>{{Cite web |title=【易车销量榜】全国2023年长安终端量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=136&saleType=2&flag=2023 |access-date=2026-02-10 |website=car.yiche.com}}</ref>
+|2,232<ref name=":0" />
+|71,740<ref>{{Cite web |title=December, 2023 auto sales of Changan Auto _in China - Gasgoo |url=https://autonews.gasgoo.com/sales/article/72805.html |access-date=2025-04-07 |website=autonews.gasgoo.com}}</ref><ref>{{Cite web |title=【易车销量榜】全国2023年长安批发量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=136&saleType=0&flag=2023 |access-date=2026-02-10 |website=car.yiche.com}}</ref>
+|-
+|2024
+|19,741<ref>{{Cite web |title=【易车销量榜】全国2024年长安终端量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=136&saleType=2&flag=2024 |access-date=2026-02-10 |website=car.yiche.com}}</ref>
+|1,886<ref name=":0" />
+|66,122<ref>{{Cite web |title=December, 2024 auto sales of Changan _in China - Gasgoo |url=https://autonews.gasgoo.com/sales/article/75796.html |access-date=2025-02-22 |website=autonews.gasgoo.com}}</ref><ref>{{Cite web |title=【易车销量榜】全国2024年长安批发量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=136&saleType=0&flag=2024 |access-date=2026-02-10 |website=car.yiche.com}}</ref>
+|-
+|2025
+|5,499<ref>{{Cite web |title=【易车销量榜】全国2025年长安终端量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=136&saleType=2&flag=2025 |access-date=2026-02-10 |website=car.yiche.com}}</ref>
+|3,116<ref name=":0" />
+|30,970<ref>{{Cite web |title=【易车销量榜】全国2025年长安批发量销量榜-易车榜-易车 |url=https://car.yiche.com/newcar/salesrank/?brandId=136&saleType=0&flag=2025 |access-date=2026-02-10 |website=car.yiche.com}}</ref>
+|}
+
+== References ==
+{{Reflist}}
+
+==External links==
+* {{Official website|http://www.globalchangan.com/vehicle/new_cs35plus/}}
+
+{{Changan Automobile}}
+
+[[Category:Cars introduced in 2018]]
+[[Category:Cars of China]]
+[[Category:Changan Automobile vehicles|CS35 Plus]]
+[[Category:Subcompact crossover sport utility vehicles]]
+[[Category:Front-wheel-drive vehicles]]
+[[Category:2020s cars]]
+
+{{modern-auto-stub}}
