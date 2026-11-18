@@ -46,6 +46,20 @@ test("el vidrio mantiene contraste incluso sobre los fondos extremos", () => {
   }
 });
 
+test("Ficha adulta: texto, rótulos, acciones e iconos de cada universo superan 4.5:1", () => {
+  for (const [modo, t] of Object.entries(paletas)) {
+    const f = t.ficha;
+    const pares = [["texto", f.texto, f.fondo], ["secundario", f.secundario, f.fondo], ["rótulo", f.rotulo, f.fondo],
+      ["silueta", f.silueta, f.fondo], ["botón", f.sobreAccion, f.accion], ["error", t.error, f.fondo],
+      ...Object.entries(t.universos).map(([nombre, u]) => [`icono ${nombre}`, u.tinta, f.fondo])];
+    for (const [nombre, a, b] of pares) {
+      const valor = contraste(a, b);
+      assert.ok(valor >= 4.5, `${modo} ficha ${nombre}: ${valor.toFixed(2)}:1`);
+      console.log(`${modo} ficha ${nombre}: ${valor.toFixed(2)}:1`);
+    }
+  }
+});
+
 test("el título blanco del banner supera 4.5:1 incluso sobre una foto blanca", () => {
   for (const t of Object.values(paletas)) {
     const mezcla = "#" + [1, 3, 5].map((i) => Math.round(parseInt(t.banner.velo.slice(i, i + 2), 16) * t.banner.opacidad + 255 * (1 - t.banner.opacidad)).toString(16).padStart(2, "0")).join("");

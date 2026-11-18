@@ -1,5 +1,5 @@
 import { Linking } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Boton, Pantalla, Texto, estilos } from "../visual";
 import { fotosModelos } from "../datos/fotos-modelos";
@@ -7,9 +7,21 @@ import { View } from "react-native";
 
 export default function AcercaDatos() {
   const router = useRouter();
+  const { foto: archivo } = useLocalSearchParams<{ foto?: string }>();
+  const seleccion = fotosModelos.find((foto) => foto.archivo === archivo);
   const [error, ponerError] = useState("");
   const [avisos, verAvisos] = useState(false);
   const abrir = (url: string) => { ponerError(""); void Linking.openURL(url).catch(() => ponerError("No pudimos abrir el enlace. Puedes volver al alta y continuar sin conexión.")); };
+  if (seleccion) return <Pantalla completa pie={<Boton titulo="Volver a la ficha" alPulsar={() => router.back()} />}>
+    <Texto accessibilityRole="header" style={estilos.titulo}>Acerca de los datos</Texto>
+    <Texto accessibilityRole="header" style={estilos.subtitulo}>Foto de {seleccion.marca} {seleccion.modelo}</Texto>
+    <Texto>{seleccion.titulo}</Texto>
+    <Texto>Foto: {seleccion.autor} · {seleccion.licencia}</Texto>
+    <Texto style={estilos.bajada}>Referencia del modelo: puede mostrar otro año, versión o color. Garage Spaceboard eliminó el fondo; la imagen conserva su licencia.</Texto>
+    {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
+    <Boton titulo={`Ver ficha de ${seleccion.marca} ${seleccion.modelo}`} secundario alPulsar={() => abrir(seleccion.ficha)} />
+    <Boton titulo={`Licencia ${seleccion.licencia}`} secundario alPulsar={() => abrir(seleccion.licenciaUrl)} />
+  </Pantalla>;
   return <Pantalla completa pie={<Boton titulo="Volver al alta" alPulsar={() => router.back()} />}>
     <Texto accessibilityRole="header" style={estilos.titulo}>Acerca de los datos</Texto>
     <Texto>Datos de vehículos por VehiclesDB (vehiclesdb.com), bajo Creative Commons Atribución 4.0, combinados con Wikidata, bajo CC0.</Texto>

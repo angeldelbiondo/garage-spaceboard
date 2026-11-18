@@ -8,6 +8,7 @@ import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, Vi
 import { useGaraje } from "./garaje-contexto";
 import type { Carro } from "./datos/bitacora";
 import { crearEstilos, paletas, Texto, tonos, universoDe } from "./visual";
+import { IconoFicha, TextoFicha, ficha } from "./ficha-ui";
 
 /*
  * Registrar como menú del botón (FAB menu de Material 3): se abre desde el mismo botón, pegado a la
@@ -16,11 +17,11 @@ import { crearEstilos, paletas, Texto, tonos, universoDe } from "./visual";
  * registra más seguido queda más cerca del pulgar. https://m3.material.io/components/fab-menu/guidelines
  */
 const opciones = [
-  { tipo: "combustible", titulo: "Combustible", Icono: Fuel },
-  { tipo: "odometro", titulo: "Kilometraje", Icono: Gauge },
-  { tipo: "mantenimiento", titulo: "Mantenimiento", Icono: Droplet },
-  { tipo: "reparacion", titulo: "Reparación", Icono: Wrench },
-  { tipo: "recordatorio", titulo: "Recordatorio", Icono: Bell },
+  { tipo: "combustible", titulo: "Combustible", Icono: Fuel, simbolo: "fuelpump" },
+  { tipo: "odometro", titulo: "Kilometraje", Icono: Gauge, simbolo: "gauge.with.dots.needle.50percent" },
+  { tipo: "mantenimiento", titulo: "Mantenimiento", Icono: Droplet, simbolo: "drop" },
+  { tipo: "reparacion", titulo: "Reparación", Icono: Wrench, simbolo: "wrench" },
+  { tipo: "recordatorio", titulo: "Recordatorio", Icono: Bell, simbolo: "bell" },
 ] as const;
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -50,7 +51,7 @@ function useMovimientoReducido() {
   return reducido;
 }
 
-export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?: BlurViewProps["blurTarget"]; carro?: Carro; ancho?: boolean }) {
+export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = false }: { fondoVidrio?: BlurViewProps["blurTarget"]; carro?: Carro; ancho?: boolean; sobrio?: boolean }) {
   const router = useRouter();
   const garaje = useGaraje();
   const activo = carro ?? garaje.activo;
@@ -61,6 +62,8 @@ export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?:
   const [abierto, abrir] = useState(false);
   const giro = useRef(new Animated.Value(0)).current;
   const salidas = useRef(opciones.map(() => new Animated.Value(0))).current;
+  const TextoMenu = sobrio ? TextoFicha : Texto;
+  const etiqueta = sobrio ? ficha.etiqueta : local.etiqueta;
 
   function mostrar() {
     if (!activo) return router.push("/carro");
@@ -104,13 +107,13 @@ export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?:
 
   return (
     <>
-      <View ref={ancla} collapsable={false} style={[local.ancla, ancho && { flex: 1, alignSelf: "stretch" }, abierto && { opacity: 0 }]}>
+      <View ref={ancla} collapsable={false} style={[local.ancla, ancho && { alignSelf: "stretch" }, ancho && !sobrio && { flex: 1 }, abierto && { opacity: 0 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Registrar"
           accessibilityHint={activo ? "Abre los tipos de registro" : "Agrega tu primer carro"}
           accessibilityState={{ expanded: false, disabled: cargando || fallo }} disabled={cargando || fallo} onPress={mostrar}
-          style={({ pressed }) => [local.boton, pressed && local.presionado, (cargando || fallo) && { opacity: 0.58 }]}>
-          <Plus color={tonos.sobreAccion} size={22} strokeWidth={3} />
-          <Texto style={local.etiqueta}>Registrar</Texto>
+          style={({ pressed }) => [sobrio ? adulto.boton : local.boton, pressed && (sobrio ? ficha.pulsado : local.presionado), (cargando || fallo) && { opacity: 0.58 }]}>
+          {sobrio ? <IconoFicha nombre="plus" respaldo={Plus} color={tonos.ficha.sobreAccion} size={22} /> : <Plus color={tonos.sobreAccion} size={22} strokeWidth={3} />}
+          <TextoMenu style={etiqueta}>Registrar</TextoMenu>
         </Pressable>
       </View>
 
@@ -121,10 +124,10 @@ export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?:
         {rect && activo && (
           <View accessibilityViewIsModal style={StyleSheet.absoluteFill} pointerEvents="box-none">
             <View pointerEvents="box-none" style={[local.columna, { width: rect.x + rect.w, height: Math.max(0, rect.y - 12) }]}>
-              <Animated.View style={[local.contexto, { opacity: salidas[salidas.length - 1] }]}>
-                <Texto style={local.contextoTexto} numberOfLines={1}>En {activo.apodo}</Texto>
+              <Animated.View style={[sobrio ? adulto.contexto : local.contexto, { opacity: salidas[salidas.length - 1] }]}>
+                <TextoMenu style={sobrio ? ficha.secundario : local.contextoTexto} numberOfLines={sobrio ? undefined : 1}>En {activo.apodo}</TextoMenu>
               </Animated.View>
-              {[...opciones.entries()].reverse().map(([i, { tipo, titulo, Icono }]) => {
+              {[...opciones.entries()].reverse().map(([i, { tipo, titulo, Icono, simbolo }]) => {
                 const valor = salidas[i];
                 return (
                   <Animated.View key={tipo} style={{
@@ -137,10 +140,11 @@ export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?:
                     ],
                   }}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${titulo} en ${activo.apodo}`} onPress={() => elegir(tipo)}
-                      style={({ pressed }) => [local.opcion, pressed && local.presionado]}>
-                      <Vidrio fondo={fondoVidrio} />
-                      <View style={[local.icono, { backgroundColor: tonos.universos[universoDe[tipo]].suave }]}><Icono color={tonos[tipo]} size={20} strokeWidth={2.5} /></View>
-                      <Texto style={local.opcionTexto}>{titulo}</Texto>
+                      style={({ pressed }) => [sobrio ? adulto.opcion : local.opcion, pressed && (sobrio ? ficha.pulsado : local.presionado)]}>
+                      {!sobrio && <Vidrio fondo={fondoVidrio} />}
+                      {sobrio ? <IconoFicha nombre={simbolo} respaldo={Icono} color={tonos[tipo]} />
+                        : <View style={[local.icono, { backgroundColor: tonos.universos[universoDe[tipo]].suave }]}><Icono color={tonos[tipo]} size={20} strokeWidth={2.5} /></View>}
+                      <TextoMenu style={sobrio ? adulto.opcionTexto : local.opcionTexto}>{titulo}</TextoMenu>
                     </Pressable>
                   </Animated.View>
                 );
@@ -149,16 +153,16 @@ export function Registrar({ fondoVidrio, carro, ancho = false }: { fondoVidrio?:
             <Animated.View style={[local.clon, { left: rect.x, top: rect.y, width: rect.w, height: rect.h },
               { transform: [{ scale: giro.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.9, 1] }) }] }]}>
               <Pressable accessibilityRole="button" accessibilityLabel="Cerrar opciones de registro" accessibilityState={{ expanded: true }}
-                onPress={cerrar} style={[local.boton, local.cerrar, { flex: 1 }]}>
-                <Vidrio fondo={fondoVidrio} boton />
+                onPress={cerrar} style={[...(sobrio ? [adulto.boton] : [local.boton, local.cerrar]), { flex: 1 }]}>
+                {!sobrio && <Vidrio fondo={fondoVidrio} boton />}
                 <Animated.View style={{ transform: [{ rotate: giro.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "135deg"] }) }] }}>
-                  <Plus color={tonos.texto} size={22} strokeWidth={3} />
+                  {sobrio ? <IconoFicha nombre="plus" respaldo={Plus} color={tonos.ficha.sobreAccion} size={22} /> : <Plus color={tonos.texto} size={22} strokeWidth={3} />}
                 </Animated.View>
                 <View>
-                  <Animated.Text style={[local.etiqueta, local.cerrarTexto, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
+                  <Animated.Text style={[etiqueta, !sobrio && local.cerrarTexto, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: "clamp" }) }]}>
                     Registrar
                   </Animated.Text>
-                  <Animated.Text style={[local.etiqueta, local.cerrarTexto, StyleSheet.absoluteFill, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) }]}>
+                  <Animated.Text style={[etiqueta, !sobrio && local.cerrarTexto, StyleSheet.absoluteFill, { opacity: giro.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) }]}>
                     Cerrar
                   </Animated.Text>
                 </View>
@@ -193,4 +197,11 @@ const local = crearEstilos(() => ({
   },
   icono: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tonos.suave },
   opcionTexto: { fontWeight: "900", fontSize: 16 },
+}));
+const adulto = crearEstilos(() => ({
+  boton: { ...ficha.boton, flexDirection: "row", gap: 8 },
+  contexto: { padding: 8, backgroundColor: tonos.ficha.fondo, maxWidth: "100%" },
+  opcion: { minWidth: 210, maxWidth: "100%", minHeight: 48, paddingVertical: 12, paddingHorizontal: 16,
+    flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, backgroundColor: tonos.ficha.fondo },
+  opcionTexto: { flexShrink: 1, fontWeight: "500" },
 }));

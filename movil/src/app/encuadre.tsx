@@ -5,27 +5,30 @@ import { useSQLiteContext } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, RotateCcw } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSharedValue } from "react-native-reanimated";
-import { alturaBanner, BannerCarro, estilosFicha } from "../banner-carro";
+import { BannerCarro } from "../banner-carro";
 import { guardarFotoCarro, leerCarro, type Carro } from "../datos/bitacora";
 import { encuadreInicial, leerEncuadre, limitarEncuadre, type Encuadre } from "../datos/encuadre";
 import { borrarFoto, guardarFoto, liberarFoto } from "../fotos";
 import { useGaraje } from "../garaje-contexto";
-import { EstadoLectura, useLectura } from "../garaje-ui";
-import { Boton, Pantalla, Texto, crearEstilos, estilos, tonos } from "../visual";
+import { useLectura } from "../garaje-ui";
+import { BotonFicha as Boton, TextoFicha as Texto, ficha as estilos, ficha as estilosFicha } from "../ficha-ui";
+import { crearEstilos, tonos } from "../visual";
 
 export default function EncuadreCarro() {
   const { carroId, origen, extension } = useLocalSearchParams<{ carroId: string; origen?: string; extension?: string }>();
   const db = useSQLiteContext();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const leer = useCallback(() => leerCarro(db, carroId), [db, carroId]);
   const { datos, fallo, reintentar } = useLectura(leer);
-  if (!datos || (!origen && !datos.foto)) return <Pantalla completa>
-    {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <Texto style={estilos.bajada}>{datos ? "Elige primero tu foto desde la ficha del carro." : "Este carro ya no está en tu garaje."}</Texto>}
+  if (!datos || (!origen && !datos.foto)) return <View style={[estilos.fondo, { padding: 20, paddingTop: insets.top + 20, gap: 16 }]}>
+    <Texto accessibilityRole={fallo ? "alert" : undefined} style={estilos.secundario}>{datos === undefined ? fallo ? "No pudimos abrir estos datos." : "Cargando…" : datos ? "Elige primero tu foto desde la ficha del carro." : "Este carro ya no está en tu garaje."}</Texto>
+    {fallo && <Boton titulo="Volver a intentar" secundario alPulsar={reintentar} />}
     <Boton titulo="Volver a la ficha" secundario alPulsar={() => router.dismissTo({ pathname: "/ficha", params: { carroId } })} />
-  </Pantalla>;
+  </View>;
   return <EditorEncuadre key={`${datos.id}-${datos.foto}`} carro={datos} origen={origen} extension={extension} />;
 }
 
@@ -34,8 +37,6 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
   const router = useRouter();
   const { recargar } = useGaraje();
   const insets = useSafeAreaInsets();
-  const { height, fontScale } = useWindowDimensions();
-  const [enBanner, verBanner] = useState(true);
   const encuadre = useSharedValue<Encuadre>(origen ? encuadreInicial : leerEncuadre(carro.fotoEncuadre));
   const [lista, cargar] = useState(false);
   const [ocupado, ocupar] = useState(false);
@@ -84,13 +85,12 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
   }
 
   return <View style={estilos.fondo}>
-    <StatusBar style={enBanner ? "light" : "auto"} />
-    <ScrollView contentContainerStyle={{ paddingBottom: 20 }} scrollEventThrottle={32}
-      onScroll={(e) => verBanner(e.nativeEvent.contentOffset.y < alturaBanner(height, fontScale) - insets.top)}>
+    <StatusBar style="auto" />
+    <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
       <BannerCarro carro={carro} origen={origen} encuadre={encuadre} editable={!ocupado && !guardado} alCargar={cargar} />
       <View style={local.controles}>
-        <Texto accessibilityRole="header" style={estilos.subtitulo}>{guardado ? "Encuadre guardado" : "Ajusta tu foto"}</Texto>
-        <Texto style={estilos.bajada}>{guardado ? "Así se verá en la ficha de tu carro." : "Arrastra para mover y pellizca para acercar. También puedes usar los botones. Guardar cambia solo el encuadre: tu foto queda completa."}</Texto>
+        <Texto accessibilityRole="header" style={estilos.titulo}>{guardado ? "Encuadre guardado" : "Ajusta tu foto"}</Texto>
+        <Texto style={estilos.secundario}>{guardado ? "Así se verá en la ficha de tu carro." : "Arrastra para mover y pellizca para acercar. También puedes usar los botones. Guardar cambia solo el encuadre: tu foto queda completa."}</Texto>
         {!guardado && <>
           <ScrollView horizontal contentContainerStyle={local.flechas}>{([
             ["Alejar", Minus, () => cambiar({ escala: encuadre.value.escala - 0.25 })],
@@ -101,13 +101,13 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
             ["Mover foto a la derecha", ArrowRight, () => cambiar({ x: encuadre.value.x + 0.15 })],
             ["Restablecer", RotateCcw, () => { encuadre.value = encuadreInicial; }],
           ] as const).map(([etiqueta, Icono, accion]) => <Pressable key={etiqueta} accessibilityRole="button" accessibilityLabel={etiqueta}
-            disabled={!lista || ocupado} accessibilityState={{ disabled: !lista || ocupado }} style={estilosFicha.redondo}
+            disabled={!lista || ocupado} accessibilityState={{ disabled: !lista || ocupado }} style={estilosFicha.control}
             onPress={accion}><Icono color={tonos.texto} size={22} /></Pressable>)}</ScrollView>
         </>}
       </View>
     </ScrollView>
     <View style={[estilosFicha.pie, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
+      {!!error && <Texto accessibilityRole="alert" style={estilos.error}>{error}</Texto>}
       {guardado ? <>
         {limpieza && <Boton titulo="Volver a intentar la limpieza" secundario bloqueado={ocupado} alPulsar={() => void limpiar()} />}
         <Boton titulo="Volver a la ficha" bloqueado={ocupado || limpieza} alPulsar={volver} />
@@ -119,7 +119,7 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
   </View>;
 }
 const local = crearEstilos(() => ({
-  controles: { padding: 20, gap: 14, backgroundColor: tonos.fondo },
+  controles: { padding: 20, gap: 14, backgroundColor: tonos.ficha.fondo },
   flechas: { flexDirection: "row", gap: 6 },
   cancelar: { minHeight: 44, alignItems: "center", justifyContent: "center" },
 }));

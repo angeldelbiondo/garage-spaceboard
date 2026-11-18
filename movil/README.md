@@ -4,7 +4,7 @@ La pantalla Rutas permite explorar un ejemplo, capturar un viaje en primer plano
 
 El [piloto de fotos del Garaje](scripts/fotos/README.md) agrega 27 referencias de Wikimedia Commons con fondo eliminado, créditos y respaldo con ilustraciones para los modelos sin foto. Incluye la selección, el proceso reproducible y las pruebas en claro y oscuro; la revisión de la hoja de contacto por Claude y la prueba en el iPhone están pendientes.
 
-Toca el carro en Mi garaje para abrir su [ficha](FICHA-CARRO.md): datos, últimos registros, Editar y Registrar. Puedes elegir una foto propia y ajustar su encuadre viendo el mismo banner. Cancelar conserva lo anterior; el archivo se guarda completo y se puede volver a encuadrar.
+Toca el carro en Mi garaje para abrir su [ficha](FICHA-CARRO.md): datos, últimos registros, Editar y Registrar. Puedes elegir una foto propia y ajustar su encuadre viendo el mismo héroe neutro. Cancelar conserva lo anterior; el archivo se guarda completo y se puede volver a encuadrar.
 
 ## Abrir en un teléfono virtual en Windows
 
@@ -23,7 +23,7 @@ Se instaló el SDK de Android en `%LOCALAPPDATA%\Android\Sdk` con las [herramien
    ```powershell
    cd movil
    npm.cmd ci
-   npm.cmd start -- --go --lan --port 8081
+   npx expo start --port 8081
    ```
 
 3. Con el mouse, abre **Rutas → Ver un ejemplo** y comprueba 24 km, 31:00 y USD 2.20. Vuelve a **Rutas → + Registrar → A mano**. Guarda un viaje ficticio de 12.5 km y 20 minutos. En **Ver mis rutas** abre la fila, cambia la distancia a 13 km y comprueba que sigue habiendo una sola entrada.
@@ -38,13 +38,24 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 ## Abrir la vista web en Windows
 
 1. Desde el repo, ejecuta `cd movil` y `npm ci`. Se comprobó Node 24.11.1 con npm 11.6.2. El lockfile fija las versiones.
-2. Ejecuta `npm run web -- --localhost --port 8766` y abre [Rutas](http://localhost:8766/rutas).
+2. Usa el mismo Metro de Expo Go: `npx expo start --port 8081`. Abre [la app](http://localhost:8081); no arranques otro servidor para la web.
 3. En **Ver un ejemplo**, revisa los 24 km, 31 minutos y $2.20 estimados. Prueba un registro manual para comprobar persistencia. La vista de Windows usa SQLite WASM con las cabeceras que configura Metro.
 
 ## Abrir en iPhone
 
 1. Instala o actualiza Expo Go. La ficha de Panamá lista la versión 58.0.5 con soporte para SDK 58. Conecta el iPhone y la PC a la misma red. [App Store Panamá](https://apps.apple.com/pa/app/expo-go/id982107779)
-2. Con Metro en ejecución para Android puedes usar el mismo QR. Si está cerrado, desde `movil/` ejecuta `npm.cmd start -- --go --lan --port 8081`. Escanea el QR con Cámara, abre Expo Go y entra en **Rutas**. Si iOS pide acceso a la red local, concédelo para que pueda llegar a Metro. Usa el QR actual si la PC cambia de IP. [Inicio con Expo](https://docs.expo.dev/get-started/start-developing/)
+2. Usa el mismo QR del Metro en 8081. Si está cerrado, desde `movil/` ejecuta `npx expo start --port 8081`; fuera del Wi-Fi, `npx expo start --port 8081 --tunnel`. Escanea el QR con Cámara, abre Expo Go y entra en **Garaje**. Si iOS pide acceso a la red local, concédelo para que pueda llegar a Metro. Usa el QR actual si la PC cambia de IP. [Inicio con Expo](https://docs.expo.dev/get-started/start-developing/)
+
+## QA con un solo Metro
+
+Los recorridos usan `QA_BASE_URL` (por defecto `http://localhost:8081`). Si ese Metro no responde y necesitas uno temporal, usa el puerto 8770 y ciérralo al terminar. Tras cambiar dependencias, reinicia el Metro con `--clear`.
+
+```powershell
+$env:QA_BASE_URL="http://localhost:8081"
+node ../test-results/qa-ficha.cjs ../test-results/ficha-adulta-dark/despues dark
+node ../test-results/qa-ficha.cjs ../test-results/ficha-adulta-light/despues light
+node ../test-results/qa-alta-carro.cjs ../test-results/alta-light light
+```
 3. Ejecuta la etapa 1 del plan con datos ficticios primero. El diálogo de permisos de Expo Go pertenece a su cliente. Una compilación propia es necesaria para verificar el texto de permiso de Garage Spaceboard y para ensayar el segundo plano. [Expo Go](https://docs.expo.dev/get-started/start-developing/) · [Expo Location SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/location/)
 
 En **Mi garaje**, elige marca, modelo, forma si falta, color, año, motor y km de hoy. El apodo se puede añadir al editar. Agrega otro carro cuando quieras. **+ Registrar** abre mantenimiento, reparación, combustible, kilometraje y recordatorio. El viaje manual y el GPS se abren desde **Rutas**. Cada entorno guarda su propio historial.

@@ -4,48 +4,58 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { CarroIlustrado } from "./carro-ilustrado";
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { carrocerias } from "./datos/apariencia";
-import type { Carro } from "./datos/bitacora";
+import { combustibles, type Carro } from "./datos/bitacora";
 import { geometriaFoto, leerEncuadre, limitarEncuadre, type Encuadre } from "./datos/encuadre";
-import { nombreSugerido } from "./datos/vehiculos";
+import { nombreSugerido, transmisionTexto, tracciones } from "./datos/vehiculos";
+import { fotoModelo } from "./datos/foto-modelo";
+import { fotosRecursos } from "./datos/fotos-recursos";
+import { TextoFicha as Texto } from "./ficha-ui";
 import { abrirFoto, liberarFoto } from "./fotos";
-import { Texto, crearEstilos, estilos, tonos } from "./visual";
+import { crearEstilos, tonos } from "./visual";
 
 const ImagenAnimada = Animated.createAnimatedComponent(Image);
-
-export function alturaBanner(alto: number, escalaTexto = 1) { return Math.max(370, alto * 0.46) + Math.max(0, escalaTexto - 1) * 200; }
 
 export function BannerCarro({ carro, controles, encuadre, origen, editable = false, alCargar }: {
   carro: Carro; controles?: ReactNode; encuadre?: SharedValue<Encuadre>; origen?: string; editable?: boolean; alCargar?: (lista: boolean) => void;
 }) {
-  const { height, width, fontScale } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const alto = alturaBanner(height, fontScale);
+  const alto = Math.min(244, width * 0.58);
   const id = useId().replaceAll(":", "");
-  const [altoIdentidad, medirIdentidad] = useState(175);
+  const [fallo, marcarFallo] = useState<string>();
+  const referencia = fotoModelo(carro.marca, carro.modelo);
   const marcaModelo = nombreSugerido(carro.marca, carro.modelo);
-  const pastilla = [carro.anio, carro.carroceria ? carrocerias[carro.carroceria] : null].filter(Boolean).join(" · ");
-  return <View testID="banner-carro" style={[local.banner, { minHeight: alto }]}>
-    {carro.foto || origen ? <FotoBanner key={`${carro.foto}-${carro.fotoEncuadre}-${origen}`} archivo={carro.foto} origen={origen}
-      inicial={leerEncuadre(carro.fotoEncuadre)} encuadre={encuadre} editable={editable} alCargar={alCargar} />
-      : <View pointerEvents="none" style={[local.carro, { paddingTop: insets.top + 56 }]}>
-        <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={Math.min(width - 16, 460)} credito={false} enBanner />
-      </View>}
-    {!!(carro.foto || origen) && <View testID="velo-foto" pointerEvents="none" style={[local.velo, { height: altoIdentidad + 70 }]}>
-      <Svg width="100%" height="100%" aria-hidden><Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <Stop offset="0" stopColor={tonos.banner.velo} stopOpacity={0} />
-        <Stop offset="0.2" stopColor={tonos.banner.velo} stopOpacity={tonos.banner.opacidad} />
-        <Stop offset="1" stopColor={tonos.banner.velo} stopOpacity={tonos.banner.opacidad} />
-      </LinearGradient></Defs><Rect width="100%" height="100%" fill={`url(#${id})`} /></Svg>
-    </View>}
-    <View pointerEvents="none" style={local.identidad} onLayout={(e) => medirIdentidad(e.nativeEvent.layout.height)}>
-      {!!pastilla && <View style={local.pastilla}><Texto style={local.rotulo}>{pastilla}</Texto></View>}
-      <Texto accessibilityRole="header" style={local.titulo}>{carro.apodo || marcaModelo}</Texto>
-      {!!marcaModelo && marcaModelo !== carro.apodo && <Texto style={local.modelo}>{marcaModelo}</Texto>}
+  const detalle = [carro.anio, carro.carroceria ? carrocerias[carro.carroceria] : null,
+    carro.motor ?? (carro.combustible === "electrico" ? "Eléctrico" : null),
+    carro.motor && !carro.motor.toLocaleLowerCase().includes(combustibles[carro.combustible].toLocaleLowerCase()) ? combustibles[carro.combustible] : null,
+    carro.transmision ? transmisionTexto(carro.transmision) : null, carro.traccion ? tracciones[carro.traccion] : null].filter(Boolean).join(" · ");
+  return <View testID="banner-carro" style={local.banner}>
+    <View style={[local.controles, { paddingTop: insets.top, paddingHorizontal: Math.max(12, insets.left, insets.right) }]}>{controles}</View>
+    <View testID="escenario-ficha" style={{ height: alto, overflow: "hidden" }}>
+      {carro.foto || origen ? <FotoBanner key={`${carro.foto}-${carro.fotoEncuadre}-${origen}`} archivo={carro.foto} origen={origen}
+        inicial={leerEncuadre(carro.fotoEncuadre)} encuadre={encuadre} editable={editable} alCargar={alCargar} /> : <>
+        <Svg pointerEvents="none" width="100%" height={42} viewBox="0 0 390 42" style={local.sombra} aria-hidden>
+          <Defs><RadialGradient id={id}><Stop offset="0" stopColor={tonos.ficha.sombra} stopOpacity={0.2} />
+            <Stop offset="1" stopColor={tonos.ficha.sombra} stopOpacity={0} /></RadialGradient></Defs>
+          <Ellipse cx={195} cy={21} rx={170} ry={18} fill={`url(#${id})`} />
+        </Svg>
+        {referencia && fallo !== referencia.archivo
+          ? <Image testID="foto-referencia" source={fotosRecursos[referencia.archivo]} accessible accessibilityLabel={`Foto de referencia de ${marcaModelo}`}
+              loading="eager" contentFit="contain" style={{ width: "100%", height: "100%" }} onError={() => marcarFallo(referencia.archivo)} />
+          : <Svg testID="silueta-ficha" width="100%" height="100%" viewBox="0 0 390 226" accessibilityLabel="Contorno de referencia de un carro" accessibilityRole="image">
+            <Path d="M37 145 L39 128 Q40 119 58 116 L93 110 L126 78 Q134 72 151 72 L230 72 Q242 73 253 84 L281 111 L329 119 Q348 124 351 138 L350 150 L321 150 C321 119 277 119 277 150 L113 150 C113 119 69 119 69 150 L42 150 Z"
+              fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            {[91, 299].map((x) => <Circle key={x} cx={x} cy={149} r={16} fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} />)}
+          </Svg>}
+      </>}
     </View>
-    {!!controles && <View pointerEvents="box-none" style={[local.controles, { top: insets.top + 12, left: Math.max(20, insets.left), right: Math.max(20, insets.right) }]}>{controles}</View>}
+    <View style={local.identidad}>
+      <Texto accessibilityRole="header" style={local.titulo}>{carro.apodo || marcaModelo}</Texto>
+      {!!carro.apodo && !!marcaModelo && marcaModelo !== carro.apodo && <Texto style={local.modelo}>{marcaModelo}</Texto>}
+      {!!detalle && <Texto style={local.modelo}>{detalle}</Texto>}
+    </View>
   </View>;
 }
 
@@ -113,14 +123,11 @@ export const estilosFicha = crearEstilos(() => ({
   pie: { paddingHorizontal: 20, paddingTop: 12, gap: 12, backgroundColor: tonos.fondo },
 }));
 const local = crearEstilos(() => ({
-  banner: { backgroundColor: tonos.universos.garaje.color, overflow: "hidden" },
-  carro: { position: "absolute", top: 0, right: 0, bottom: 100, left: 0, alignItems: "center", justifyContent: "center" },
-  controles: { position: "absolute", flexDirection: "row", justifyContent: "space-between" },
-  velo: { position: "absolute", bottom: 0, width: "100%", height: 205 },
-  identidad: { position: "absolute", bottom: 0, width: "100%", alignItems: "center", paddingHorizontal: 20, paddingBottom: 52, paddingTop: 8, gap: 5 },
-  pastilla: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: tonos.fondo },
-  rotulo: { fontSize: 13, fontWeight: "800" },
-  titulo: { ...estilos.titulo, fontSize: 32, lineHeight: 37, color: tonos.banner.texto, textAlign: "center" },
-  modelo: { color: tonos.banner.texto, textAlign: "center", fontSize: 15 },
-  estadoFoto: { position: "absolute", top: "30%", alignSelf: "center", maxWidth: "85%", padding: 12, borderRadius: 16, backgroundColor: tonos.banner.velo },
+  banner: { backgroundColor: tonos.ficha.fondo },
+  controles: { minHeight: 44, flexDirection: "row", justifyContent: "space-between" },
+  sombra: { position: "absolute", bottom: 4 },
+  identidad: { alignItems: "center", paddingHorizontal: 20, paddingBottom: 22, paddingTop: 4, gap: 5 },
+  titulo: { fontSize: 23, fontWeight: "600", textAlign: "center" },
+  modelo: { color: tonos.ficha.secundario, textAlign: "center", fontSize: 13 },
+  estadoFoto: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: tonos.ficha.fondo },
 }));

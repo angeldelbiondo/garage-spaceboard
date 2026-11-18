@@ -31,6 +31,8 @@ const universosOscuro: Universos = {
 const banner = { texto: "#FFFFFF", velo: "#121212", opacidad: 0.8, controlFondo: "#FFFFFF", controlTexto: "#1F1F22" };
 const claro = {
   banner,
+  ficha: { fondo: "#FAFAFA", texto: "#202124", secundario: "#626469", rotulo: "#626469", linea: "#DDDEE0",
+    accion: "#292B2F", sobreAccion: "#FFFFFF", silueta: "#626469", sombra: "#000000" },
   fondo: "#FFFFFF", texto: "#1F1F22", secundario: "#5E5E62", linea: "#E4E3DF", borde: "#77777C",
   accion: "#1F1F22", sobreAccion: "#FFFFFF", relieve: "#000000", enlace: "#1F1F22", suave: "#F2F1ED",
   verde: "#2E6B1A", verdeSuave: "#E6F4DD", error: "#B52A27",
@@ -46,6 +48,8 @@ const claro = {
 export type Tonos = typeof claro;
 const oscuro: Tonos = {
   banner,
+  ficha: { fondo: "#101112", texto: "#F1F2F3", secundario: "#A3A6AC", rotulo: "#A3A6AC", linea: "#303236",
+    accion: "#34363B", sobreAccion: "#F1F2F3", silueta: "#A3A6AC", sombra: "#000000" },
   fondo: "#141416", texto: "#F2F2F2", secundario: "#ABABAF", linea: "#2E2E33", borde: "#8C8C91",
   accion: "#F2F2F2", sobreAccion: "#141416", relieve: "#8A8A8F", enlace: "#F2F2F2", suave: "#26262A",
   verde: "#86D27A", verdeSuave: "#1C2E19", error: "#FF8178",
