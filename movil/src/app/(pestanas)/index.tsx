@@ -12,7 +12,7 @@ import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, proximoVencimiento 
 import { nombreSugerido } from "../../datos/vehiculos";
 import { AccionIlustrada, Anillo, EscenaCarro } from "../../garaje-graficos";
 import { useGaraje } from "../../garaje-contexto";
-import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
+import { EstadoLectura, Fila, SelectorCarro, useLectura } from "../../garaje-ui";
 import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos, type NombreUniverso } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 1 });
@@ -30,6 +30,7 @@ export default function Garaje() {
       <Texto style={estilos.bajada}>Elige tu carro y su color. Cada carga y servicio que registres tendrá su lugar aquí.</Texto>
       <Boton titulo="Agregar primer carro" alPulsar={() => router.push("/carro")} />
     </>}
+    {!cargando && !fallo && <Fila titulo="Tus datos" detalle="Guardar y restaurar una copia del garaje" abrir={() => router.push("/tus-datos")} />}
   </Pantalla>;
 }
 

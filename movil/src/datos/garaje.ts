@@ -121,14 +121,17 @@ const migraciones = [
      CHECK (transmision IS NULL OR transmision IN (${transmisionesValidas.map((v) => `'${v}'`).join(",")}));
    ALTER TABLE carros ADD COLUMN traccion TEXT
      CHECK (traccion IS NULL OR traccion IN (${Object.keys(tracciones).map((v) => `'${v}'`).join(",")}));`,
+  `CREATE TABLE ajustes (clave TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL);`,
 ];
 
-export async function iniciarDatos(db: SQLiteDatabase) {
+export const esquemaActual = migraciones.length;
+
+export async function iniciarDatos(db: SQLiteDatabase, hasta = esquemaActual) {
   // SQLite apaga las llaves foráneas en cada conexión: sin esto no hay borrado en cascada.
   await db.execAsync("PRAGMA foreign_keys = ON");
   const info = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
   if (!info || info.user_version > migraciones.length) throw new Error("Versión de historial incompatible");
-  for (let version = info.user_version; version < migraciones.length; version++) {
+  for (let version = info.user_version; version < hasta; version++) {
     await db.withTransactionAsync(async () => {
       await db.execAsync(`${migraciones[version]}\nPRAGMA user_version = ${version + 1};`);
     });
