@@ -35,6 +35,8 @@ export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={titulo}
+      accessibilityState={{ disabled: !!bloqueado }}
       disabled={bloqueado}
       onPress={alPulsar}
       style={({ pressed }) => [

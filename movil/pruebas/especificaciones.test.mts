@@ -77,9 +77,9 @@ test("v5 conserva todo el carro y sus registros de v4, permite null y restringe 
     motor: "2.4 L turbo", combustible: "diesel", foto: null, fotoEncuadre: null, color: "azul", carroceria: "pickup", kmLitroEstimado: null, transmision: null, traccion: null };
   try {
     await iniciarDatos(db); await guardarCarro(db, carro, false, 18250);
-    sqlite.exec("ALTER TABLE carros DROP COLUMN transmision; ALTER TABLE carros DROP COLUMN traccion; PRAGMA user_version=4;");
+    sqlite.exec("ALTER TABLE carros DROP COLUMN transmision; ALTER TABLE carros DROP COLUMN traccion; DROP TABLE ajustes; PRAGMA user_version=4;");
     await iniciarDatos(db); await iniciarDatos(db);
-    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 5);
+    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 6);
     assert.deepEqual({ ...await leerCarro(db, carro.id) }, carro);
     assert.equal((await leerEventos(db, carro.id))[0].odometro, 18250);
     await guardarCarro(db, { ...carro, transmision: "manual-6", traccion: "4x4" }, true);

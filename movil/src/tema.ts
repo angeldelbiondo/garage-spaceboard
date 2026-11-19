@@ -49,7 +49,7 @@ export type Tonos = typeof claro;
 const oscuro: Tonos = {
   banner,
   ficha: { fondo: "#101112", texto: "#F1F2F3", secundario: "#A3A6AC", rotulo: "#A3A6AC", linea: "#303236",
-    accion: "#34363B", sobreAccion: "#F1F2F3", silueta: "#A3A6AC", sombra: "#000000" },
+    accion: "#F1F2F3", sobreAccion: "#101112", silueta: "#A3A6AC", sombra: "#000000" },
   fondo: "#141416", texto: "#F2F2F2", secundario: "#ABABAF", linea: "#2E2E33", borde: "#8C8C91",
   accion: "#F2F2F2", sobreAccion: "#141416", relieve: "#8A8A8F", enlace: "#F2F2F2", suave: "#26262A",
   verde: "#86D27A", verdeSuave: "#1C2E19", error: "#FF8178",

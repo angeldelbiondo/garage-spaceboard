@@ -195,12 +195,19 @@ function Asistente({ carro }: { carro?: Carro }) {
           <Texto style={{ color: tonos.universos.garaje.tinta }}>Según Wikipedia</Texto>
         </Pressable>
         {!manual && <>
-          {generacion.motores.map((m, indice) => <Pressable key={indice} accessibilityRole="button" accessibilityState={{ selected: motorElegido === indice }}
+          <Texto style={estilos.nota}>{["diesel", "gasolina", "hibrido", "electrico"].filter(c => generacion.motores.some(m => m.combustible === c)).map(c => combustibles[c as Combustible]).join(" \u00b7 ")}</Texto>
+          {(["diesel", "gasolina", "hibrido", "electrico", null] as const).map(grupo => {
+            const motores = generacion.motores.map((m, indice) => ({ m, indice })).filter(({ m }) => m.combustible === grupo);
+            return motores.length ? <View key={grupo ?? "sin-dato"} style={{ gap: 12 }}>
+              <Texto accessibilityRole="header" style={estilos.nota}>{grupo ? combustibles[grupo] : "Sin combustible indicado"}</Texto>
+              {motores.map(({ m, indice }) => <Pressable key={indice} accessibilityRole="button" accessibilityState={{ selected: motorElegido === indice }}
             accessibilityLabel={[etiquetaMotor(m), m.codigo, m.hp ? `${m.hp} hp` : null, m.kW ? `${m.kW} kW` : null].filter(Boolean).join(" · ")}
             onPress={() => seleccionarMotor(m, indice)} style={[local.motorReal, motorElegido === indice && local.elegida]}>
             <Texto style={local.rotulo}>{motorElegido === indice ? "✓ " : ""}{etiquetaMotor(m)}</Texto>
             {!!(m.codigo || m.hp || m.kW) && <Texto style={estilos.nota}>{[m.codigo, m.hp ? `${m.hp} hp` : null, m.kW ? `${m.kW} kW` : null].filter(Boolean).join(" · ")}</Texto>}
           </Pressable>)}
+            </View> : null;
+          })}
         </>}
         {generacion.transmisiones.length === 1 && <Texto style={estilos.nota}>Transmisión de esta generación: {transmisionTexto(claveTransmision(generacion.transmisiones[0]))}</Texto>}
         {generacion.traccion.length === 1 && <Texto style={estilos.nota}>Tracción de esta generación: {tracciones[generacion.traccion[0]]}</Texto>}

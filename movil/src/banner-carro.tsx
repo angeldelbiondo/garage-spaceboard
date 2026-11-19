@@ -6,6 +6,7 @@ import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGesture
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { carrocerias } from "./datos/apariencia";
+import { contornosFicha } from "./datos/siluetas-ficha";
 import { combustibles, type Carro } from "./datos/bitacora";
 import { geometriaFoto, leerEncuadre, limitarEncuadre, type Encuadre } from "./datos/encuadre";
 import { nombreSugerido, transmisionTexto, tracciones } from "./datos/vehiculos";
@@ -27,13 +28,14 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
   const [fallo, marcarFallo] = useState<string>();
   const referencia = fotoModelo(carro.marca, carro.modelo);
   const marcaModelo = nombreSugerido(carro.marca, carro.modelo);
-  const detalle = [carro.anio, carro.carroceria ? carrocerias[carro.carroceria] : null,
-    carro.motor ?? (carro.combustible === "electrico" ? "Eléctrico" : null),
-    carro.motor && !carro.motor.toLocaleLowerCase().includes(combustibles[carro.combustible].toLocaleLowerCase()) ? combustibles[carro.combustible] : null,
-    carro.transmision ? transmisionTexto(carro.transmision) : null, carro.traccion ? tracciones[carro.traccion] : null].filter(Boolean).join(" · ");
+  const identidad = [carro.anio, carro.carroceria ? carrocerias[carro.carroceria] : null].filter(Boolean).join(" · ");
+  const motor = [carro.motor ?? (carro.combustible === "electrico" ? "Eléctrico" : null),
+    carro.motor && !carro.motor.toLocaleLowerCase().includes(combustibles[carro.combustible].toLocaleLowerCase()) ? combustibles[carro.combustible].toLocaleLowerCase() : null].filter(Boolean).join(" ");
+  const segmentos = [motor, carro.transmision ? transmisionTexto(carro.transmision) : null, carro.traccion ? tracciones[carro.traccion] : null].filter(Boolean);
+  const contorno = contornosFicha[carro.carroceria ?? "sedan"];
   return <View testID="banner-carro" style={local.banner}>
     <View style={[local.controles, { paddingTop: insets.top, paddingHorizontal: Math.max(12, insets.left, insets.right) }]}>{controles}</View>
-    <View testID="escenario-ficha" style={{ height: alto, overflow: "hidden" }}>
+    <View testID="escenario-ficha" style={{ height: alto, marginHorizontal: Math.max(16, insets.left, insets.right), overflow: "hidden" }}>
       {carro.foto || origen ? <FotoBanner key={`${carro.foto}-${carro.fotoEncuadre}-${origen}`} archivo={carro.foto} origen={origen}
         inicial={leerEncuadre(carro.fotoEncuadre)} encuadre={encuadre} editable={editable} alCargar={alCargar} /> : <>
         <Svg pointerEvents="none" width="100%" height={42} viewBox="0 0 390 42" style={local.sombra} aria-hidden>
@@ -44,8 +46,8 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
         {referencia && fallo !== referencia.archivo
           ? <Image testID="foto-referencia" source={fotosRecursos[referencia.archivo]} accessible accessibilityLabel={`Foto de referencia de ${marcaModelo}`}
               loading="eager" contentFit="contain" style={{ width: "100%", height: "100%" }} onError={() => marcarFallo(referencia.archivo)} />
-          : <Svg testID="silueta-ficha" width="100%" height="100%" viewBox="0 0 390 226" accessibilityLabel="Contorno de referencia de un carro" accessibilityRole="image">
-            <Path d="M37 145 L39 128 Q40 119 58 116 L93 110 L126 78 Q134 72 151 72 L230 72 Q242 73 253 84 L281 111 L329 119 Q348 124 351 138 L350 150 L321 150 C321 119 277 119 277 150 L113 150 C113 119 69 119 69 150 L42 150 Z"
+          : <Svg testID="silueta-ficha" width="100%" height="100%" viewBox="0 0 390 226" accessibilityLabel={`Contorno de referencia: ${carrocerias[carro.carroceria ?? "sedan"]}`} accessibilityRole="image">
+            <Path d={contorno}
               fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {[91, 299].map((x) => <Circle key={x} cx={x} cy={149} r={16} fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} />)}
           </Svg>}
@@ -54,7 +56,10 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
     <View style={local.identidad}>
       <Texto accessibilityRole="header" style={local.titulo}>{carro.apodo || marcaModelo}</Texto>
       {!!carro.apodo && !!marcaModelo && marcaModelo !== carro.apodo && <Texto style={local.modelo}>{marcaModelo}</Texto>}
-      {!!detalle && <Texto style={local.modelo}>{detalle}</Texto>}
+      {!!identidad && <Texto style={local.modelo}>{identidad}</Texto>}
+      <View testID="detalle-banner" style={local.segmentos}>{segmentos.map((segmento, i) =>
+        <Texto testID="segmento-banner" key={i} style={local.modelo}>{segmento}{i < segmentos.length - 1 ? "\u00a0·" : ""}</Texto>)}
+      </View>
     </View>
   </View>;
 }
@@ -129,5 +134,6 @@ const local = crearEstilos(() => ({
   identidad: { alignItems: "center", paddingHorizontal: 20, paddingBottom: 22, paddingTop: 4, gap: 5 },
   titulo: { fontSize: 23, fontWeight: "600", textAlign: "center" },
   modelo: { color: tonos.ficha.secundario, textAlign: "center", fontSize: 13 },
+  segmentos: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 4, rowGap: 3 },
   estadoFoto: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, alignItems: "center", justifyContent: "center", padding: 20, backgroundColor: tonos.ficha.fondo },
 }));

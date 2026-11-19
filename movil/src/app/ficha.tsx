@@ -96,8 +96,8 @@ export default function Ficha() {
   ];
   const cifras = [
     { dato: "km", titulo: "Kilometraje", valor: km === null ? "—" : numero.format(km), unidad: km === null ? "" : "km", detalle: km === null ? "Anotar km" : "Del tablero", universo: "rutas", Icono: Gauge, simbolo: "gauge.with.dots.needle.50percent", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } }) },
-    { dato: "servicio", titulo: "Próximo servicio", valor: faltaServicio === null ? "—" : numero.format(Math.max(0, faltaServicio)), unidad: faltaServicio === null ? "" : unidadServicio, detalle: proximo ? proximo.vencido ? "Ya toca" : unidadServicio === "km" ? "Por recorrer" : "Por vencer" : "Crear aviso", universo: "recordatorios", Icono: Bell, simbolo: "bell", accion: () => router.push({ pathname: "/aviso", params: { carroId } }) },
-    { dato: "gasto", titulo: "Gastado este mes", valor: gasto.centavos === null ? "—" : dinero(gasto.centavos).slice(1), unidad: "", detalle: gasto.centavos === null ? "Anotar gasto" : gasto.parcial ? "Parcial · faltan montos" : "Cargas y trabajos", universo: "garaje", Icono: CircleDollarSign, simbolo: "dollarsign.circle", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "combustible" } }) },
+    { dato: "servicio", titulo: "Servicio", valor: faltaServicio === null ? "—" : numero.format(Math.max(0, faltaServicio)), unidad: faltaServicio === null ? "" : unidadServicio, detalle: proximo ? proximo.vencido ? "Ya toca" : unidadServicio === "km" ? "Por recorrer" : "Por vencer" : "Crear aviso", universo: "recordatorios", Icono: Bell, simbolo: "bell", accion: () => router.push({ pathname: "/aviso", params: { carroId } }) },
+    { dato: "gasto", titulo: "Este mes", valor: gasto.centavos === null ? "—" : dinero(gasto.centavos).slice(1), unidad: "", detalle: gasto.centavos === null ? "Anotar gasto" : gasto.parcial ? "Parcial · faltan montos" : "Cargas y trabajos", universo: "garaje", Icono: CircleDollarSign, simbolo: "dollarsign.circle", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "combustible" } }) },
   ] as const;
   const cifrasEnColumna = fontScale > 1.3 || anchoContenido < 240 || cifras.some((c) => c.valor.length > (width < 360 ? 7 : 9));
   return <View style={ficha.fondo}>
@@ -167,7 +167,7 @@ const local = crearEstilos(() => ({
   numeroFila: { flexDirection: "row", alignItems: "baseline", gap: 3, minHeight: 32 },
   valor: { fontSize: 26, fontWeight: "600", fontVariant: ["tabular-nums"] },
   unidad: { fontSize: 12, fontWeight: "400", color: tonos.ficha.secundario },
-  rotulo: { fontSize: 12, minHeight: 30, color: tonos.ficha.rotulo },
+  rotulo: { fontSize: 12, minHeight: 16, color: tonos.ficha.rotulo },
   detalle: { color: tonos.ficha.secundario, fontSize: 12 },
   fotosTitulo: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   velo: { flex: 1, backgroundColor: tonos.velo, alignItems: "center", justifyContent: "center", padding: 24 },
