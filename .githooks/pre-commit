@@ -1,0 +1,17 @@
+#!/bin/sh
+# Activar una vez por clon: git config core.hooksPath .githooks
+
+if ! git diff --cached --name-only | grep -q '^movil/'; then
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)/movil" || exit 1
+if [ ! -d node_modules ]; then
+  echo "pre-commit: faltan dependencias. Corre: cd movil && npm ci" >&2
+  exit 1
+fi
+
+if ! (npm run --silent tipos && npm run --silent lint); then
+  echo "pre-commit: corrige lo anterior (lint muestra solo errores y el tope de avisos; para ver los avisos: cd movil && npx eslint .). Si es un caso puntual: git commit --no-verify (el CI lo vuelve a correr)." >&2
+  exit 1
+fi

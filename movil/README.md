@@ -94,6 +94,7 @@ Se abre en Expo Go con el QR de la actualización en expo.dev, desde cualquier r
 
 ```powershell
 npm run tipos
+npm run lint
 npm test
 npx expo install --check
 npx expo-doctor
@@ -102,6 +103,15 @@ npx expo export --platform android --output-dir dist/android
 ```
 
 Las pruebas cubren cálculo de combustible, validación de muestras GPS y el contrato de escritura y edición en SQLite. Las exportaciones son paquetes JS para cada plataforma.
+
+### Guardarraíles de código
+
+`tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, un solo job en cada push a `main` y cada pull request, sin costo), el pre-commit y tu terminal.
+
+- **Lint.** `eslint.config.js` parte de la configuración oficial de Expo (`eslint-config-expo`, SDK 58) y agrega los límites entre capas. Cada regla dice qué hacer. `src/datos` y los módulos puros (`src/rutas/datos.ts`, `src/rutas/medicion.ts`) no importan pantallas, componentes ni React, porque las pruebas los corren con `node --test` sin Metro. Las pantallas (`src/app`) no se importan desde otros módulos. `pruebas/limites-lint.test.mts` comprueba que esas reglas siguen mordiendo.
+- **Avisos.** Tres reglas del React Compiler (`react-hooks/refs`, `react-hooks/set-state-in-effect`, `react-hooks/immutability`) están en aviso porque la app no activa el compilador y marcaban 33 usos existentes. `npm run lint` muestra solo errores y aplica el tope de avisos (`--max-warnings`), que solo baja: si falla por el tope, corrige los avisos nuevos, no subas el número. La lista completa de avisos sale con `npx eslint .` (o `npx eslint <archivo>`). Cuando se limpien, esas reglas pasan a `error`.
+- **Pre-commit.** Se activa una vez por clon con `git config core.hooksPath .githooks`. Corre `tipos` y `lint` solo si el commit toca `movil/` (unos 25 s). Para saltarlo en un caso puntual: `git commit --no-verify`; el CI lo vuelve a correr.
+- **Límite conocido.** `no-restricted-imports` solo ve `import` y `export ... from`: no ve un `require()` (como los de `especificaciones-carga.ts`) ni un `import()` dinámico. Medido el 19 de noviembre de 2026 con archivos de prueba.
 
 | Comprobación del 14 de noviembre de 2026 | Resultado |
 |---|---|

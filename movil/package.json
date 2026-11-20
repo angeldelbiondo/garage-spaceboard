@@ -39,6 +39,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -47,6 +49,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "tipos": "tsc --noEmit",
+    "lint": "eslint . --quiet --max-warnings 47",
     "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.mts"
   },
   "private": true
