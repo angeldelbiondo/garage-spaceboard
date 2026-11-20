@@ -31,17 +31,26 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 
 | Fase | Qué se entrega | Prueba para avanzar |
 |---|---|---|
-| 0. Terminar Garaje (actual) | 1) Ficha del carro con el look adulto. 2) Consumo por modelo y versión con fuente, marcado como estimado, en L/100 km (km/L como alternativa). 3) Guardar y restaurar una copia del garaje. 4) Más modelos con foto (26 → ~60). 5) Pintar la foto con el color elegido. | Angel aprueba la Ficha en su iPhone; los 26 modelos con foto tienen consumo con fuente; guardar, borrar y restaurar deja los mismos conteos; hoja de contacto de fotos revisada; cada foto tiene máscara revisada o conserva su color. |
+| 0. Terminar Garaje (actual) | 1) Ficha del carro con el look adulto. 2) Consumo por modelo y versión con fuente, marcado como estimado, en L/100 km (km/L como alternativa). 3) Guardar y restaurar una copia del garaje. 4) Más modelos con foto (26 → ~60). 5) Pintar la foto con el color elegido. | Angel aprueba la Ficha en su iPhone; los 26 modelos con foto tienen consumo con fuente; guardar, borrar y restaurar deja los mismos conteos; hoja de contacto de fotos revisada; cada foto tiene máscara revisada o conserva su color; cada estado vacío, de error y de final ofrece una siguiente acción y una salida (QA). |
 | 1. Viajes automáticos (ensayo) | GPS en segundo plano en una compilación propia; detección por la conexión del carro (CarPlay o Bluetooth), movimiento y GPS. Pospuesto sin fecha: requiere la cuenta de Apple Developer (US$99). | Una semana de manejo normal de Angel: ≥90 % de los viajes detectados, distancia dentro de ±5 % del odómetro y batería medida. |
 | 2. Rutas | Bandeja «¿Fue en tu carro?», odómetro estimado con los km del GPS que avanza los avisos por km, resumen semanal con el precio tope de la SNE. | Dos semanas sin anotar km a mano y el aviso por km avanza bien. |
-| 3. Prueba privada | TestFlight con 5–8 conductores de Panamá. | ≥4 de 8 abren la app en la semana 3 sin que se lo pidan. |
-| 4. Notificaciones locales | Resumen del domingo, servicio que toca y papeles del carro (revisado, placa, seguro). | Tasa de apertura y de desactivación medida en el grupo. |
+| 3. Prueba privada | TestFlight con 5–8 conductores de Panamá. | ≥4 de 8 abren la app en la semana 3 sin que se lo pidan. Se anota por probador cuántos registros hizo en sus primeros 7 días, para contrastar la hipótesis «3 registros en 7 días anticipan abrir la app en la semana 3» (hipótesis del Tech Lead, no criterio de paso). Antes de invitar a nadie, prueba de desinstalación en un teléfono: guardar copia, borrar la app, reinstalar, importar y comparar los conteos. |
+| 4. Notificaciones locales | Resumen del domingo, servicio que toca y papeles del carro (revisado, placa, seguro). Cada aviso nombra un hecho real del carro; nunca «te extrañamos». | Tasa de apertura y de desactivación medida en el grupo. Ningún aviso sale sin un hecho de origen. |
 | 5. Suscripción | RevenueCat y una función en la nube para la llave de DeepSeek y el tope de US$0.25. | Compra y restauración de la suscripción en TestFlight. |
 | 6. IA como entrada por voz | «Le cambié el aceite, $57» se vuelve un registro; resumen para el mecánico. No es un chat genérico. | ≥80 % de 20 frases reales quedan como registros correctos sin editar. |
 | 7. Widgets | Próximo servicio y la semana manejada (`expo-widgets`, compilación propia). | Widget actualizado tras un registro en iPhone y Android. |
 | 8. Lanzamiento | Inglés y portugués, revisión legal, analítica y ficha de la tienda. | Ficha aprobada en las dos tiendas. |
 
-No se hace: racha diaria, puntaje de salud del carro, chatbot genérico, comunidad ni lectura de recibos sin evidencia. Nunca pedir el precio del combustible a mano. Lo pendiente de cada fase vive en la nota del proyecto en el vault de Angel.
+**Filtro de hábito honesto (aprobado por Angel el 19 de noviembre de 2026; reglas y comprobación en [DISENO.md](DISENO.md)).** Cuatro criterios cruzan las fases:
+
+| Regla | Dónde se prueba |
+|---|---|
+| 1. «Combustible» en dos toques o menos con los últimos valores | Pieza por especificar y construir: el formulario abre vacío hoy y no está entre las cinco piezas de la fase 0. Angel decide cuándo entra. El script QA cuenta los toques. |
+| 2. Todo estado vacío, de error y de final ofrece la siguiente acción y una salida | QA de la fase 0 y de cada fase que agregue pantallas. |
+| 3. Cada aviso nombra un hecho real del carro | Fase 4, junto con la tasa de apertura y de desactivación. |
+| 4. Prueba de desinstalación y momento de hábito | Fase 3 (TestFlight). La hipótesis de los 3 registros en 7 días se anota ahí. |
+
+No se hace: racha diaria, puntaje de salud del carro, chatbot genérico, comunidad ni lectura de recibos sin evidencia. Tampoco recompensas al azar, listas sin fin ni una salida escondida. Nunca pedir el precio del combustible a mano. Lo pendiente de cada fase vive en la nota del proyecto en el vault de Angel.
 
 **Modelo de datos.** Versión 2 de SQLite en `movil/src/datos/garaje.ts`, con reglas en su encabezado y pruebas en `movil/pruebas/garaje.test.mts`. Las tablas son carros, recordatorios, eventos (una sola línea de tiempo por carro), items (trabajos y piezas), fotos, mensajes de IA y viajes por carro. Odómetro actual, km/L medido, precio por litro y próximo aviso se calculan al leer. La migración conserva los viajes ya guardados. El viaje manual queda como función terciaria; el centro de Rutas es el viaje automático.
 
