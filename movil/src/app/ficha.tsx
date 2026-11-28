@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BannerCarro } from "../banner-carro";
 import { carrocerias, coloresCarro } from "../datos/apariencia";
 import { combustibles, dinero, guardarFotoCarro, leerAvisos, leerCarro, leerEventos } from "../datos/bitacora";
+import { litrosPorCien } from "../datos/consumo";
 import { encuadreInicial } from "../datos/encuadre";
 import { fotoModelo } from "../datos/foto-modelo";
-import { gastoDelMes, kmActual, proximoVencimiento } from "../datos/panel";
+import { consumoDelCarro, gastoDelMes, kmActual, proximoVencimiento } from "../datos/panel";
 import { generacionPara, transmisionTexto, tracciones } from "../datos/vehiculos";
 import { especificacionesDe } from "../datos/especificaciones-carga";
 import { EventoFila } from "../evento-fila";
@@ -43,7 +44,7 @@ export default function Ficha() {
   const [quitar, confirmarQuitar] = useState(false);
   const [pendiente, limpiarPendiente] = useState<string>();
   const volver = () => router.canGoBack() ? router.back() : router.replace("/");
-  const editar = () => router.push({ pathname: "/carro", params: { id: carroId } });
+  const editar = () => router.push({ pathname: "/carro", params: { id: carroId, origen: "ficha" } });
   const ajustar = () => router.push({ pathname: "/encuadre", params: { carroId } });
 
   async function seleccionar(camara = false) {
@@ -81,6 +82,7 @@ export default function Ficha() {
   </View>;
   const { carro, eventos, avisos } = datos;
   const km = kmActual(eventos), gasto = gastoDelMes(eventos), proximo = proximoVencimiento(avisos, eventos);
+  const consumo = consumoDelCarro(eventos, carro);
   const faltaServicio = proximo?.faltanKm ?? proximo?.faltanDias ?? null;
   const unidadServicio = proximo?.faltanKm !== null ? "km" : "días";
   const plazo = proximo ? [proximo.faltanKm !== null ? `${numero.format(Math.max(0, proximo.faltanKm))} km` : null,
@@ -92,7 +94,6 @@ export default function Ficha() {
     ["Marca", carro.marca], ["Modelo", carro.modelo], ["Año", carro.anio?.toString()], ["Motor", carro.motor ?? (carro.combustible === "electrico" ? "Eléctrico" : null)],
     ["Transmisión", carro.transmision ? transmisionTexto(carro.transmision) : null], ["Tracción", carro.traccion ? tracciones[carro.traccion] : null],
     ["Combustible", combustibles[carro.combustible]], ["Color", coloresCarro[carro.color]], ["Forma", carro.carroceria ? carrocerias[carro.carroceria] : null],
-    ...(carro.kmLitroEstimado ? [["Consumo estimado", `${numero.format(100 / carro.kmLitroEstimado)} L/100 km`]] : []),
   ];
   const cifras = [
     { dato: "km", titulo: "Kilometraje", valor: km === null ? "—" : numero.format(km), unidad: km === null ? "" : "km", detalle: km === null ? "Anotar km" : "Del tablero", universo: "rutas", Icono: Gauge, simbolo: "gauge.with.dots.needle.50percent", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } }) },
@@ -127,6 +128,9 @@ export default function Ficha() {
         </View>
         <Texto accessibilityRole="header" style={ficha.titulo}>Características</Texto>
         <View>{caracteristicas.map(([rotulo, valor], i) => <FilaFicha key={rotulo} testID={i === 0 ? "primera-fila-ficha" : undefined} titulo={rotulo!} valor={valor || "Agregar"} abrir={editar} />)}</View>
+        <FilaFicha titulo={consumo ? consumo.etiqueta === "medido" ? "Consumo medido" : "Consumo estimado" : "Consumo"}
+          valor={consumo ? litrosPorCien(consumo.valor) : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"}
+          abrir={() => router.push({ pathname: "/panel", params: { carroId, dato: "consumo" } })} />
         {!!especificacion && <FilaFicha titulo="Fuente de los datos" valor="Wikipedia" enlace abrir={() => { void Linking.openURL(`${especificacion.url}?oldid=${especificacion.revid}`).catch(() => ponerError("No pudimos abrir la fuente. Vuelve a intentar cuando tengas conexión.")); }} />}
         <Texto accessibilityRole="header" style={ficha.titulo}>Últimos registros</Texto>
         {eventos.length ? eventos.slice(0, 3).map((evento) => <EventoFila key={evento.id} evento={evento} sobrio />)

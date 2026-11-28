@@ -74,12 +74,12 @@ test("Hilux 2020 ofrece motores de octava generación; solapamientos y años fue
 test("v5 conserva todo el carro y sus registros de v4, permite null y restringe caja/tracción", async () => {
   const { db, sqlite } = abrirMemoria();
   const carro: Carro = { id: "hilux", apodo: "Hilux ficticia", marca: "Toyota", modelo: "Hilux", anio: 2020,
-    motor: "2.4 L turbo", combustible: "diesel", foto: null, fotoEncuadre: null, color: "azul", carroceria: "pickup", kmLitroEstimado: null, transmision: null, traccion: null };
+    motor: "2.4 L turbo", combustible: "diesel", foto: null, fotoEncuadre: null, color: "azul", carroceria: "pickup", kmLitroEstimado: null, referenciaConsumoId: null, transmision: null, traccion: null };
   try {
     await iniciarDatos(db); await guardarCarro(db, carro, false, 18250);
-    sqlite.exec("ALTER TABLE carros DROP COLUMN transmision; ALTER TABLE carros DROP COLUMN traccion; DROP TABLE ajustes; PRAGMA user_version=4;");
+    sqlite.exec("ALTER TABLE carros DROP COLUMN referencia_consumo_id; ALTER TABLE carros DROP COLUMN transmision; ALTER TABLE carros DROP COLUMN traccion; DROP TABLE ajustes; PRAGMA user_version=4;");
     await iniciarDatos(db); await iniciarDatos(db);
-    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 6);
+    assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 7);
     assert.deepEqual({ ...await leerCarro(db, carro.id) }, carro);
     assert.equal((await leerEventos(db, carro.id))[0].odometro, 18250);
     await guardarCarro(db, { ...carro, transmision: "manual-6", traccion: "4x4" }, true);

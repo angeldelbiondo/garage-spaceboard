@@ -11,7 +11,7 @@ import { transmisionesValidas, tracciones } from "./vehiculos.ts";
  *
  * Se guardan hechos, no resultados. Se calculan al leer:
  * - Odómetro actual: la lectura más alta de `eventos`, más los km de viajes posteriores.
- * - km/L medido: tramos entre dos cargas con `tanque_lleno = 1`. `carros.km_litro_estimado` es solo el punto de partida.
+ * - Consumo medido: tramos entre dos cargas con `tanque_lleno = 1`. La versión confirmada se guarda como `referencia_consumo_id`.
  * - Precio por litro: costo_centavos / litros.
  * - Próximo aviso: `proximoAviso`, con la última vez que un evento cumplió el recordatorio.
  *
@@ -122,6 +122,8 @@ const migraciones = [
    ALTER TABLE carros ADD COLUMN traccion TEXT
      CHECK (traccion IS NULL OR traccion IN (${Object.keys(tracciones).map((v) => `'${v}'`).join(",")}));`,
   `CREATE TABLE ajustes (clave TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL);`,
+  `ALTER TABLE carros ADD COLUMN referencia_consumo_id TEXT
+     CHECK (referencia_consumo_id IS NULL OR length(trim(referencia_consumo_id)) BETWEEN 1 AND 120);`,
 ];
 
 export const esquemaActual = migraciones.length;

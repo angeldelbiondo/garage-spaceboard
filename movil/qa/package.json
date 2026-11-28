@@ -1,0 +1,11 @@
+{
+  "name": "garage-spaceboard-qa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "consumo": "node consumo.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

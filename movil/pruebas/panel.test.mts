@@ -1,10 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, proximoVencimiento } from "../src/datos/panel.ts";
-import type { Aviso, Evento } from "../src/datos/bitacora.ts";
+import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
+import { identidadConsumo, kilometrosPorLitro, litrosPorCien, versionesDe } from "../src/datos/consumo.ts";
+import { referenciasConsumo, type ReferenciaConsumo } from "../src/datos/consumo-referencias.ts";
 const hoy = "2026-11-15";
 const evento = (id: string, campos: Partial<Evento> = {}): Evento => ({ id, carroId: "ficticio", tipo: "odometro", fecha: hoy, odometro: null, costo: null, titulo: null, notas: null, litros: null, lleno: null, recordatorioId: null, ...campos });
 const aviso: Aviso = { id: "aceite", carroId: "ficticio", titulo: "Servicio ficticio", cadaDias: 30, cadaKm: 5000, fecha: "2026-11-01", desdeKm: 10000 };
+const carro: Carro = {
+  id: "ficticio", apodo: "Mi carro", marca: "Marca ficticia", modelo: "Modelo ficticio", anio: 2025, motor: "2.0 L",
+  combustible: "gasolina", foto: null, fotoEncuadre: null, color: "plata", carroceria: null, transmision: "cvt", traccion: null,
+  kmLitroEstimado: 12, referenciaConsumoId: null,
+};
+const referencia: ReferenciaConsumo = {
+  id: "2025-base", marca: "Marca ficticia", modelo: "Modelo ficticio", anio: 2025, combustible: "gasolina",
+  version: "Base 2.0 L CVT", motor: "2 L", cilindrada: 2, transmision: "cvt", mercado: "País ficticio",
+  litrosCienKm: 8, ciclo: "Combinado ficticio", fuente: "Fabricante ficticio", url: "https://example.org/version",
+};
 
 test("panel vacío, lectura real, cero conocido, mes local y gastos parciales sin duplicar trabajos", () => {
   assert.equal(kmActual([], hoy), null);
@@ -42,15 +54,65 @@ test("vencimientos por km, fecha, ambos, cumplidos y sin lectura; progreso acota
   assert.equal(proximoVencimiento([{ ...unico, id: "vencido" }, aviso], [], hoy)?.aviso.id, "vencido");
 });
 
-test("consumo de lleno a lleno suma parciales y nunca inventa litros faltantes", () => {
-  const carga = (id: string, fecha: string, odometro: number, litros: number | null, lleno: number | null) => evento(id, { tipo: "combustible", fecha, odometro, litros, lleno });
+test("consumo de lleno a lleno suma parciales y corta tramos con datos insuficientes", () => {
+  const carga = (id: string, fecha: string, odometro: number | null, litros: number | null, lleno: number | null) => evento(id, { tipo: "combustible", fecha, odometro, litros, lleno });
   const a = carga("a", "2026-11-01", 10000, 40, 1);
   const b = carga("b", "2026-11-05", 10200, 20, 0);
   const c = carga("c", "2026-11-10", 10500, 30, 1);
-  assert.equal(consumoDelCarro([c, b, a], null, hoy)?.valor, 10);
-  assert.equal(consumoDelCarro([c, b, a], null, hoy)?.etiqueta, "medido");
-  assert.equal(consumoDelCarro([c, { ...b, litros: null }, a], null, hoy), null);
-  assert.equal(consumoDelCarro([a], 12, hoy)?.etiqueta, "estimado");
-  assert.equal(consumoDelCarro([a], null, hoy), null);
-  assert.equal(consumoDelCarro([{ ...c, odometro: 9000 }, a], null, hoy), null);
+  const confirmado = { ...carro, referenciaConsumoId: referencia.id };
+  const resultado = consumoDelCarro([c, b, a], confirmado, hoy, [referencia]);
+  assert.deepEqual(resultado, { valor: 10, etiqueta: "medido", desde: a.fecha, hasta: c.fecha });
+  assert.equal(litrosPorCien(resultado!.valor), "10 L/100 km");
+  assert.equal(kilometrosPorLitro(resultado!.valor), "10 km/L");
+  assert.equal(consumoDelCarro([c, { ...b, odometro: null }, a], carro, hoy)?.valor, 10);
+  assert.equal(consumoDelCarro([c, { ...b, litros: null }, a], carro, hoy), null);
+  assert.equal(consumoDelCarro([c, { ...b, lleno: 1, odometro: null }, a], carro, hoy), null);
+  assert.equal(consumoDelCarro([{ ...c, odometro: 10100 }, b, a], carro, hoy), null);
+  assert.equal(consumoDelCarro([{ ...c, carroId: "otro" }, b, a], carro, hoy), null);
+  assert.equal(consumoDelCarro([{ ...c, fecha: "2026-11-16" }, b, a], carro, hoy), null);
+  assert.equal(consumoDelCarro([c, b, a], { ...confirmado, combustible: "electrico" }, hoy, [referencia]), null);
+});
+
+test("la referencia exige versión elegida y datos compatibles, fuera de la medición", () => {
+  const catalogo = [referencia, { ...referencia, id: "2025-otro-mercado", mercado: "Otro mercado" }];
+  assert.equal(versionesDe(carro, catalogo).length, 2);
+  assert.equal(versionesDe({ ...carro, motor: "2.0 L turbo" }, catalogo).length, 0);
+  assert.equal(versionesDe({ ...carro, motor: "2.5 L" }, [{ ...referencia, motor: undefined }]).length, 0);
+  assert.equal(versionesDe({ ...carro, transmision: "manual" }, catalogo).length, 0);
+  assert.equal(versionesDe({ ...carro, motor: "2.0L" }, catalogo).length, 2);
+  assert.equal(identidadConsumo({ ...carro, motor: "2,0l" }), identidadConsumo(carro));
+  assert.equal(consumoDelCarro([], carro, hoy, catalogo), null);
+  assert.equal(consumoDelCarro([], { ...carro, referenciaConsumoId: referencia.id, anio: 2024 }, hoy, catalogo), null);
+  assert.deepEqual(consumoDelCarro([], { ...carro, referenciaConsumoId: referencia.id }, hoy, catalogo),
+    { valor: 12.5, etiqueta: "estimado", referencia });
+});
+
+test("cargas del mismo día usan el odómetro y una posición ambigua no reemplaza el tramo previo", () => {
+  const carga = (id: string, fecha: string, odometro: number | null, litros: number, lleno: 0 | 1) =>
+    evento(id, { tipo: "combustible", fecha, odometro, litros, lleno });
+  const a = carga("a", "2026-11-01", 1000, 30, 1);
+  const b = carga("b", "2026-11-04", 1200, 20, 1);
+  const parcial = carga("c", hoy, 1420, 10, 0);
+  const c = carga("d", hoy, 1400, 25, 1);
+  const d = carga("e", hoy, 1500, 30, 1);
+  assert.equal(consumoDelCarro([a, b, c, parcial, d], carro, hoy)?.valor, 2.5);
+  assert.equal(consumoDelCarro([d, parcial, c, b, a], carro, hoy)?.valor, 2.5);
+  for (const odometro of [null, 1400, 1500]) {
+    assert.deepEqual(consumoDelCarro([d, c, { ...parcial, odometro }, b, a], carro, hoy),
+      { valor: 10, etiqueta: "medido", desde: a.fecha, hasta: b.fecha });
+  }
+  const parcialAnterior = { ...parcial, fecha: "2026-11-09", odometro: null };
+  assert.equal(consumoDelCarro([d, parcialAnterior, b, a], carro, hoy)?.valor, 7.5);
+});
+
+test("el catálogo publicado tiene identificadores únicos, versión, mercado, ciclo y fuente HTTPS", () => {
+  assert.equal(new Set(referenciasConsumo.map((fila) => fila.id)).size, referenciasConsumo.length);
+  for (const fila of referenciasConsumo) {
+    assert.match(fila.id, /^[a-z0-9-]{1,120}$/);
+    for (const campo of [fila.marca, fila.modelo, fila.version, fila.mercado, fila.ciclo, fila.fuente]) assert.ok(campo.trim());
+    assert.ok(Number.isInteger(fila.anio) && fila.anio >= 1900 && fila.anio <= 2100);
+    assert.ok(["gasolina", "diesel", "hibrido"].includes(fila.combustible));
+    assert.ok(Number.isFinite(fila.litrosCienKm) && fila.litrosCienKm > 0);
+    assert.equal(new URL(fila.url).protocol, "https:");
+  }
 });

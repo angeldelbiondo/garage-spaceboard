@@ -1,4 +1,6 @@
-import { hoyLocal, sumarDias, type Aviso, type Evento } from "./bitacora.ts";
+import { hoyLocal, sumarDias, type Aviso, type Carro, type Evento } from "./bitacora.ts";
+import { referenciaDe } from "./consumo.ts";
+import type { ReferenciaConsumo } from "./consumo-referencias.ts";
 import { proximoAviso } from "./garaje.ts";
 
 /** Lectura real más alta; los viajes aún no se asignan a un carro y no se suman al tablero. */
@@ -42,26 +44,58 @@ export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoy
     || (a.vence.km ?? Infinity) - (b.vence.km ?? Infinity))[0] ?? null;
 }
 
-/** Último tramo comprobable de lleno a lleno; una carga sin litros interrumpe la medición. */
-export function consumoDelCarro(eventos: Evento[], estimado: number | null, hoy = hoyLocal()) {
-  const cargas = eventos.filter((e) => e.tipo === "combustible" && e.fecha <= hoy).slice().reverse()
-    .sort((a, b) => a.fecha.localeCompare(b.fecha));
-  let inicio: Evento | null = null, litros = 0;
+function cargasPorDia(eventos: Evento[], carroId: string, hoy: string) {
+  const porDia = new Map<string, Evento[]>();
+  for (const evento of eventos) {
+    if (evento.carroId !== carroId || evento.tipo !== "combustible" || evento.fecha > hoy) continue;
+    const dia = porDia.get(evento.fecha) ?? [];
+    dia.push(evento);
+    porDia.set(evento.fecha, dia);
+  }
+  return [...porDia.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, dia]) => {
+    dia.sort((a, b) => (a.odometro ?? Infinity) - (b.odometro ?? Infinity));
+    const faltanKm = dia.some((carga) => carga.odometro === null);
+    // Una carga sin km es inocua en un día intermedio, pero podría quedar a cualquier lado de un lleno del mismo día.
+    const ambiguo = dia.some((carga, indice) => carga.lleno === 1
+      && (faltanKm || carga.odometro === dia[indice - 1]?.odometro || carga.odometro === dia[indice + 1]?.odometro));
+    return ambiguo ? null : dia;
+  });
+}
+
+/** Último tramo comprobable de lleno a lleno, con los litros de todas las cargas del tramo. */
+export function consumoDelCarro(eventos: Evento[], carro: Carro, hoy = hoyLocal(), catalogo?: readonly ReferenciaConsumo[]) {
+  if (carro.combustible === "electrico") return null;
+  const cargas = cargasPorDia(eventos, carro.id, hoy).flat();
+  let inicio: { fecha: string; km: number } | null = null;
+  let litros = 0, ultimoKm = 0;
   let medido: { valor: number; etiqueta: "medido"; desde: string; hasta: string } | null = null;
   for (const carga of cargas) {
-    if (inicio) {
-      if (carga.litros === null || (carga.odometro !== null && carga.odometro <= inicio.odometro!)) { inicio = null; litros = 0; }
-      else litros += carga.litros;
+    if (!carga) {
+      inicio = null;
+      continue;
     }
-    if (carga.lleno === 1 && carga.odometro !== null) {
-      if (inicio && carga.odometro > inicio.odometro! && litros > 0) {
-        medido = { valor: (carga.odometro - inicio.odometro!) / litros, etiqueta: "medido", desde: inicio.fecha, hasta: carga.fecha };
+    const lleno = carga.lleno === 1;
+    const km = carga.odometro;
+    if (inicio) {
+      if (carga.litros === null || (km !== null && km < ultimoKm)) {
+        inicio = null;
+      } else {
+        litros += carga.litros;
+        ultimoKm = km ?? ultimoKm;
+        if (lleno && km !== null && km > inicio.km) {
+          medido = { valor: (km - inicio.km) / litros, etiqueta: "medido", desde: inicio.fecha, hasta: carga.fecha };
+        }
       }
-      inicio = carga;
+    }
+    if (lleno && km !== null) {
+      inicio = { fecha: carga.fecha, km };
       litros = 0;
+      ultimoKm = km;
     }
   }
-  return medido ?? (estimado !== null && estimado > 0 ? { valor: estimado, etiqueta: "estimado" as const, desde: null, hasta: null } : null);
+  if (medido) return medido;
+  const referencia = referenciaDe(carro, catalogo);
+  return referencia ? { valor: 100 / referencia.litrosCienKm, etiqueta: "estimado" as const, referencia } : null;
 }
 
 export function grupoFecha(fecha: string, hoy = hoyLocal()) {

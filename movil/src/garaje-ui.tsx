@@ -128,7 +128,7 @@ export function Opcionales({ titulo, children, abierto = false }: PropsWithChild
   );
 }
 
-type Confirmacion = { titulo: string; detalle: string; limpiar?: () => Promise<void> };
+type Confirmacion = { titulo: string; detalle: string; limpiar?: () => Promise<void>; destino?: Href };
 
 export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, borrar, advertencia, children, sucio }: PropsWithChildren<{
   titulo: string; subtitulo?: string; destino?: Href; guardar: () => Promise<Confirmacion>;
@@ -179,7 +179,7 @@ export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, bo
   if (confirmacion) return (
     <Pantalla completa pie={<>
       {error ? <Boton titulo="Volver a intentar la limpieza" bloqueado={ocupado} alPulsar={() => void limpiar()} /> : null}
-      <Boton titulo="Listo" bloqueado={ocupado || Boolean(error)} alPulsar={() => router.dismissTo(destino)} />
+      <Boton titulo="Listo" bloqueado={ocupado || Boolean(error)} alPulsar={() => router.dismissTo(confirmacion.destino ?? destino)} />
     </>}>
       <View style={local.exito}><Check size={30} color={tonos.verde} /></View>
       {universo ? <Universo nombre={universo} titulo={confirmacion.titulo} />

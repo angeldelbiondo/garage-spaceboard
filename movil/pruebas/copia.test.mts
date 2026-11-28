@@ -48,12 +48,14 @@ test("copia ida y vuelta: todas las tablas, foto compartida una sola vez y sus b
   const e = await entorno();
   try {
     await e.sembrar(); const inicial = await conteosActuales(e.db);
+    e.sqlite.exec("UPDATE carros SET referencia_consumo_id = 'version-ficticia'");
     const copia = await guardarCopia(e.db, e.recursos);
     assert.deepEqual({ ...inicial }, { carros: 1, registros: 1, items: 1, avisos: 1, viajes: 1, fotos: 1 });
     e.sqlite.exec("DELETE FROM carros"); await e.recursos.almacen.borrar(`garaje-fotos/${e.foto}`);
     const lista = await prepararCopia(await e.recursos.almacen.abrir(copia.ruta), e.recursos);
     await restaurarCopia(e.db, lista, e.recursos);
     assert.deepEqual(await conteosActuales(e.db), inicial);
+    assert.equal(e.sqlite.prepare("SELECT referencia_consumo_id FROM carros").get()!.referencia_consumo_id, "version-ficticia");
     assert.equal(e.sqlite.prepare("SELECT count(*) AS n FROM mensajes_ia").get()!.n, 1);
     const nombre = e.sqlite.prepare("SELECT foto FROM carros").get()!.foto as string;
     assert.notEqual(nombre, e.foto);
@@ -108,10 +110,10 @@ test("esquema v2 se migra con los mismos pasos de garaje.ts y conserva su histor
     const datos = await datosParaCopia(viejo.db);
     const lista = await prepararCopia(fuente(zipDatos(datos)), e.recursos);
     await restaurarCopia(e.db, lista, e.recursos);
-    const carro = e.sqlite.prepare("SELECT color,carroceria,foto_encuadre,transmision,traccion FROM carros").get();
-    assert.deepEqual({ ...carro }, { color: "plata", carroceria: null, foto_encuadre: null, transmision: null, traccion: null });
+    const carro = e.sqlite.prepare("SELECT color,carroceria,foto_encuadre,transmision,traccion,referencia_consumo_id FROM carros").get();
+    assert.deepEqual({ ...carro }, { color: "plata", carroceria: null, foto_encuadre: null, transmision: null, traccion: null, referencia_consumo_id: null });
     assert.equal(e.sqlite.prepare("SELECT odometro_km FROM eventos").get()!.odometro_km, 57);
-    assert.equal(e.sqlite.prepare("PRAGMA user_version").get()!.user_version, 6);
+    assert.equal(e.sqlite.prepare("PRAGMA user_version").get()!.user_version, 7);
   } finally { viejo.sqlite.close(); await e.cerrar(); }
 });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "expo-crypto";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { ArrowLeft, Check } from "lucide-react-native";
 import { useCallback, useState, type PropsWithChildren, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "../
 import { fotoModelo } from "../datos/foto-modelo";
 import { especificacionesDe } from "../datos/especificaciones-carga";
 import { borrarCarro, cantidad, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
+import { identidadConsumo, referenciaDe, versionesDe } from "../datos/consumo";
 import {
   aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, generacionPara, nombreGeneracion,
   etiquetaMotor, claveTransmision, transmisionTexto, tracciones, type DatosVehiculos, type Modelo, type MotorReal, type Traccion,
@@ -25,11 +26,11 @@ import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "
 let catalogo: ReturnType<typeof crearCatalogo> | undefined;
 const leerCatalogo = () => (catalogo ??= crearCatalogo(require("../datos/vehiculos.json") as DatosVehiculos));
 
-type Paso = "marca" | "modelo" | "forma" | "color" | "anio" | "motor" | "transmision" | "traccion" | "km" | "resumen";
+type Paso = "marca" | "modelo" | "forma" | "color" | "anio" | "motor" | "transmision" | "traccion" | "km" | "resumen" | "consumo";
 const orden: Paso[] = ["marca", "modelo", "forma", "color", "anio", "motor", "transmision", "traccion", "km"];
 
 export default function RutaCarro() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, seccion, origen } = useLocalSearchParams<{ id?: string; seccion?: string; origen?: string }>();
   const db = useSQLiteContext();
   const router = useRouter();
   const leer = useCallback(async () => id ? leerCarro(db, id) : null, [db, id]);
@@ -39,16 +40,18 @@ export default function RutaCarro() {
     <Texto style={estilos.aviso}>Este carro ya no está en tu garaje.</Texto>
     <Boton titulo="Volver al garaje" alPulsar={() => router.dismissTo("/")} />
   </Pantalla>;
-  return <Asistente key={id ?? "nuevo"} carro={lectura.datos ?? undefined} />;
+  const destino: Href = id && origen === "consumo" ? { pathname: "/panel", params: { carroId: id, dato: "consumo" } }
+    : id && origen === "ficha" ? { pathname: "/ficha", params: { carroId: id } } : "/";
+  return <Asistente key={id ?? "nuevo"} carro={lectura.datos ?? undefined} abrirConsumo={seccion === "consumo"} destino={destino} />;
 }
 
-function Asistente({ carro }: { carro?: Carro }) {
+function Asistente({ carro, abrirConsumo, destino }: { carro?: Carro; abrirConsumo: boolean; destino: Href }) {
   const db = useSQLiteContext();
   const router = useRouter();
   const { recargar } = useGaraje();
   const nuevo = !carro;
   const [id] = useState(() => carro?.id ?? randomUUID());
-  const [paso, ir] = useState<Paso>(nuevo ? "marca" : "resumen");
+  const [paso, ir] = useState<Paso>(nuevo ? "marca" : abrirConsumo ? "consumo" : "resumen");
   const [marca, ponerMarca] = useState(carro?.marca ?? "");
   const [modelo, ponerModelo] = useState(carro?.modelo ?? "");
   const referencia = fotoModelo(marca, modelo);
@@ -69,17 +72,27 @@ function Asistente({ carro }: { carro?: Carro }) {
   const motorInicial = leerMotor(carro?.motor ?? null);
   const [litros, ponerLitros] = useState<number | null>(motorInicial.litros);
   const [turbo, ponerTurbo] = useState(motorInicial.turbo);
+  const [motorOriginal, conservarMotor] = useState(carro?.motor ?? null);
   const personalizado = carro && carro.apodo !== nombreSugerido(carro.marca, carro.modelo) ? carro.apodo : "";
   const [apodo, ponerApodo] = useState(personalizado);
   const [km, ponerKm] = useState("");
   const [error, ponerError] = useState("");
   const [guardando, guardar] = useState(false);
   const [listo, terminar] = useState(false);
+  const [seleccion, seleccionar] = useState(() => ({
+    id: carro?.referenciaConsumoId ?? null,
+    identidad: carro ? identidadConsumo(carro) : "",
+  }));
   const fotos = useFotos(carro?.foto ? [carro.foto] : []);
 
-  const motor = combustible === "electrico" ? null : motorTexto(litros, turbo);
+  const motor = combustible === "electrico" ? null : motorOriginal ?? motorTexto(litros, turbo);
+  const identidad = { marca: marca.trim() || null, modelo: modelo.trim() || null, anio, combustible, motor, transmision, traccion, carroceria };
+  const claveConsumo = identidadConsumo(identidad);
+  const referenciaConsumoId = seleccion.identidad === claveConsumo ? seleccion.id : null;
+  const opcionesConsumo = versionesDe(identidad);
+  const referenciaActual = referenciaDe({ ...identidad, referenciaConsumoId });
   const datos = (foto: string | null): Carro => ({
-    id, marca: marca.trim() || null, modelo: modelo.trim() || null, anio, motor, combustible, transmision, traccion, foto, color, carroceria,
+    ...identidad, id, foto, color, referenciaConsumoId,
     fotoEncuadre: foto && foto === carro?.foto ? carro.fotoEncuadre : null,
     kmLitroEstimado: carro?.kmLitroEstimado ?? null,
     apodo: apodo.trim() || nombreSugerido(marca.trim(), modelo.trim()) || carro?.apodo || "Mi carro",
@@ -91,9 +104,11 @@ function Asistente({ carro }: { carro?: Carro }) {
     ir(pasos[pasos.indexOf(actual) - 1]);
   };
   const limpiarVersion = () => {
+    conservarMotor(null);
     ponerLitros(null); ponerTurbo(false); elegirMotor(null); usarManual(false); ponerTransmision(null); ponerTraccion(null);
   };
   const seleccionarMotor = (m: MotorReal, indice: number) => {
+    conservarMotor(null);
     elegirMotor(indice); ponerLitros(m.litros); ponerTurbo(m.turbo);
     if (m.combustible) ponerCombustible(m.combustible);
   };
@@ -225,9 +240,9 @@ function Asistente({ carro }: { carro?: Carro }) {
         <Texto style={estilos.nota}>Suele estar escrito atrás del carro o en el manual, por ejemplo 1.5 o 2.0.</Texto>
         <Opciones>
           {cilindradas.map((valor) => <Opcion key={valor} rotulo={`${valor.toFixed(1)} L`} activa={litros === valor}
-            cambiar={() => ponerLitros(litros === valor ? null : valor)} />)}
+            cambiar={() => { conservarMotor(null); ponerLitros(litros === valor ? null : valor); }} />)}
         </Opciones>
-        <Opciones><Opcion rotulo="Tiene turbo" activa={turbo} cambiar={() => ponerTurbo(!turbo)} /></Opciones>
+        <Opciones><Opcion rotulo="Tiene turbo" activa={turbo} cambiar={() => { conservarMotor(null); ponerTurbo(!turbo); }} /></Opciones>
       </>}
     </Pregunta>
   );
@@ -247,6 +262,26 @@ function Asistente({ carro }: { carro?: Carro }) {
     </Pregunta>;
   }
 
+  if (paso === "consumo") {
+    const volver = () => ir(nuevo ? "km" : "resumen");
+    const elegir = (id: string | null) => {
+      seleccionar({ id, identidad: claveConsumo });
+      volver();
+    };
+    return <Pantalla completa pie={<Boton titulo={nuevo ? "Volver a kilometraje" : "Volver al resumen"} secundario alPulsar={volver} />}>
+      <Universo nombre="garaje" titulo="¿Cuál es la versión de tu carro?" bajada={anio ? `${marca} ${modelo} ${anio}` : "Referencia de consumo"} />
+      {opcionesConsumo.length ? <>
+        <Texto style={estilos.bajada}>Confirma la versión y el mercado original en los documentos de tu carro. La cifra publicada servirá como referencia hasta que midas tu consumo.</Texto>
+        {opcionesConsumo.map((fila) => <Opcion key={fila.id} rotulo={`${fila.version} · ${fila.mercado}`}
+          activa={referenciaConsumoId === fila.id} cambiar={() => elegir(fila.id)} />)}
+        <Boton titulo={referenciaConsumoId ? "Quitar referencia" : "Seguir sin referencia"} secundario alPulsar={() => elegir(null)} />
+      </> : <Texto style={estilos.bajada}>{!marca || !modelo || !anio
+        ? "Completa marca, modelo y año para buscar una referencia."
+        : "Todavía no hay una referencia para estos datos. Puedes medir tu consumo con tus propias cargas."}</Texto>}
+      {!opcionesConsumo.length && referenciaConsumoId && <Boton titulo="Quitar referencia" secundario alPulsar={() => elegir(null)} />}
+    </Pantalla>;
+  }
+
   if (paso === "km") return (
     <Pregunta pasos={pasos} paso="km" nuevo={nuevo} titulo="¿Cuántos km marca hoy?" atras={() => atras("km")}
       ayuda="Es el número del odómetro, en el tablero detrás del volante. Con esto sabemos cuándo te toca cada mantenimiento."
@@ -255,6 +290,8 @@ function Asistente({ carro }: { carro?: Carro }) {
         <Boton titulo="Lo pongo después" secundario bloqueado={guardando} alPulsar={() => void guardarNuevo(false)} />
       </>}>
       <Campo etiqueta="Kilómetros en el tablero" valor={km} cambiar={ponerKm} modo="numeric" maximo={7} grande />
+      {opcionesConsumo.length > 0 && <Fila titulo="Referencia de consumo (opcional)"
+        detalle={referenciaActual ? `${referenciaActual.version} · ${referenciaActual.mercado}` : "Elegir versión"} abrir={() => ir("consumo")} />}
       {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
     </Pregunta>
   );
@@ -262,25 +299,28 @@ function Asistente({ carro }: { carro?: Carro }) {
   // Resumen para editar un carro guardado.
   const sucio = marca !== (carro?.marca ?? "") || modelo !== (carro?.modelo ?? "") || anio !== (carro?.anio ?? null)
     || combustible !== carro?.combustible || motor !== (carro?.motor ?? null) || apodo !== personalizado || fotos.cambio
-    || color !== carro?.color || carroceria !== carro?.carroceria || transmision !== carro?.transmision || traccion !== carro?.traccion;
+    || color !== carro?.color || carroceria !== carro?.carroceria || transmision !== carro?.transmision || traccion !== carro?.traccion
+    || referenciaConsumoId !== (carro?.referenciaConsumoId ?? null);
   return (
-    <Editor universo="garaje" titulo="Editar carro" subtitulo={datos(null).apodo} sucio={sucio}
+    <Editor universo="garaje" titulo="Editar carro" subtitulo={datos(null).apodo} sucio={sucio} destino={destino}
       guardar={async () => {
         const limpiar = await fotos.persistir((archivos) => guardarCarro(db, datos(archivos[0] ?? null), true));
-        void recargar(id);
+        await recargar(id);
         return { titulo: "Carro actualizado", detalle: `${datos(null).apodo} quedó al día en tu garaje.`, limpiar };
       }}
       advertencia="¿Eliminar este carro con todo su historial, recordatorios y fotos? No se puede deshacer."
       borrar={async () => {
         const archivos = await borrarCarro(db, id);
         void recargar();
-        return { titulo: "Carro eliminado", detalle: "El carro se quitó de tu garaje.", limpiar: () => limpiarFotos(archivos) };
+        return { titulo: "Carro eliminado", detalle: "El carro se quitó de tu garaje.", limpiar: () => limpiarFotos(archivos), destino: "/" };
       }}>
       <Fila titulo="Marca y modelo" detalle={nombreSugerido(marca, modelo) || "Sin elegir"} abrir={() => ir("marca")} />
       <Fila titulo="Año" detalle={anio ? String(anio) : "Sin año"} abrir={() => ir("anio")} />
       <Fila titulo="Motor" detalle={[combustibles[combustible], motor].filter(Boolean).join(" · ")} abrir={() => ir("motor")} />
       <Fila titulo="Transmisión" detalle={transmision ? transmisionTexto(transmision) : "Sin elegir"} abrir={() => ir((generacion?.transmisiones.length ?? 0) > 1 ? "transmision" : "motor")} />
       <Fila titulo="Tracción" detalle={traccion ? tracciones[traccion] : "Sin elegir"} abrir={() => ir((generacion?.traccion.length ?? 0) > 1 ? "traccion" : "motor")} />
+      {combustible !== "electrico" && <Fila titulo="Referencia de consumo"
+        detalle={referenciaActual ? `${referenciaActual.version} · ${referenciaActual.mercado}` : "Sin referencia"} abrir={() => ir("consumo")} />}
       <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
       <Fila titulo="Color" detalle={coloresCarro[color]} abrir={() => ir("color")} />
       <Fila titulo="Forma del carro" detalle={carroceria ? carrocerias[carroceria] : "Sin elegir · ilustración de referencia"} abrir={() => ir("forma")} />

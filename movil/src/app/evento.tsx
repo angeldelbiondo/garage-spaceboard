@@ -133,7 +133,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId }: {
           <View style={local.fila}>
             <View style={{ flex: 1, gap: 4 }}>
               <Texto style={local.rotulo}>¿Llenaste el tanque?</Texto>
-              <Texto style={estilos.nota}>Si llenas y anotas los km, calculamos cuántos km haces por litro.</Texto>
+              <Texto style={estilos.nota}>Con los km de dos llenos y los litros de cada carga entre ambos, calculamos tu consumo.</Texto>
             </View>
             <Switch accessibilityLabel="¿Llenaste el tanque?" value={lleno === 1} trackColor={{ true: tonos.universos[universoDe[tipo]].tinta }}
               onValueChange={(valor) => { cambiarLleno(valor ? 1 : null); tocar(true); }} />

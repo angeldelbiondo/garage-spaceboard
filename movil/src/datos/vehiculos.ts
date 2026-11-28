@@ -83,8 +83,8 @@ export function motorTexto(litros: number | null, turbo: boolean) {
 }
 
 export function leerMotor(texto: string | null) {
-  const partes = texto?.match(/^(\d+(?:\.\d)?) L( turbo)?$/);
-  return partes ? { litros: Number(partes[1]), turbo: Boolean(partes[2]) } : { litros: null, turbo: false };
+  const partes = texto?.trim().match(/^(\d+(?:[.,]\d+)?)\s*l(?:\s+(turbo))?$/i);
+  return partes ? { litros: Number(partes[1].replace(",", ".")), turbo: Boolean(partes[2]) } : { litros: null, turbo: false };
 }
 
 export type MotorReal = { litros: number | null; cilindros: number | null; combustible: "gasolina" | "diesel" | "hibrido" | "electrico" | null; turbo: boolean; codigo?: string; hp?: number; kW?: number };

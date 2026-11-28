@@ -56,6 +56,17 @@ node ../test-results/qa-ficha.cjs ../test-results/ficha-adulta-dark/despues dark
 node ../test-results/qa-ficha.cjs ../test-results/ficha-adulta-light/despues light
 node ../test-results/qa-alta-carro.cjs ../test-results/alta-light light
 ```
+
+Para comprobar Consumo desde `movil/`, instala la aplicación con `npm ci` y abre Metro como se indica arriba. Con Chrome instalado, ejecuta:
+
+```powershell
+npm --prefix qa ci
+npm --prefix qa run consumo
+npm --prefix qa run consumo -- ../../test-results/consumo-dark dark
+```
+
+El recorrido usa un perfil temporal del navegador y dos carros ficticios importados desde una copia v6. Comprueba el regreso al mismo carro tras guardar desde Consumo y desde la Ficha, la conservación del motor original, las cargas del mismo día ingresadas fuera de orden y su corrección. Guarda capturas en `test-results/`. Puedes usar Edge instalado con `$env:QA_CHROMIUM_CHANNEL="msedge"`.
+
 3. Ejecuta la etapa 1 del plan con datos ficticios primero. El diálogo de permisos de Expo Go pertenece a su cliente. Una compilación propia es necesaria para verificar el texto de permiso de Garage Spaceboard y para ensayar el segundo plano. [Expo Go](https://docs.expo.dev/get-started/start-developing/) · [Expo Location SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/location/)
 
 En **Mi garaje**, elige marca, modelo, forma si falta, color, año, motor y km de hoy. El apodo se puede añadir al editar. Agrega otro carro cuando quieras. **+ Registrar** abre mantenimiento, reparación, combustible, kilometraje y recordatorio. El viaje manual y el GPS se abren desde **Rutas**. Cada entorno guarda su propio historial.

@@ -8,6 +8,7 @@ import { EventoFila } from "../../evento-fila";
 import { estilosFicha } from "../../banner-carro";
 import { CarroIlustrado } from "../../carro-ilustrado";
 import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
+import { litrosPorCien } from "../../datos/consumo";
 import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, proximoVencimiento } from "../../datos/panel";
 import { nombreSugerido } from "../../datos/vehiculos";
 import { AccionIlustrada, Anillo, EscenaCarro } from "../../garaje-graficos";
@@ -51,7 +52,7 @@ function Historial({ carro }: { carro: Carro }) {
   const panel = (dato: string) => router.push({ pathname: "/panel", params: { carroId: carro.id, dato } });
   const km = datos ? kmActual(datos.eventos) : null;
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
-  const consumo = datos ? consumoDelCarro(datos.eventos, carro.kmLitroEstimado) : null;
+  const consumo = datos ? consumoDelCarro(datos.eventos, carro) : null;
   const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos) : null;
   const plazo = proximo ? [proximo.faltanKm !== null ? `${numero.format(Math.max(0, proximo.faltanKm))} km` : null,
     proximo.faltanDias !== null ? `${Math.max(0, proximo.faltanDias)} días` : null].filter(Boolean).join(" o ") : "";
@@ -77,8 +78,8 @@ function Historial({ carro }: { carro: Carro }) {
           detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
         <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
           detalle={gasto?.centavos == null ? "Anota un gasto" : gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={24} />} />
-        <Dato universo="rutas" titulo="Consumo" valor={consumo ? `${numero.format(consumo.valor)} km/L` : "—"}
-          detalle={consumo ? consumo.etiqueta : carro.combustible === "electrico" ? "No usa combustible" : "Completa dos llenos"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={24} />} />
+        <Dato universo="rutas" titulo="Consumo" valor={consumo ? litrosPorCien(consumo.valor) : "—"}
+          detalle={consumo?.etiqueta === "medido" ? "Medido en tus cargas" : consumo ? "Estimado de la versión" : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={24} />} />
       </View>
       <View testID="te-toca" style={local.siguiente}>
         <View style={local.fila}><Bell color={tonos.universos.recordatorios.tinta} size={24} /><Texto accessibilityRole="header" style={estilos.subtitulo}>Te toca…</Texto></View>

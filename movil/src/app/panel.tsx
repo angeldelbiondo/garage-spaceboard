@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback } from "react";
-import { View } from "react-native";
+import { useCallback, useState } from "react";
+import { Linking, View } from "react-native";
 import { dinero, fechaLegible, leerAvisos, leerEventos, tiposEvento, type TipoEvento } from "../datos/bitacora";
+import { kilometrosPorLitro, litrosPorCien, referenciaDe } from "../datos/consumo";
 import { consumoDelCarro, gastoDelMes, kmActual, proximoVencimiento } from "../datos/panel";
 import { useGaraje } from "../garaje-contexto";
 import { Anillo } from "../garaje-graficos";
@@ -17,6 +18,7 @@ export default function DetallePanel() {
   const router = useRouter();
   const db = useSQLiteContext();
   const { carros } = useGaraje();
+  const [errorFuente, ponerErrorFuente] = useState("");
   const carro = carros.find((c) => c.id === carroId);
   const leer = useCallback(async () => {
     const [eventos, avisos] = await Promise.all([leerEventos(db, carroId), leerAvisos(db, carroId)]);
@@ -27,7 +29,8 @@ export default function DetallePanel() {
   const titulo = titulos[dato as keyof typeof titulos];
   const km = datos ? kmActual(datos.eventos) : null;
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
-  const consumo = datos && carro ? consumoDelCarro(datos.eventos, carro.kmLitroEstimado) : null;
+  const consumo = datos && carro ? consumoDelCarro(datos.eventos, carro) : null;
+  const referencia = carro ? referenciaDe(carro) : null;
   const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos) : null;
   return <Pantalla completa pie={<Boton titulo="Volver al garaje" secundario alPulsar={() => router.dismissTo("/")} />}>
     {!carro || !titulo ? <Texto style={estilos.aviso}>Este detalle ya no está disponible. Vuelve a tu garaje.</Texto> : <>
@@ -60,12 +63,30 @@ export default function DetallePanel() {
           <Boton titulo={proximo ? "Ver todos los recordatorios" : "Crear recordatorio"} secundario alPulsar={() => proximo ? router.dismissTo("/recordatorios") : router.push({ pathname: "/aviso", params: { carroId } })} />
         </>}
         {dato === "consumo" && <>
-          <Texto style={estilos.titulo}>{consumo ? `${numero.format(consumo.valor)} km/L` : carro.combustible === "electrico" ? "Tu carro es eléctrico" : "Faltan dos llenos completos"}</Texto>
-          <Texto style={estilos.subtitulo}>{consumo?.etiqueta ?? "Sin medición todavía"}</Texto>
-          <Texto style={estilos.bajada}>{consumo?.etiqueta === "medido" ? `Último tramo de lleno a lleno: ${fechaLegible(consumo.desde!)} a ${fechaLegible(consumo.hasta!)}. Dividimos los km recorridos entre los litros cargados, incluidos los llenos parciales del tramo.`
-            : consumo?.etiqueta === "estimado" ? "Es la estimación guardada para este carro. No es una medición de tus cargas."
-            : carro.combustible === "electrico" ? "El consumo en km/L no aplica a un carro eléctrico." : "En cada carga, abre Litros y kilometraje, anota ambos y marca si llenaste el tanque. Necesitamos dos llenos con lecturas crecientes y los litros de cada carga intermedia."}</Texto>
-          {carro.combustible !== "electrico" && <Boton titulo="Registrar carga" alPulsar={() => registrar("combustible")} />}
+          <Texto style={estilos.titulo}>{consumo ? litrosPorCien(consumo.valor) : carro.combustible === "electrico" ? "Tu carro es eléctrico" : "Todavía no hay un dato de consumo"}</Texto>
+          {consumo && <Texto style={estilos.subtitulo}>{kilometrosPorLitro(consumo.valor)} · {consumo.etiqueta === "medido" ? "Medido en tus cargas" : "Estimado de la versión"}</Texto>}
+          {carro.combustible === "electrico" ? <Texto style={estilos.bajada}>El consumo de un carro eléctrico se expresa en energía, por ejemplo en kWh/100 km.</Texto> : <>
+            {consumo?.etiqueta === "medido" && <Texto style={estilos.bajada}>Último tramo medido de lleno a lleno, del {fechaLegible(consumo.desde)} al {fechaLegible(consumo.hasta)}. Incluye los litros de las cargas parciales entre los dos llenos.</Texto>}
+            {carro.combustible === "hibrido" && <Texto style={estilos.nota}>Estas cifras corresponden al combustible líquido. Si tu híbrido se enchufa, la medición incluye la distancia recorrida con electricidad, pero no la energía de las recargas.</Texto>}
+            {referencia && <>
+              <Texto style={estilos.bajada}>{consumo?.etiqueta === "medido" ? `Referencia estimada de la versión · ${litrosPorCien(100 / referencia.litrosCienKm)}` : "El consumo real depende de cómo y dónde manejas."}</Texto>
+              <Texto>{referencia.marca} {referencia.modelo} {referencia.anio} · {referencia.version} · {referencia.mercado}</Texto>
+              <Texto style={estilos.nota}>Ciclo {referencia.ciclo}</Texto>
+              <Boton titulo={`Ver fuente · ${referencia.fuente}`} secundario alPulsar={() => {
+                ponerErrorFuente("");
+                void Linking.openURL(referencia.url).catch(() => ponerErrorFuente("No pudimos abrir la fuente. Vuelve a intentar cuando tengas conexión."));
+              }} />
+              {!!errorFuente && <Texto accessibilityRole="alert" style={estilos.aviso}>{errorFuente}</Texto>}
+            </>}
+            {consumo?.etiqueta !== "medido" && <Texto style={estilos.bajada}>Para medirlo, anota los kilómetros del tablero y los litros en dos llenos completos. Marca que llenaste el tanque y anota los litros de cada carga parcial entre ambos.</Texto>}
+            <Boton titulo="Registrar carga" alPulsar={() => registrar("combustible")} />
+            <Boton titulo={referencia ? "Cambiar referencia" : "Buscar referencia por versión"} secundario
+              alPulsar={() => router.push({ pathname: "/carro", params: { id: carroId, seccion: "consumo", origen: "consumo" } })} />
+            {datos.eventos.filter((evento) => evento.tipo === "combustible").slice(0, 3).map((evento) => <Fila key={evento.id}
+              titulo={`Carga del ${fechaLegible(evento.fecha)}`}
+              detalle={evento.litros === null ? "Faltan litros" : evento.odometro === null ? "Faltan kilómetros" : "Ver carga"}
+              abrir={() => router.push({ pathname: "/evento", params: { carroId, id: evento.id } })} />)}
+          </>}
         </>}
       </>}
     </>}

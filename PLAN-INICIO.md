@@ -41,6 +41,8 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 | 7. Widgets | Próximo servicio y la semana manejada (`expo-widgets`, compilación propia). | Widget actualizado tras un registro en iPhone y Android. |
 | 8. Lanzamiento | Inglés y portugués, revisión legal, analítica y ficha de la tienda. | Ficha aprobada en las dos tiendas. |
 
+**Consumo por versión en la fase 0.** El primer lote cubre los 26 modelos con foto mediante 58 referencias de Canadá, México y Australia. La persona confirma la versión y el mercado y puede cambiar o quitar la selección. Un tramo comprobable entre llenos muestra la medición de su propio carro. La [investigación de fuentes y cobertura](movil/CONSUMO.md) identifica qué se verificó para cada mercado. La aprobación de la Ficha en iPhone sigue pendiente.
+
 **Filtro de hábito honesto (aprobado por Angel el 19 de noviembre de 2026; reglas y comprobación en [DISENO.md](DISENO.md)).** Cuatro criterios cruzan las fases:
 
 | Regla | Dónde se prueba |

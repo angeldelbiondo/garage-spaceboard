@@ -7,7 +7,7 @@ import {
 } from "../src/datos/bitacora.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
-const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", transmision: null, traccion: null, foto: null, fotoEncuadre: null, color: "plata", carroceria: null, kmLitroEstimado: null });
+const carro = (id: string): Carro => ({ id, apodo: id, marca: null, modelo: null, anio: null, motor: null, combustible: "gasolina", transmision: null, traccion: null, foto: null, fotoEncuadre: null, color: "plata", carroceria: null, kmLitroEstimado: null, referenciaConsumoId: null });
 const archivo = "d9704334-9c58-4e59-a35a-713dcabb85d9.png";
 const servicio: DetalleEvento = {
   id: "servicio", carroId: "A", tipo: "mantenimiento", fecha: "2026-11-14", odometro: 25000,
@@ -92,13 +92,18 @@ test("un carro nuevo guarda sus km de hoy junto con él, y cada registro pide lo
   try {
     await iniciarDatos(db);
     const changan: Carro = { ...carro("C"), apodo: "Changan CS35 Plus", marca: "Changan", modelo: "CS35 Plus", anio: 2024, motor: "1.4 L turbo" };
-    await guardarCarro(db, changan, false, 18250);
+    const confirmado = { ...changan, referenciaConsumoId: "version-ficticia" };
+    await guardarCarro(db, confirmado, false, 18250);
     assert.equal(await odometroActual(db, "C"), 18250);
     assert.equal((await leerEventos(db, "C"))[0].tipo, "odometro");
     assert.equal((await leerCarros(db))[0].combustible, "gasolina");
-    await guardarCarro(db, { ...changan, color: "vino", carroceria: "suv" }, true);
+    assert.equal((await leerCarros(db))[0].referenciaConsumoId, "version-ficticia");
+    await guardarCarro(db, { ...confirmado, color: "vino", carroceria: "suv" }, true);
     assert.equal((await leerCarros(db))[0].color, "vino");
     assert.equal((await leerCarros(db))[0].carroceria, "suv");
+    assert.equal((await leerCarros(db))[0].referenciaConsumoId, "version-ficticia");
+    await guardarCarro(db, { ...confirmado, combustible: "electrico" }, true);
+    assert.equal((await leerCarros(db))[0].referenciaConsumoId, null);
     await assert.rejects(guardarCarro(db, { ...changan, color: "inventado" as never }, true), /color/);
     await assert.rejects(guardarCarro(db, { ...changan, carroceria: "bus" as never }, true), /forma/);
 
