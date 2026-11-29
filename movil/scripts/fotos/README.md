@@ -1,5 +1,7 @@
 # Fotos de referencia
 
+Los modelos con una máscara revisada también tienen [variantes de pintura](PINTURAS.md).
+
 Decisión de Angel: fotografías reales de Wikimedia Commons con licencia abierta. No se usan imágenes de fabricantes ni de sitios comerciales. Las fichas y metadatos consultados se conservan en `seleccion.json`: autor, título, fuente, licencia, URL original y SHA-1 del original. La selección visual es humana; el script no aprueba automáticamente el primer resultado.
 
 La tabla usa los nombres exactos de `src/datos/vehiculos.json`. `Mitsubishi Triton` corresponde al alias L200 y `Geely Binyue` al alias Coolray. No se añaden alias ni modelos al catálogo en este cambio. Una foto representa la familia del modelo; puede variar el año, la versión, el mercado y la pintura.

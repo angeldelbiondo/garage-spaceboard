@@ -6,7 +6,7 @@ import { useCallback, useState, type PropsWithChildren, type ReactNode } from "r
 import { Linking, Pressable, View } from "react-native";
 import { CarroIlustrado } from "../carro-ilustrado";
 import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "../datos/apariencia";
-import { fotoModelo } from "../datos/foto-modelo";
+import { fotoModelo, tienePintura } from "../datos/foto-modelo";
 import { especificacionesDe } from "../datos/especificaciones-carga";
 import { borrarCarro, cantidad, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
 import { identidadConsumo, referenciaDe, versionesDe } from "../datos/consumo";
@@ -14,7 +14,7 @@ import {
   aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, generacionPara, nombreGeneracion,
   etiquetaMotor, claveTransmision, transmisionTexto, tracciones, type DatosVehiculos, type Modelo, type MotorReal, type Traccion,
 } from "../datos/vehiculos";
-import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
+import { Adjuntos, limpiarFotos, useFotos, VistaFoto } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Editor, EstadoLectura, Fila, Opcion, Opciones, useLectura } from "../garaje-ui";
 import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "../visual";
@@ -84,6 +84,10 @@ function Asistente({ carro, abrirConsumo, destino }: { carro?: Carro; abrirConsu
     identidad: carro ? identidadConsumo(carro) : "",
   }));
   const fotos = useFotos(carro?.foto ? [carro.foto] : []);
+  const fotoPersonal = fotos.fotos[0];
+  const vistaColor = fotoPersonal
+    ? <View style={{ width: 260, maxWidth: "100%" }}><VistaFoto key={fotoPersonal.archivo} {...fotoPersonal} etiqueta="Tu foto del carro" altura={150} /></View>
+    : <CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} />;
 
   const motor = combustible === "electrico" ? null : motorOriginal ?? motorTexto(litros, turbo);
   const identidad = { marca: marca.trim() || null, modelo: modelo.trim() || null, anio, combustible, motor, transmision, traccion, carroceria };
@@ -169,9 +173,12 @@ function Asistente({ carro, abrirConsumo, destino }: { carro?: Carro; abrirConsu
   </Pregunta>;
 
   if (paso === "color") return <Pregunta pasos={pasos} paso="color" nuevo={nuevo} titulo="¿De qué color es tu carro?"
-    ayuda={referencia ? "Guardamos el color de tu carro. La foto de referencia conserva su pintura original y puede ser de otro año o versión." : "Toca una muestra para ver cómo queda. La ilustración representa su forma, no el modelo exacto."} atras={() => atras("color")}
+    ayuda={fotoPersonal ? "Guardamos el color que elijas. Tu foto se muestra tal como la guardaste."
+      : referencia ? tienePintura(referencia.archivo) ? "Toca una muestra para ver una simulación del color en la foto de referencia."
+        : "Guardamos el color que elijas. Esta foto de referencia conserva su pintura original."
+        : "Toca una muestra para ver el color en una ilustración de la forma de tu carro."} atras={() => atras("color")}
     pie={<Boton titulo="Continuar" alPulsar={() => siguiente("color")} />}>
-    <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
+    <View style={local.vistaPrevia}>{vistaColor}</View>
     <Texto accessibilityLiveRegion="polite" style={estilos.subtitulo}>{coloresCarro[color]}</Texto>
     <View style={local.rejilla}>
       {(Object.keys(coloresCarro) as ColorCarro[]).map((pintura) => <Pressable key={pintura} accessibilityRole="button"
@@ -321,7 +328,7 @@ function Asistente({ carro, abrirConsumo, destino }: { carro?: Carro; abrirConsu
       <Fila titulo="Tracción" detalle={traccion ? tracciones[traccion] : "Sin elegir"} abrir={() => ir((generacion?.traccion.length ?? 0) > 1 ? "traccion" : "motor")} />
       {combustible !== "electrico" && <Fila titulo="Referencia de consumo"
         detalle={referenciaActual ? `${referenciaActual.version} · ${referenciaActual.mercado}` : "Sin referencia"} abrir={() => ir("consumo")} />}
-      <View style={local.vistaPrevia}><CarroIlustrado marca={marca} modelo={modelo} carroceria={carroceria} color={color} tamano={260} /></View>
+      <View style={local.vistaPrevia}>{vistaColor}</View>
       <Fila titulo="Color" detalle={coloresCarro[color]} abrir={() => ir("color")} />
       <Fila titulo="Forma del carro" detalle={carroceria ? carrocerias[carroceria] : "Sin elegir · ilustración de referencia"} abrir={() => ir("forma")} />
       <Campo etiqueta="¿Cómo le dices? (opcional)" valor={apodo} cambiar={ponerApodo} maximo={40}

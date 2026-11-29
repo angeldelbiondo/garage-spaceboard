@@ -1,10 +1,10 @@
 ﻿import Svg, { Defs, Ellipse, G, Path, Rect, Circle, RadialGradient, Stop } from "react-native-svg";
 import type { Carroceria, ColorCarro } from "./datos/apariencia";
 import { Image } from "expo-image";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Platform, View } from "react-native";
 import { fotoModelo } from "./datos/foto-modelo";
-import { fotosRecursos } from "./datos/fotos-recursos";
+import { useFotoReferencia } from "./foto-referencia";
 import { Texto, crearEstilos, estilos, tonos } from "./visual";
 
 // Geometría original: el frente a la derecha deja ver el lateral y la cara delantera.
@@ -24,17 +24,19 @@ export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo,
 }) {
   const foto = fotoModelo(marca, modelo);
   const sombra = useId().replaceAll(":", "");
-  const [fallo, marcarFallo] = useState<string>();
-  if (foto && fallo !== foto.archivo) return <View testID="foto-modelo" style={{ width: tamano, maxWidth: "100%", gap: 4, padding: 8 }}>
+  const imagen = useFotoReferencia(foto?.archivo, color);
+  if (foto && imagen) return <View testID="foto-modelo" style={{ width: tamano, maxWidth: "100%", gap: 4, padding: 8 }}>
     <View testID="escenario-foto" style={local.escenario}>
       <Svg pointerEvents="none" width="100%" height={enBanner ? 52 : 32} viewBox={enBanner ? "0 0 340 52" : "0 0 340 32"} style={local.sombra} aria-hidden>
         <Defs><RadialGradient id={sombra}><Stop offset="0" stopColor={tonos.dibujo.sombra} stopOpacity={enBanner ? 0.6 : 0.18} /><Stop offset="1" stopColor={tonos.dibujo.sombra} stopOpacity={0} /></RadialGradient></Defs>
         <Ellipse cx={170} cy={enBanner ? 26 : 16} rx={enBanner ? 165 : 145} ry={enBanner ? 24 : 14} fill={`url(#${sombra})`} />
       </Svg>
-      <Image testID="foto-referencia" source={fotosRecursos[foto.archivo]} accessible={false} aria-hidden
-        loading="eager" contentFit="contain" style={{ width: "100%", height: tamano * 0.58 }} onError={() => marcarFallo(foto.archivo)} />
+      <Image testID="foto-referencia" source={imagen.recurso} accessible={false} aria-hidden
+        recyclingKey={imagen.archivo} loading="eager" contentFit="contain"
+        style={{ width: "100%", height: tamano * 0.58 }} onError={imagen.alFallar} />
     </View>
     {credito && <><Texto style={estilos.nota}>Foto de referencia del modelo</Texto>
+    <Texto style={estilos.nota}>{imagen.rotulo}</Texto>
     <Texto style={estilos.nota}>Foto: {foto.autor} · {foto.licencia}</Texto></>}
   </View>;
   const forma = formas[carroceria ?? "sedan"];

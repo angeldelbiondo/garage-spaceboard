@@ -52,7 +52,7 @@ export function EscenaCarro({ carro }: { carro: Carro }) {
     }}>
     <Animated.View style={[local.escena, { transform: [{ scale: presion }] }]}>
       {carro.foto ? <VistaFoto archivo={carro.foto} etiqueta={`Foto de ${carro.apodo}`} altura={220} /> :
-        <Animated.View testID="carro-en-escena" accessibilityLabel={referencia ? `Referencia de ${carro.marca} ${carro.modelo}, escenario ${coloresCarro[carro.color]}` : `Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
+        <Animated.View testID="carro-en-escena" accessibilityLabel={referencia ? `Referencia de ${carro.marca} ${carro.modelo}` : `Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
           style={{ alignItems: "center", transform: [{ translateY: rebote }] }}>
           <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
         </Animated.View>}

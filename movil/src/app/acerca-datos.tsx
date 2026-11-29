@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Boton, Pantalla, Texto, estilos } from "../visual";
 import { fotosModelos } from "../datos/fotos-modelos";
+import { tienePintura } from "../datos/foto-modelo";
 
 export default function AcercaDatos() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function AcercaDatos() {
     <Texto>{seleccion.titulo}</Texto>
     <Texto>Foto: {seleccion.autor} · {seleccion.licencia}</Texto>
     <Texto style={estilos.bajada}>Referencia del modelo: puede mostrar otro año, versión o color. Garage Spaceboard eliminó el fondo; la imagen conserva su licencia.</Texto>
+    {tienePintura(seleccion.archivo) && <Texto style={estilos.nota}>Garage Spaceboard simula la pintura sobre la carrocería. Las versiones con color conservan la misma licencia.</Texto>}
     {"placaAnonimizada" in seleccion && <Texto style={estilos.nota}>Placa anonimizada por Garage Spaceboard.</Texto>}
     {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
     <Boton titulo={`Ver ficha de ${seleccion.marca} ${seleccion.modelo}`} secundario alPulsar={() => abrir(seleccion.ficha)} />
@@ -43,6 +45,7 @@ export default function AcercaDatos() {
       <Texto style={estilos.subtitulo}>{foto.marca} {foto.modelo}</Texto>
       <Texto style={estilos.nota}>{foto.titulo}</Texto>
       <Texto>Foto: {foto.autor} · {foto.licencia}</Texto>
+      {tienePintura(foto.archivo) && <Texto style={estilos.nota}>Incluye variantes con pintura simulada por Garage Spaceboard.</Texto>}
       {"placaAnonimizada" in foto && <Texto style={estilos.nota}>Placa anonimizada por Garage Spaceboard.</Texto>}
       <Boton titulo={`Ver ficha de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.ficha)} />
       <Boton titulo={`Licencia ${foto.licencia} de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.licenciaUrl)} />

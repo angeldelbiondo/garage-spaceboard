@@ -1,11 +1,42 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import test from "node:test";
-import { fotoModelo } from "../src/datos/foto-modelo.ts";
+import { fotoModelo, imagenReferencia } from "../src/datos/foto-modelo.ts";
 import { fotosModelos } from "../src/datos/fotos-modelos.ts";
+import { pinturasModelos } from "../src/datos/pinturas-modelos.ts";
+import { coloresCarro, type ColorCarro } from "../src/datos/apariencia.ts";
 
 const seleccion = JSON.parse(readFileSync(new URL("../scripts/fotos/seleccion.json", import.meta.url), "utf8"));
 const catalogo = JSON.parse(readFileSync(new URL("../src/datos/vehiculos.json", import.meta.url), "utf8"));
+
+test("cada pintura tiene su recurso, está amarrada a la foto revisada y conserva una salida original", () => {
+  const mascaras = JSON.parse(readFileSync(new URL("../scripts/fotos/pinturas.json", import.meta.url), "utf8"));
+  const recursos = readFileSync(new URL("../src/datos/pinturas-recursos.ts", import.meta.url), "utf8");
+  const activos = readdirSync(new URL("../assets/carros/pinturas/", import.meta.url)).filter((archivo) => archivo.endsWith(".webp"));
+  const colores = Object.keys(coloresCarro) as ColorCarro[];
+  assert.deepEqual([...pinturasModelos].sort(), Object.keys(mascaras).map(clave => clave + ".webp").sort());
+  const esperados = [];
+  for (const foto of fotosModelos) {
+    const clave = foto.archivo.replace(/\.webp$/, "");
+    if (!mascaras[clave]) {
+      for (const color of colores) assert.deepEqual(imagenReferencia(foto.archivo, color), { archivo: foto.archivo, pintada: false });
+      continue;
+    }
+    const original = readFileSync(new URL("../assets/carros/" + foto.archivo, import.meta.url));
+    assert.equal(createHash("sha256").update(original).digest("hex"), mascaras[clave].sha256);
+    for (const color of colores) {
+      const archivo = clave + "-" + color + ".webp";
+      esperados.push(archivo);
+      assert.deepEqual(imagenReferencia(foto.archivo, color), { archivo, pintada: true });
+      assert.deepEqual(imagenReferencia(foto.archivo, color, [archivo]), { archivo: foto.archivo, pintada: false });
+      assert.equal(imagenReferencia(foto.archivo, color, [archivo, foto.archivo]), null);
+      assert.ok(recursos.includes("../../assets/carros/pinturas/" + archivo));
+      assert.ok(statSync(new URL("../assets/carros/pinturas/" + archivo, import.meta.url)).size < 150_000);
+    }
+  }
+  assert.deepEqual(activos.sort(), esperados.sort());
+});
 
 test("la selección usa nombres exactos y únicos del catálogo y solo publica fotos aprobadas", () => {
   assert.ok(seleccion.length > 0);

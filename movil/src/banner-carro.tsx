@@ -11,7 +11,7 @@ import { combustibles, type Carro } from "./datos/bitacora";
 import { geometriaFoto, leerEncuadre, limitarEncuadre, type Encuadre } from "./datos/encuadre";
 import { nombreSugerido, transmisionTexto, tracciones } from "./datos/vehiculos";
 import { fotoModelo } from "./datos/foto-modelo";
-import { fotosRecursos } from "./datos/fotos-recursos";
+import { useFotoReferencia } from "./foto-referencia";
 import { TextoFicha as Texto } from "./ficha-ui";
 import { abrirFoto, liberarFoto } from "./fotos";
 import { crearEstilos, tonos } from "./visual";
@@ -25,8 +25,9 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
   const insets = useSafeAreaInsets();
   const alto = Math.min(244, width * 0.58);
   const id = useId().replaceAll(":", "");
-  const [fallo, marcarFallo] = useState<string>();
   const referencia = fotoModelo(carro.marca, carro.modelo);
+  const imagen = useFotoReferencia(referencia?.archivo, carro.color);
+  const fotoPropia = Boolean(carro.foto || origen);
   const marcaModelo = nombreSugerido(carro.marca, carro.modelo);
   const identidad = [carro.anio, carro.carroceria ? carrocerias[carro.carroceria] : null].filter(Boolean).join(" · ");
   const motor = [carro.motor ?? (carro.combustible === "electrico" ? "Eléctrico" : null),
@@ -36,16 +37,16 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
   return <View testID="banner-carro" style={local.banner}>
     <View style={[local.controles, { paddingTop: insets.top, paddingHorizontal: Math.max(12, insets.left, insets.right) }]}>{controles}</View>
     <View testID="escenario-ficha" style={{ height: alto, marginHorizontal: Math.max(16, insets.left, insets.right), overflow: "hidden" }}>
-      {carro.foto || origen ? <FotoBanner key={`${carro.foto}-${carro.fotoEncuadre}-${origen}`} archivo={carro.foto} origen={origen}
+      {fotoPropia ? <FotoBanner key={`${carro.foto}-${carro.fotoEncuadre}-${origen}`} archivo={carro.foto} origen={origen}
         inicial={leerEncuadre(carro.fotoEncuadre)} encuadre={encuadre} editable={editable} alCargar={alCargar} /> : <>
         <Svg pointerEvents="none" width="100%" height={42} viewBox="0 0 390 42" style={local.sombra} aria-hidden>
           <Defs><RadialGradient id={id}><Stop offset="0" stopColor={tonos.ficha.sombra} stopOpacity={0.2} />
             <Stop offset="1" stopColor={tonos.ficha.sombra} stopOpacity={0} /></RadialGradient></Defs>
           <Ellipse cx={195} cy={21} rx={170} ry={18} fill={`url(#${id})`} />
         </Svg>
-        {referencia && fallo !== referencia.archivo
-          ? <Image testID="foto-referencia" source={fotosRecursos[referencia.archivo]} accessible accessibilityLabel={`Foto de referencia de ${marcaModelo}`}
-              loading="eager" contentFit="contain" style={{ width: "100%", height: "100%" }} onError={() => marcarFallo(referencia.archivo)} />
+        {imagen
+          ? <Image testID="foto-referencia" source={imagen.recurso} accessible accessibilityLabel={"Foto de referencia de " + marcaModelo}
+              recyclingKey={imagen.archivo} loading="eager" contentFit="contain" style={{ width: "100%", height: "100%" }} onError={imagen.alFallar} />
           : <Svg testID="silueta-ficha" width="100%" height="100%" viewBox="0 0 390 226" accessibilityLabel={`Contorno de referencia: ${carrocerias[carro.carroceria ?? "sedan"]}`} accessibilityRole="image">
             <Path d={contorno}
               fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
@@ -57,6 +58,7 @@ export function BannerCarro({ carro, controles, encuadre, origen, editable = fal
       <Texto accessibilityRole="header" style={local.titulo}>{carro.apodo || marcaModelo}</Texto>
       {!!carro.apodo && !!marcaModelo && marcaModelo !== carro.apodo && <Texto style={local.modelo}>{marcaModelo}</Texto>}
       {!!identidad && <Texto style={local.modelo}>{identidad}</Texto>}
+      {!fotoPropia && imagen && <Texto style={local.modelo}>{imagen.rotulo}</Texto>}
       <View testID="detalle-banner" style={local.segmentos}>{segmentos.map((segmento, i) =>
         <Texto testID="segmento-banner" key={i} style={local.modelo}>{segmento}{i < segmentos.length - 1 ? "\u00a0·" : ""}</Texto>)}
       </View>
