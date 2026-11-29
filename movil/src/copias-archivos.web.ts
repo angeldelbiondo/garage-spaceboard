@@ -51,12 +51,12 @@ export async function compartirCopia(ruta: string) {
   // El navegador descarga desde el archivo de OPFS, sin cargar el ZIP en el heap de JavaScript.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
-export async function limpiarCopiaCompartida(_ruta?: string) {
+export async function limpiarCopiaCompartida(rutaActiva?: string) {
   // shortcut: el navegador no avisa cuándo terminó de leer un ZIP; conservarlo 24 h, revisar al adoptar Save File Picker.
   const raiz = await navigator.storage.getDirectory();
   const exportadas = await raiz.getDirectoryHandle("exportadas", { create: true });
   for await (const [nombre, carpeta] of exportadas.entries()) {
-    if (carpeta.kind !== "directory") continue;
+    if (carpeta.kind !== "directory" || nombre === rutaActiva?.split("/")[1]) continue;
     let reciente = false;
     for await (const archivo of carpeta.values()) {
       if (archivo.kind === "file" && Date.now() - (await archivo.getFile()).lastModified < 86_400_000) reciente = true;

@@ -21,6 +21,7 @@ export default function TusDatos() {
   const [ocupado, ocupar] = useState("");
   const [mensaje, ponerMensaje] = useState("");
   const [error, ponerError] = useState("");
+  const [rutaPreparada, guardarRuta] = useState<string>();
   const [vista, mostrarVista] = useState<{ copia: Preparada; deshacer: boolean }>();
   const pendiente = useRef<Preparada | undefined>(undefined);
   const bloqueo = useRef(false);
@@ -41,20 +42,31 @@ export default function TusDatos() {
     if (pendiente.current) await recursosCopia.almacen.borrar(pendiente.current.carpeta).catch(() => {});
     pendiente.current = undefined; mostrarVista(undefined);
   }
-  async function guardar() {
-    if (!empezar("Preparando tu copia…")) return;
-    let ruta: string | undefined, compartida = false;
+  async function guardar(reintento?: string) {
+    const abrir = Platform.OS === "web" ? "Solicitando la descarga…" : "Abriendo Compartir…";
+    if (!empezar(reintento ? abrir : "Preparando tu copia…")) return;
+    let ruta = reintento;
+    let fechaPendiente = false;
     try {
-      await limpiarCopiaCompartida().catch(() => {});
-      const copia = await guardarCopia(db, recursosCopia); ruta = copia.ruta;
-      ocupar(Platform.OS === "web" ? "Descargando tu copia…" : "Abriendo Compartir…");
-      await compartirCopia(ruta); compartida = true;
-      ponerMensaje(`Copia guardada: ${resumenCopia(copia.datos.conteos)}.`);
-      await guardarAjuste(db, "ultima_copia", copia.datos.creada); reintentar();
+      if (!ruta) {
+        await limpiarCopiaCompartida(rutaPreparada).catch(() => {});
+        const copia = await guardarCopia(db, recursosCopia);
+        ruta = copia.ruta;
+        guardarRuta(ruta);
+        await guardarAjuste(db, "ultima_copia", copia.datos.creada).catch(() => { fechaPendiente = true; });
+        reintentar();
+        ocupar(abrir);
+      }
+      await compartirCopia(ruta);
+      const estado = Platform.OS === "web"
+        ? "Descarga solicitada. Revisa Descargas para confirmar que tienes el ZIP."
+        : "Copia preparada. Confirma que el ZIP llegó al destino que elegiste o vuelve a compartirlo.";
+      ponerMensaje(estado);
+      if (fechaPendiente) ponerError("No pudimos anotar la fecha de preparación.");
     } catch {
-      ponerError(compartida ? "La copia se entregó, pero no pudimos anotar la fecha de la última copia." : "No pudimos guardar la copia. Tus datos siguen aquí. Vuelve a intentar.");
+      ponerError(ruta ? "No pudimos abrir la copia para entregarla. Puedes reintentar o preparar una nueva."
+        : "No pudimos preparar la copia. Tus datos siguen aquí. Vuelve a intentar.");
     } finally {
-      if (ruta) await limpiarCopiaCompartida(ruta).catch(() => {});
       terminar();
     }
   }
@@ -65,13 +77,14 @@ export default function TusDatos() {
       if (!origen) return;
       const copia = await prepararCopia(origen, recursosCopia);
       pendiente.current = copia; mostrarVista({ copia, deshacer }); reintentar();
-    } catch (e) { ponerError(e instanceof ErrorCopia ? e.message : "No pudimos leer esta copia. Tus datos siguen igual."); }
+    } catch (e) { ponerError(e instanceof ErrorCopia ? e.message : "No pudimos abrir el ZIP. Guárdalo en Descargas y vuelve a elegirlo. Tus datos siguen igual."); }
     finally { terminar(); }
   }
   async function restaurar() {
     if (!vista || !empezar("Restaurando tu garaje…")) return;
     try {
       await restaurarCopia(db, vista.copia, recursosCopia, vista.deshacer);
+      guardarRuta(undefined);
       ponerMensaje(vista.deshacer ? "Listo. Recuperaste el garaje anterior." : `Listo. Volviste a la copia del ${fechaCopia(vista.copia.datos.creada)}.`);
       await cancelar(); await recargar(); reintentar();
     } catch { ponerError("No pudimos restaurar esta copia. Tus datos siguen igual. Puedes volver a intentar."); }
@@ -90,7 +103,8 @@ export default function TusDatos() {
       <Boton titulo="Cancelar" secundario bloqueado={!!ocupado} alPulsar={() => void cancelar()} />
     </View> : <>
       <Boton titulo="Guardar una copia" bloqueado={!!ocupado || !datos.conteos.carros} alPulsar={() => void guardar()} />
-      <Texto style={estilos.nota}>{datos.ultima ? `Última copia: ${fechaCopia(datos.ultima)}` : "Aún no has guardado una copia"}</Texto>
+      {!!rutaPreparada && <Boton titulo={Platform.OS === "web" ? "Reintentar descarga" : "Volver a compartir"} secundario bloqueado={!!ocupado} alPulsar={() => void guardar(rutaPreparada)} />}
+      <Texto style={estilos.nota}>{datos.ultima ? `Última preparación: ${fechaCopia(datos.ultima)}` : "Aún no has preparado una copia"}</Texto>
       {!datos.conteos.carros && <Texto style={estilos.nota}>Agrega un carro y tendrás algo que guardar</Texto>}
       <Texto style={estilos.bajada}>Guárdala fuera del teléfono: en Archivos, iCloud Drive o tu correo.</Texto>
       {Platform.OS === "web" && <Texto style={estilos.nota}>En este navegador la copia se descarga como un ZIP. Revisa Descargas y guárdala fuera de este equipo.</Texto>}

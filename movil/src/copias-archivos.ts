@@ -3,12 +3,14 @@ import { getDocumentAsync } from "expo-document-picker";
 import { Directory, File, FileMode, Paths } from "expo-file-system";
 import { openDatabaseAsync } from "expo-sqlite";
 import { isAvailableAsync, shareAsync } from "expo-sharing";
+import { Platform } from "react-native";
 import type { RecursosCopia } from "./datos/copia";
 import type { Fuente } from "./datos/copia-zip";
 
 function fuente(file: File, alCerrar?: () => void): Fuente {
+  const tamano = file.size;
   const handle = file.open(FileMode.ReadOnly);
-  return { tamano: file.size,
+  return { tamano,
     leer: async (inicio, cantidad) => {
       handle.offset = inicio;
       const bytes = new Uint8Array(cantidad); let leidos = 0;
@@ -19,7 +21,7 @@ function fuente(file: File, alCerrar?: () => void): Fuente {
       }
       return bytes.subarray(0, leidos);
     },
-    cerrar: () => { handle.close(); alCerrar?.(); },
+    cerrar: () => { try { handle.close(); } finally { alCerrar?.(); } },
   };
 }
 export const recursosCopia: RecursosCopia = {
@@ -47,16 +49,35 @@ export const recursosCopia: RecursosCopia = {
   },
 };
 export async function elegirCopia(): Promise<Fuente | null> {
-  const resultado = await getDocumentAsync({ type: ["application/zip", "application/x-zip-compressed", "application/octet-stream"], copyToCacheDirectory: true, multiple: false });
+  const android = Platform.OS === "android";
+  // En Expo Go la caché de DocumentPicker en Android queda fuera de la experiencia.
+  const resultado = await getDocumentAsync({ type: ["application/zip", "application/x-zip-compressed", "application/octet-stream"], copyToCacheDirectory: !android, multiple: false });
   if (resultado.canceled) return null;
   const file = new File(resultado.assets[0].uri);
-  return fuente(file, () => { if (file.exists) file.delete(); });
+  if (android) return fuente(file);
+  // Solo se elimina el temporal que DocumentPicker creó dentro de esta caché.
+  const carpeta = new Directory(Paths.cache, "DocumentPicker");
+  const borrarTemporal = () => {
+    if (file.parentDirectory.uri === carpeta.uri && file.exists) file.delete();
+  };
+  try { return fuente(file, borrarTemporal); }
+  catch (error) { borrarTemporal(); throw error; }
 }
 export async function compartirCopia(ruta: string) {
   if (!await isAvailableAsync()) throw new Error("No se pudo abrir Compartir. Vuelve a intentar.");
   // shareAsync devuelve void: iOS no distingue entre cancelar y terminar de compartir.
   await shareAsync(new File(Paths.document, ruta).uri, { mimeType: "application/zip", UTI: "public.zip-archive", dialogTitle: "Guardar una copia del garaje" });
 }
-export async function limpiarCopiaCompartida(ruta?: string) {
-  if (ruta) await recursosCopia.almacen.borrar(ruta.slice(0, ruta.lastIndexOf("/")));
+export async function limpiarCopiaCompartida(rutaActiva?: string) {
+  // El destinatario puede empezar a leer después de que se cierra Compartir.
+  const exportadas = new Directory(Paths.document, "exportadas");
+  if (!exportadas.exists) return;
+  const corte = Date.now() - 86_400_000;
+  for (const carpeta of exportadas.list()) {
+    if (!(carpeta instanceof Directory) || carpeta.name === rutaActiva?.split("/")[1]) continue;
+    const archivos = carpeta.list();
+    if (archivos.every(archivo => archivo instanceof File && archivo.modificationTime !== null && archivo.modificationTime < corte)) {
+      carpeta.delete();
+    }
+  }
 }
