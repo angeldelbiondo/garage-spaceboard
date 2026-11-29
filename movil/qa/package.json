@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "consumo": "node consumo.cjs"
+    "consumo": "node consumo.cjs",
+    "fotos": "node fotos.cjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"

@@ -2,7 +2,7 @@
 
 La pantalla Rutas permite explorar un ejemplo, capturar un viaje en primer plano o anotarlo a mano. Guarda y edita resúmenes en SQLite. Abre el [plan del ciclo](../PLAN-INICIO.md) para ver el orden y los criterios de prueba.
 
-El [piloto de fotos del Garaje](scripts/fotos/README.md) agrega 27 referencias de Wikimedia Commons con fondo eliminado, créditos y respaldo con ilustraciones para los modelos sin foto. Incluye la selección, el proceso reproducible y las pruebas en claro y oscuro; la revisión de la hoja de contacto por Claude y la prueba en el iPhone están pendientes.
+Las [fotos de referencia del Garaje](scripts/fotos/README.md) vienen de Wikimedia Commons, con fondo eliminado, créditos e ilustraciones para los modelos sin foto. La guía incluye la selección, las hojas de revisión, el proceso reproducible y el recorrido de prueba. Falta probarlo en el iPhone de Angel.
 
 Toca el carro en Mi garaje para abrir su [ficha](FICHA-CARRO.md): datos, últimos registros, Editar y Registrar. Puedes elegir una foto propia y ajustar su encuadre viendo el mismo héroe neutro. Cancelar conserva lo anterior; el archivo se guarda completo y se puede volver a encuadrar.
 

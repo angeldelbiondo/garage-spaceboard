@@ -1,0 +1,289 @@
+[
+  {
+    "marca": "Toyota",
+    "modelo": "Corolla Cross",
+    "consulta": "Toyota Corolla Cross front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Agya",
+    "consulta": "Toyota Agya front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Innova",
+    "consulta": "Toyota Innova front -Zenix",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Innova Zenix",
+    "consulta": "Toyota Innova Zenix front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Raize",
+    "consulta": "Toyota Raize front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Yaris Cross",
+    "consulta": "Toyota Yaris Cross AC200 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Hiace",
+    "consulta": "Toyota Hiace H300 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Land Cruiser",
+    "consulta": "Toyota Land Cruiser 300 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Grand I10",
+    "consulta": "intitle:\"Grand i10\" -intitle:sedan -intitle:xcent",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Venue",
+    "consulta": "Hyundai Venue front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Santa FE",
+    "consulta": "Hyundai Santa Fe front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Stargazer",
+    "consulta": "Hyundai Stargazer front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Palisade",
+    "consulta": "Hyundai Palisade front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Pegas",
+    "consulta": "Kia Soluto front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Sonet",
+    "consulta": "Kia Sonet front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Carens",
+    "consulta": "Kia Carens KY front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Sorento",
+    "consulta": "Kia Sorento MQ4 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Carnival",
+    "consulta": "Kia Carnival KA4 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Fronx",
+    "consulta": "Suzuki Fronx front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "XL7",
+    "consulta": "Suzuki XL7 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Ertiga",
+    "consulta": "Suzuki Ertiga 2018 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "S-Cross",
+    "consulta": "incategory:\"Suzuki S-Cross (2022–)\"",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Baleno",
+    "consulta": "Suzuki Baleno 2022 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Celerio",
+    "consulta": "Suzuki Celerio front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Grand Vitara",
+    "consulta": "Suzuki Grand Vitara 2022 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Nissan",
+    "modelo": "Almera",
+    "consulta": "Nissan Almera N18 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Nissan",
+    "modelo": "Pathfinder",
+    "consulta": "Nissan Pathfinder R53 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Mitsubishi",
+    "modelo": "Xpander",
+    "consulta": "Mitsubishi Xpander front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Mitsubishi",
+    "modelo": "Outlander",
+    "consulta": "Mitsubishi Outlander 2022 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Mitsubishi",
+    "modelo": "Xforce",
+    "consulta": "Mitsubishi Xforce front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Honda",
+    "modelo": "City",
+    "consulta": "Honda City 2020 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Honda",
+    "modelo": "HR-V",
+    "consulta": "Honda HR-V North America front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Mazda",
+    "modelo": "CX-30",
+    "consulta": "Mazda CX-30 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Mazda",
+    "modelo": "MAZDA3",
+    "consulta": "Mazda 3 BP sedan front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Ford",
+    "modelo": "Ranger",
+    "consulta": "Ford Ranger P703 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Ford",
+    "modelo": "Everest",
+    "consulta": "Ford Everest 2023 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Isuzu",
+    "modelo": "D-Max",
+    "consulta": "Isuzu D-Max 2021 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Isuzu",
+    "modelo": "Mu-X",
+    "consulta": "Isuzu MU-X 2021 front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Jetour",
+    "modelo": "Dashing",
+    "consulta": "Jetour Dashing front",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Jetour",
+    "modelo": "X70",
+    "consulta": "Jetour X70 front -Plus",
+    "foto": null,
+    "motivo": "Pendiente de revisar el modelo, la fuente y el recorte."
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Fortuner",
+    "busqueda": "Toyota Fortuner",
+    "foto": null,
+    "motivo": "Revisar un recorte que conserve el techo y el parabrisas de la referencia publicada."
+  }
+]

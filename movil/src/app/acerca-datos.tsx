@@ -1,9 +1,8 @@
-import { Linking } from "react-native";
+import { Linking, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Boton, Pantalla, Texto, estilos } from "../visual";
 import { fotosModelos } from "../datos/fotos-modelos";
-import { View } from "react-native";
 
 export default function AcercaDatos() {
   const router = useRouter();
@@ -18,6 +17,7 @@ export default function AcercaDatos() {
     <Texto>{seleccion.titulo}</Texto>
     <Texto>Foto: {seleccion.autor} · {seleccion.licencia}</Texto>
     <Texto style={estilos.bajada}>Referencia del modelo: puede mostrar otro año, versión o color. Garage Spaceboard eliminó el fondo; la imagen conserva su licencia.</Texto>
+    {"placaAnonimizada" in seleccion && <Texto style={estilos.nota}>Placa anonimizada por Garage Spaceboard.</Texto>}
     {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
     <Boton titulo={`Ver ficha de ${seleccion.marca} ${seleccion.modelo}`} secundario alPulsar={() => abrir(seleccion.ficha)} />
     <Boton titulo={`Licencia ${seleccion.licencia}`} secundario alPulsar={() => abrir(seleccion.licenciaUrl)} />
@@ -43,6 +43,7 @@ export default function AcercaDatos() {
       <Texto style={estilos.subtitulo}>{foto.marca} {foto.modelo}</Texto>
       <Texto style={estilos.nota}>{foto.titulo}</Texto>
       <Texto>Foto: {foto.autor} · {foto.licencia}</Texto>
+      {"placaAnonimizada" in foto && <Texto style={estilos.nota}>Placa anonimizada por Garage Spaceboard.</Texto>}
       <Boton titulo={`Ver ficha de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.ficha)} />
       <Boton titulo={`Licencia ${foto.licencia} de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.licenciaUrl)} />
     </View>)}

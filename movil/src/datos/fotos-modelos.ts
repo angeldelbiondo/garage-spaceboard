@@ -54,11 +54,12 @@ export const fotosModelos = [
     "marca": "Toyota",
     "modelo": "Fortuner",
     "archivo": "toyota-fortuner.webp",
-    "titulo": "File:2025 Toyota Fortuner 2.8 Q 4x2 in Platinum White Pearl Mica, front right.jpg",
-    "autor": "Ethan Llamas",
-    "licencia": "CC BY-SA 4.0",
-    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "ficha": "https://commons.wikimedia.org/wiki/File:2025_Toyota_Fortuner_2.8_Q_4x2_in_Platinum_White_Pearl_Mica,_front_right.jpg"
+    "titulo": "File:2021 Toyota Fortuner 4.0 SRV 4x4 (Colombia) front view.png",
+    "autor": "Autosdeprimera",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Fortuner_4.0_SRV_4x4_(Colombia)_front_view.png",
+    "placaAnonimizada": true
   },
   {
     "marca": "Hyundai",
@@ -259,5 +260,369 @@ export const fotosModelos = [
     "licencia": "CC BY-SA 4.0",
     "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "ficha": "https://commons.wikimedia.org/wiki/File:2024_MG_ZS_1.5_Alpha_in_Extreme_Speed_Red,_front_left,_06-08-2024.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Corolla Cross",
+    "archivo": "toyota-corolla-cross.webp",
+    "titulo": "File:2023 Toyota Corolla Cross XLE 4WD in Wind Chill Pearl, front left.jpg",
+    "autor": "Mr.choppers",
+    "licencia": "CC BY-SA 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2023_Toyota_Corolla_Cross_XLE_4WD_in_Wind_Chill_Pearl,_front_left.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Innova",
+    "archivo": "toyota-innova.webp",
+    "titulo": "File:2021 Toyota Kijang Innova 2.0 V Luxury (front), Citraland, West Surabaya.jpg",
+    "autor": "Alex Neman",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Kijang_Innova_2.0_V_Luxury_(front),_Citraland,_West_Surabaya.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Innova Zenix",
+    "archivo": "toyota-innova-zenix.webp",
+    "titulo": "File:2024 Toyota Zenix 2.0 Q HEV in Dark Steel Mica, front right.jpg",
+    "autor": "Ethan Llamas",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2024_Toyota_Zenix_2.0_Q_HEV_in_Dark_Steel_Mica,_front_right.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Yaris Cross",
+    "archivo": "toyota-yaris-cross.webp",
+    "titulo": "File:2026 Toyota Yaris Cross S HEV GR Parts (front), West Surabaya.jpg",
+    "autor": "Alex Neman",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2026_Toyota_Yaris_Cross_S_HEV_GR_Parts_(front),_West_Surabaya.jpg"
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Venue",
+    "archivo": "hyundai-venue.webp",
+    "titulo": "File:2022 Hyundai Venue, front 11.30.21.jpg",
+    "autor": "Kevauto",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Hyundai_Venue,_front_11.30.21.jpg"
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Santa FE",
+    "archivo": "hyundai-santa-fe.webp",
+    "titulo": "File:2022 Hyundai Santa Fe SEL AWD, front left, 03-24-2023.jpg",
+    "autor": "MercurySable99",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Hyundai_Santa_Fe_SEL_AWD,_front_left,_03-24-2023.jpg"
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Palisade",
+    "archivo": "hyundai-palisade.webp",
+    "titulo": "File:2026 Hyundai Palisade Calligraphy, front right, 09-12-2026.jpg",
+    "autor": "MercurySable99",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2026_Hyundai_Palisade_Calligraphy,_front_right,_09-12-2026.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Agya",
+    "archivo": "toyota-agya.webp",
+    "titulo": "File:2024 Toyota Agya 1.2 G (front), West Surabaya.jpg",
+    "autor": "Alex Neman",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2024_Toyota_Agya_1.2_G_(front),_West_Surabaya.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Raize",
+    "archivo": "toyota-raize.webp",
+    "titulo": "File:2022 Toyota Raize 1.0T G (front), West Surabaya.jpg",
+    "autor": "Alex Neman",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Raize_1.0T_G_(front),_West_Surabaya.jpg"
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Hiace",
+    "archivo": "toyota-hiace.webp",
+    "titulo": "File:2025 Toyota HiAce front (with barn doors).jpg",
+    "autor": "LuvsMG481",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2025_Toyota_HiAce_front_(with_barn_doors).jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Toyota",
+    "modelo": "Land Cruiser",
+    "archivo": "toyota-land-cruiser.webp",
+    "titulo": "File:2021 Toyota Land Cruiser 300 3.4 ZX (Colombia) front view 01.png",
+    "autor": "Autosdeprimera",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Land_Cruiser_300_3.4_ZX_(Colombia)_front_view_01.png",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Stargazer",
+    "archivo": "hyundai-stargazer.webp",
+    "titulo": "File:2022 Hyundai Stargazer Prime (Indonesia) front view 01.jpg",
+    "autor": "Andra Febrian",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Hyundai_Stargazer_Prime_(Indonesia)_front_view_01.jpg"
+  },
+  {
+    "marca": "Jetour",
+    "modelo": "X70",
+    "archivo": "jetour-x70.webp",
+    "titulo": "File:2022 Chery Jetour X70 (facelift), front 8.18.23.jpg",
+    "autor": "Kevauto",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Chery_Jetour_X70_(facelift),_front_8.18.23.jpg"
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Carnival",
+    "archivo": "kia-carnival.webp",
+    "titulo": "File:2023 Kia Carnival LX, front right, 02-06-2023.jpg",
+    "autor": "MercurySable99",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2023_Kia_Carnival_LX,_front_right,_02-06-2023.jpg"
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "XL7",
+    "archivo": "suzuki-xl7.webp",
+    "titulo": "File:2022 Suzuki XL7 Beta (front), Pakuwon Trade Center, West Surabaya.jpg",
+    "autor": "Alex Neman",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Suzuki_XL7_Beta_(front),_Pakuwon_Trade_Center,_West_Surabaya.jpg"
+  },
+  {
+    "marca": "Mitsubishi",
+    "modelo": "Outlander",
+    "archivo": "mitsubishi-outlander.webp",
+    "titulo": "File:2022 Mitsubishi Outlander SE Launch Edition (United States) front view 01.png",
+    "autor": "Gold Pony",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Mitsubishi_Outlander_SE_Launch_Edition_(United_States)_front_view_01.png"
+  },
+  {
+    "marca": "Honda",
+    "modelo": "City",
+    "archivo": "honda-city.webp",
+    "titulo": "File:2020 Honda City e HEV RS front view (Malaysia) 02.png",
+    "autor": "Automachi",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2020_Honda_City_e_HEV_RS_front_view_(Malaysia)_02.png"
+  },
+  {
+    "marca": "Honda",
+    "modelo": "HR-V",
+    "archivo": "honda-hr-v.webp",
+    "titulo": "File:2023 Honda HR-V LX AWD, front right, 11-13-2022.jpg",
+    "autor": "MercurySable99",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2023_Honda_HR-V_LX_AWD,_front_right,_11-13-2022.jpg"
+  },
+  {
+    "marca": "Mazda",
+    "modelo": "MAZDA3",
+    "archivo": "mazda-mazda3.webp",
+    "titulo": "File:MAZDA3 SEDAN XD L Package 2WD (3DA-BP8P) front.jpg",
+    "autor": "Tokumeigakarinoaoshima",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:MAZDA3_SEDAN_XD_L_Package_2WD_(3DA-BP8P)_front.jpg"
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Pegas",
+    "archivo": "kia-pegas.webp",
+    "titulo": "File:2019 Kia Soluto EX - Front.jpg",
+    "autor": "Areaseven",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2019_Kia_Soluto_EX_-_Front.jpg"
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Sonet",
+    "archivo": "kia-sonet.webp",
+    "titulo": "File:2024 Kia Sonet Zenith (Colombia) front view.png",
+    "autor": "Autosdeprimera",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2024_Kia_Sonet_Zenith_(Colombia)_front_view.png",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Ford",
+    "modelo": "Everest",
+    "archivo": "ford-everest.webp",
+    "titulo": "File:2023 Ford Everest 2.0 Bi-Turbo Titanium+ in Sedona Orange, front left, 05-11-2024.jpg",
+    "autor": "Ethan Llamas",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2023_Ford_Everest_2.0_Bi-Turbo_Titanium%2B_in_Sedona_Orange,_front_left,_05-11-2024.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Hyundai",
+    "modelo": "Grand I10",
+    "archivo": "hyundai-grand-i10.webp",
+    "titulo": "File:2021 Hyundai Grand i10 Nios 1.0AT Standard red front view in Brunei.jpg",
+    "autor": "AIMHO'S REBELLION 8490s",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2021_Hyundai_Grand_i10_Nios_1.0AT_Standard_red_front_view_in_Brunei.jpg"
+  },
+  {
+    "marca": "Kia",
+    "modelo": "Carens",
+    "archivo": "kia-carens.webp",
+    "titulo": "File:2022 Kia Carens 1.4 Luxury Plus (India) front view 01.jpg",
+    "autor": "Kannada DriveSpark",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Kia_Carens_1.4_Luxury_Plus_(India)_front_view_01.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Fronx",
+    "archivo": "suzuki-fronx.webp",
+    "titulo": "File:2025 Suzuki Fronx Hybrid front.jpg",
+    "autor": "LuvsMG481",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2025_Suzuki_Fronx_Hybrid_front.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Ertiga",
+    "archivo": "suzuki-ertiga.webp",
+    "titulo": "File:2018 Suzuki Ertiga GX (front), Batu City.jpg",
+    "autor": "Alex Neman",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2018_Suzuki_Ertiga_GX_(front),_Batu_City.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Baleno",
+    "archivo": "suzuki-baleno.webp",
+    "titulo": "File:2022 Maruti Suzuki Baleno Alpha (India) front view 02.jpg",
+    "autor": "DriveSpark",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Maruti_Suzuki_Baleno_Alpha_(India)_front_view_02.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Celerio",
+    "archivo": "suzuki-celerio.webp",
+    "titulo": "File:2021 Maruti Suzuki Celerio ZXi (India) front view 01.png",
+    "autor": "Exhibit Magazine",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2021_Maruti_Suzuki_Celerio_ZXi_(India)_front_view_01.png",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "Grand Vitara",
+    "archivo": "suzuki-grand-vitara.webp",
+    "titulo": "File:2022 Maruti Suzuki Grand Vitara Zeta Smart Hybrid (India) front view.jpg",
+    "autor": "Siddharth Antre",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Maruti_Suzuki_Grand_Vitara_Zeta_Smart_Hybrid_(India)_front_view.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Nissan",
+    "modelo": "Almera",
+    "archivo": "nissan-almera.webp",
+    "titulo": "File:2020 Nissan Almera Turbo VLT front view (Malaysia) 02.png",
+    "autor": "Automachi",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2020_Nissan_Almera_Turbo_VLT_front_view_(Malaysia)_02.png",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Mitsubishi",
+    "modelo": "Xpander",
+    "archivo": "mitsubishi-xpander.webp",
+    "titulo": "File:2024 Mitsubishi Xpander 1.5 GLS in Red Metallic, front right, 05-31-2024.jpg",
+    "autor": "Ethan Llamas",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2024_Mitsubishi_Xpander_1.5_GLS_in_Red_Metallic,_front_right,_05-31-2024.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Mitsubishi",
+    "modelo": "Xforce",
+    "archivo": "mitsubishi-xforce.webp",
+    "titulo": "File:2025 Mitsubishi Xforce 1.5 GLS in Quartz White, front right.jpg",
+    "autor": "Ethan Llamas",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2025_Mitsubishi_Xforce_1.5_GLS_in_Quartz_White,_front_right.jpg",
+    "placaAnonimizada": true
+  },
+  {
+    "marca": "Mazda",
+    "modelo": "CX-30",
+    "archivo": "mazda-cx-30.webp",
+    "titulo": "File:2024 Mazda CX-30 Select in Platinum Quartz, front left.jpg",
+    "autor": "Mr.choppers",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2024_Mazda_CX-30_Select_in_Platinum_Quartz,_front_left.jpg"
+  },
+  {
+    "marca": "Ford",
+    "modelo": "Ranger",
+    "archivo": "ford-ranger.webp",
+    "titulo": "File:2024 Ford Ranger V6 Limited (Argentina), front side.jpg",
+    "autor": "Just a Man",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2024_Ford_Ranger_V6_Limited_(Argentina),_front_side.jpg"
+  },
+  {
+    "marca": "Suzuki",
+    "modelo": "S-Cross",
+    "archivo": "suzuki-s-cross.webp",
+    "titulo": "File:2022 Suzuki SX4 S-Cross AllGrip Hybrid 02.jpg",
+    "autor": "AutoMotoVlog",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "ficha": "https://commons.wikimedia.org/wiki/File:2022_Suzuki_SX4_S-Cross_AllGrip_Hybrid_02.jpg",
+    "placaAnonimizada": true
   }
 ];

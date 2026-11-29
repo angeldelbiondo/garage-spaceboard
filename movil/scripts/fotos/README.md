@@ -1,8 +1,45 @@
-# Piloto de fotos de referencia
+# Fotos de referencia
 
 Decisión de Angel: fotografías reales de Wikimedia Commons con licencia abierta. No se usan imágenes de fabricantes ni de sitios comerciales. Las fichas y metadatos consultados se conservan en `seleccion.json`: autor, título, fuente, licencia, URL original y SHA-1 del original. La selección visual es humana; el script no aprueba automáticamente el primer resultado.
 
 La tabla usa los nombres exactos de `src/datos/vehiculos.json`. `Mitsubishi Triton` corresponde al alias L200 y `Geely Binyue` al alias Coolray. No se añaden alias ni modelos al catálogo en este cambio. Una foto representa la familia del modelo; puede variar el año, la versión, el mercado y la pintura.
+
+## Ampliación del catálogo
+
+`ampliacion.json` recoge 40 modelos candidatos y la sustitución de la Fortuner. La selección prioriza SUV, sedanes y pickups de marcas con presencia local. ADAP documenta la participación de los segmentos y las marcas, y los distribuidores confirman ejemplos concretos como Agya, Raize, Corolla Cross, Yaris Cross, Hiace, Venue, Santa Fe y Soluto. La lista de candidatos se armó para buscar fotos reproducibles y no mide las ventas por modelo. [Informe anual de ADAP](https://adap.com.pa/prensa/el-sector-automotriz-cerro-2025-con-crecimiento-sostenido-y-consolidacion-del-mercado/) · [Informe de agosto de ADAP](https://adap.com.pa/prensa/mas-de-41-mil-unidades-vendidas-en-lo-que-va-de-2026-en-panama/) · [Toyota Panamá](https://www.toyotarp.com/catalogos) · [Petroautos](https://www.petroautos.com/) · [Kia Panamá](https://www.kia.com.pa/soluto.html)
+
+Por ejemplo, `Pegas` es la clave del modelo conocido localmente como Soluto. Para Yaris Cross se revisa la familia AC200 que se vende en la región, distinta de la XP210 europea. `Grand I10` tiene carrocería hatchback en el catálogo y requiere una foto de esa carrocería. La selección explica las excepciones junto con las fichas de Commons; las fotos de distribuidores solo sirven para comprobar identidad.
+
+El lote deja **61 referencias**, 35 modelos nuevos y el reemplazo de Fortuner, con un total de 2,621,370 bytes en WebP. Sorento, Pathfinder, D-Max, Mu-X y Dashing conservan la ilustración debido a restos de otros carros, objetos del fondo o señalización del exhibidor en los recortes disponibles. Los recortes publicados y sus créditos están fijados en `seleccion.json`; cada fuente original tiene URL y SHA-1.
+
+1. Usa el mismo entorno y caché de abajo para buscar y generar hojas de originales:
+
+   ```powershell
+   $python = './test-results/venv-fotos/Scripts/python.exe'
+   $revision = 'test-results/fotos-ampliacion'
+   & $python movil/scripts/fotos/piloto.py buscar --seleccion movil/scripts/fotos/ampliacion.json --revision $revision
+   & $python movil/scripts/fotos/piloto.py candidatas --revision $revision
+   ```
+
+2. Comprueba en las hojas `candidatas-*.jpg` el modelo, carrocería y generación, y contrasta la ficha de Commons. Copia solo las opciones plausibles de `candidatos.json` a un borrador en esa carpeta, con un elemento por modelo y sus metadatos en `foto`. Ejecuta:
+
+   ```powershell
+   & $python movil/scripts/fotos/piloto.py previsualizar --seleccion "$revision/borrador.json" --revision $revision
+   ```
+
+   Cada hoja `recortes-*.png` muestra el original, el recorte en claro y el recorte en oscuro. Si quedó parte del fondo, `foto.quitarFondo` admite polígonos en píxeles sobre el recorte de hasta 640 px. Si una matrícula es legible, `foto.placa` fija el rectángulo `[x1, y1, x2, y2]` en el mismo espacio. El programa sustituye esos píxeles y registra la modificación en los créditos. Vuelve a revisar el resultado antes de aprobarlo.
+
+3. Incorpora los metadatos revisados a `seleccion.json`, sin modificar los registros de fotos ajenas al lote. Ejecuta `procesar --solo <claves-nuevas-o-reemplazadas>`, `comprobar` y `generar`. También puedes copiar a `assets/carros/` los WebP de `recortes/` que ya fueron revisados, con los mismos metadatos. Las opciones descartadas quedan fuera de `assets/`. Fortuner es la única sustitución del lote anterior.
+
+4. Con el Metro existente y Chrome, ejecuta desde `movil/`:
+
+   ```powershell
+   npm --prefix qa ci
+   npm --prefix qa run fotos
+   npm --prefix qa run fotos -- ../../test-results/fotos-ampliadas-dark dark
+   ```
+
+   El perfil temporal usa datos ficticios. Comprueba alta, ficha, enlaces de atribución, todos los créditos y el uso de una ilustración cuando falla una foto o un modelo carece de una. `QA_BASE_URL` elige el Metro y `QA_CHROMIUM_CHANNEL` permite usar el Edge instalado (`msedge`).
 
 ## Reproducir en PowerShell desde la raíz del repo
 
@@ -28,7 +65,7 @@ Se necesita Python 3.11 o superior compatible con las versiones fijadas. En esta
    & './test-results/venv-fotos/Scripts/python.exe' movil/scripts/fotos/piloto.py candidatas
    ```
 
-   Las hojas quedan en `test-results/fotos/candidatas-1.jpg` a `candidatas-6.jpg`. Las búsquedas adicionales de este piloto usaron `intitle:Corolla intitle:2024 -intitle:Cross -intitle:GR`, `Hyundai Accent BN7` e `intitle:Changan intitle:CS55 intitle:Plus`. El campo opcional `consulta` permite repetir una consulta específica por modelo. Al cambiar la selección, copiar sus metadatos a `foto`, explicar la decisión en `motivo` y dejar `foto: null` si no hay una aceptable. Los resultados de búsqueda pueden cambiar; los originales seleccionados están fijados por URL y SHA-1.
+   Las hojas quedan numeradas en `test-results/fotos/candidatas-*.jpg`. Las búsquedas del piloto usaron, entre otras, `intitle:Corolla intitle:2024 -intitle:Cross -intitle:GR`, `Hyundai Accent BN7` e `intitle:Changan intitle:CS55 intitle:Plus`. La consulta de cada fila se puede fijar con `consulta`. Los resultados de búsqueda pueden cambiar; los originales seleccionados están fijados por URL y SHA-1.
 
 3. Reproducir los recortes seleccionados sin repetir la búsqueda. [rembg](https://github.com/danielgatis/rembg) usa MIT; [U-2-Net](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE), Apache 2.0. Son herramientas de preparación; no se agregaron dependencias a la app. El modelo se descarga a `test-results/modelos-fotos/`. El script valida el SHA-1 del original, elimina el fondo con u2net en CPU, recorta al canal alfa, limita a 640 px y comprime WebP con transparencia por debajo de 150,000 bytes. `--solo marca-modelo` permite repetir un recorte.
 
@@ -38,9 +75,9 @@ Se necesita Python 3.11 o superior compatible con las versiones fijadas. En esta
    & './test-results/venv-fotos/Scripts/python.exe' movil/scripts/fotos/piloto.py generar
    ```
 
-4. Revisar `test-results/fotos-contacto.png`: los 30 lugares del piloto, cada uno en claro y oscuro, con los colores de `tema.ts`. No se rellenan faltantes con fotos malas. Para descartar una foto, poner `foto: null`, explicar por qué, eliminar su WebP y volver a ejecutar `generar`. Esto regenera los créditos, los metadatos y los `require` estáticos que Metro necesita para iOS, Android y web. `expo-image`, ya instalado, muestra el recurso local sin conexión.
+4. Revisar `test-results/fotos-contacto.png`: cada modelo en claro y oscuro, con los colores de `tema.ts`. Para descartar una foto, poner `foto: null`, explicar por qué, eliminar su WebP y volver a ejecutar `generar`. Esto regenera los créditos, los metadatos y los `require` estáticos que Metro necesita para iOS, Android y web. `expo-image`, ya instalado, muestra el recurso local sin conexión.
 
-## Resultado de la revisión
+## Resultado de la revisión del piloto (15 de noviembre)
 
 27 fotos, 1,165,992 bytes (1.11 MiB), entre 26,534 y 75,446 bytes por archivo. Los tres modelos descartados conservan la ilustración:
 
