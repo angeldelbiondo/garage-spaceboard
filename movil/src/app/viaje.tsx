@@ -6,19 +6,22 @@ import { useSQLiteContext } from "expo-sqlite";
 import { Check } from "lucide-react-native";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { esquemaViaje, guardarViaje, leerViaje, type Viaje } from "../rutas/datos";
+import { capturarEstimaciones, estimacionAlIniciar, type EstimacionesIniciales } from "../rutas/combustible";
 import { Costo, Lecturas } from "../rutas/resumen";
 import { useSeguimiento } from "../rutas/seguimiento";
-import { Campo } from "../garaje-ui";
+import { Campo, Cuando, Opcion, Opciones } from "../garaje-ui";
+import { useGaraje } from "../garaje-contexto";
+import { fechaLegible, hoyLocal, type Carro } from "../datos/bitacora";
 import { crearEstilos, Boton, Pantalla, Texto, Universo, estilos, tonos } from "../visual";
 
 type Borrador = Pick<Viaje, "inicioMs" | "segundos" | "metros" | "maximaKmh" | "origen" | "parcial">;
 
 export default function PantallaViaje() {
-  const { id, modo } = useLocalSearchParams<{ id?: string; modo?: string }>();
+  const { id, modo, carroId } = useLocalSearchParams<{ id?: string; modo?: string; carroId?: string }>();
   const router = useRouter();
 
   if (id) return <EditarViaje id={id} />;
-  if (modo === "manual") return <Editor />;
+  if (modo === "manual") return <Editor carroInicial={carroId} />;
   if (modo === "gps") return <ViajeGuiado />;
   if (modo === "ejemplo") {
     return (
@@ -26,7 +29,7 @@ export default function PantallaViaje() {
         <Texto style={estilos.nota}>Viaje de ejemplo</Texto>
         <Universo nombre="rutas" titulo="Una vuelta a El Valle" />
         <Lecturas metros={24000} segundos={1860} kmh={76} etiquetaVelocidad="Vel. máxima" />
-        <Costo metros={24000} kmLitro={12} precioLitro={1.1} />
+        <Costo metros={24000} kmLitro={12} precioLitro={1.1} ejemplo />
         <Texto style={estilos.nota}>Son datos ficticios. El ejemplo no usa tu ubicación ni aparece en tu historial.</Texto>
       </Pantalla>
     );
@@ -43,15 +46,19 @@ export default function PantallaViaje() {
 
 function ViajeGuiado() {
   const router = useRouter();
-  const viaje = useSeguimiento();
+  const db = useSQLiteContext();
+  const { carros, cargando } = useGaraje();
+  const viaje = useSeguimiento(inicio => capturarEstimaciones(db, carros, inicio));
+  const [carroId, elegirCarro] = useState<string | null>(null);
+  const carro = carros.find(c => c.id === carroId);
 
   usePreventRemove(viaje.fase === "viaje", () => {
     viaje.terminar("Terminaste el registro. Revisa el tramo antes de salir.");
   });
 
   if (viaje.fase === "resumen" && viaje.sesion) {
-    const { inicio, medicion } = viaje.sesion;
-    return <Editor aviso={viaje.aviso} borrador={{
+    const { inicio, medicion, datosIniciales } = viaje.sesion;
+    return <Editor aviso={viaje.aviso} carroInicial={carroId ?? undefined} estimacionesGps={datosIniciales} borrador={{
       inicioMs: inicio, segundos: viaje.segundos, metros: medicion.metros, maximaKmh: medicion.maximaKmh,
       origen: "gps", parcial: medicion.parcial,
     }} />;
@@ -62,6 +69,7 @@ function ViajeGuiado() {
     return (
       <Pantalla completa pie={<Boton titulo="Terminar viaje" compacto alPulsar={() => viaje.terminar()} />}>
         <Universo nombre="rutas" titulo="Viaje en curso" />
+        <Texto style={estilos.nota}>{carro?.apodo ?? "Sin carro asociado"}</Texto>
         <Texto accessibilityLiveRegion="polite" style={estilos.correcto}>{viaje.estadoSenal}</Texto>
         <Lecturas metros={medicion?.metros ?? null} segundos={viaje.segundos} kmh={viaje.velocidadKmh} etiquetaVelocidad="Velocidad GPS" />
         <Texto style={estilos.nota}>Distancia GPS estimada. Si sales de la app, se detiene el registro.</Texto>
@@ -72,14 +80,16 @@ function ViajeGuiado() {
 
   return (
     <Pantalla completa pie={<>
-      <Boton titulo={viaje.fase === "permiso" ? "Esperando permiso…" : "Iniciar viaje"} bloqueado={viaje.fase === "permiso"} compacto alPulsar={() => void viaje.iniciar()} />
+      <Boton titulo={viaje.fase === "permiso" ? "Esperando permiso…" : "Iniciar viaje"} bloqueado={viaje.fase === "permiso" || cargando || Boolean(carroId && !carro)} compacto alPulsar={() => void viaje.iniciar()} />
       <Boton titulo="Volver" secundario alPulsar={() => router.dismissTo("/rutas")} />
     </>}>
       <Universo nombre="rutas" titulo="Registra tu recorrido"
         bajada="Usamos tu ubicación para estimar distancia y velocidad mientras tienes el viaje abierto." />
       <Texto style={estilos.nota}>Inicia antes de salir. Al terminar, tú decides si guardas el resumen. Guarda el viaje antes de cerrar la app.</Texto>
+      <ElegirCarro carros={carros} carroId={carroId} elegir={elegirCarro} bloqueado={viaje.fase === "permiso"} />
       {!!viaje.aviso && <Texto accessibilityRole="alert" style={estilos.aviso}>{viaje.aviso}</Texto>}
-      <Boton titulo="Registrar a mano" secundario bloqueado={viaje.fase === "permiso"} alPulsar={() => router.replace("/viaje?modo=manual")} />
+      <Boton titulo="Registrar a mano" secundario bloqueado={viaje.fase === "permiso"}
+        alPulsar={() => router.replace({ pathname: "/viaje", params: { modo: "manual", carroId: carro?.id } })} />
     </Pantalla>
   );
 }
@@ -117,14 +127,40 @@ function leerNumero(texto: string) {
   return /^\d+(?:[.,]\d{1,3})?$/.test(valor) ? Number(valor.replace(",", ".")) : NaN;
 }
 
-function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Borrador; aviso?: string }) {
+function ElegirCarro({ carros, carroId, elegir, bloqueado }: {
+  carros: Carro[]; carroId: string | null; elegir: (id: string | null) => void; bloqueado?: boolean;
+}) {
+  return <View style={{ gap: 8 }}>
+    <Texto accessibilityRole="header" style={estilos.subtitulo}>¿En qué carro fue el viaje?</Texto>
+    {carros.length ? <Texto style={estilos.nota}>Elige el carro para estimar el combustible con tus datos del Garaje.</Texto>
+      : <Texto style={estilos.nota}>Puedes registrar el viaje sin carro. Agrega uno en Garaje para estimar combustible en próximos viajes.</Texto>}
+    <Opciones>
+      <Opcion universo="rutas" rotulo="Sin carro asociado" activa={carroId === null} bloqueada={bloqueado} cambiar={() => elegir(null)} />
+      {carros.map(carro => <Opcion key={carro.id} rotulo={carro.apodo} activa={carroId === carro.id}
+        universo="rutas" bloqueada={bloqueado} cambiar={() => elegir(carro.id)} />)}
+    </Opciones>
+  </View>;
+}
+
+function Editor({ registro, borrador, aviso, carroInicial, estimacionesGps }: {
+  registro?: Viaje; borrador?: Borrador; aviso?: string; carroInicial?: string; estimacionesGps?: EstimacionesIniciales;
+}) {
   const router = useRouter();
   const db = useSQLiteContext();
   const [id] = useState(() => registro?.id ?? randomUUID());
-  const [inicioMs] = useState(() => registro?.inicioMs ?? borrador?.inicioMs ?? Date.now());
+  const [capturaMs] = useState(() => registro?.inicioMs ?? borrador?.inicioMs ?? Date.now());
+  const fechaCaptura = hoyLocal(new Date(capturaMs));
+  const [fecha, cambiarFecha] = useState(() => registro?.fechaLocal ?? fechaCaptura);
+  const comienzoDia = new Date(fecha + "T00:00:00").getTime();
+  const fechaValida = comienzoDia > 0 && fecha <= fechaCaptura;
+  const historico = registro ? registro.corteConsumo === "dia-anterior" : fechaValida && fecha < fechaCaptura;
+  const inicioMs = historico && !registro ? comienzoDia : capturaMs;
   const [nombre, cambiarNombre] = useState(registro?.nombre ?? "");
-  const [rendimiento, cambiarRendimiento] = useState(registro?.kmLitro?.toString() ?? "");
-  const [precio, cambiarPrecio] = useState(registro?.precioLitro?.toString() ?? "");
+  const { carros, cargando } = useGaraje();
+  const [carroId, elegirCarro] = useState<string | null>(carroInicial ?? null);
+  const [intento, reintentar] = useState(0);
+  const [capturaManual, ponerCapturaManual] = useState<{ intento: number; datos: EstimacionesIniciales }>();
+  const [lectura, ponerLectura] = useState<{ carro: Carro; fecha: string; intento: number; estimacion: Awaited<ReturnType<typeof estimacionAlIniciar>> | null }>();
   const [km, cambiarKm] = useState(registro?.metros == null ? "" : (registro.metros / 1000).toString());
   const [minutos, cambiarMinutos] = useState(registro?.segundos == null ? "" : String(Number((registro.segundos / 60).toFixed(3))));
   const [error, cambiarError] = useState("");
@@ -132,19 +168,44 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
   const [guardado, confirmarGuardado] = useState(false);
   const [salida, confirmarSalida] = useState(false);
   const [descartado, descartar] = useState(false);
-  const [detalles, mostrarDetalles] = useState(false);
   const ocupado = useRef(false);
   const base = registro ?? borrador;
   const gps = base?.origen === "gps";
-  const kmLitro = leerNumero(rendimiento);
-  const precioLitro = leerNumero(precio);
+  const opcionesCarro = estimacionesGps ? carros.filter(c => estimacionesGps.has(c.id)) : carros;
+  const carro = registro ? undefined : opcionesCarro.find(c => c.id === carroId);
+  const vigente = lectura?.carro === carro && lectura?.fecha === fecha && lectura?.intento === intento ? lectura : undefined;
+  const datosIniciales = estimacionesGps ?? (capturaManual?.intento === intento ? capturaManual?.datos : undefined);
+  const estimacionCarro = historico ? vigente?.estimacion : carro ? datosIniciales?.get(carro.id) : undefined;
+  const estimacion = registro ?? estimacionCarro;
+  const kmLitro = estimacion?.kmLitro ?? null;
+  const precioLitro = estimacion?.precioLitro ?? null;
+  const contexto = registro ? registro.contexto : estimacion?.contexto ?? null;
+  const faltaCarro = !registro && Boolean(carroId && !carro);
+  const faltaLectura = !registro && Boolean(carroId && !estimacionCarro);
+  useEffect(() => {
+    if (registro || estimacionesGps || cargando || capturaManual?.intento === intento) return;
+    let activo = true;
+    void capturarEstimaciones(db, carros, capturaMs).then(datos => {
+      if (activo) ponerCapturaManual({ intento, datos });
+    });
+    return () => { activo = false; };
+  }, [capturaManual, capturaMs, cargando, carros, db, estimacionesGps, intento, registro]);
+  useEffect(() => {
+    if (!carro || !fechaValida || !historico) return;
+    let activo = true;
+    estimacionAlIniciar(db, carro, inicioMs, fecha, historico).then(
+      estimacion => { if (activo) ponerLectura({ carro, fecha, intento, estimacion }); },
+      () => { if (activo) ponerLectura({ carro, fecha, intento, estimacion: null }); },
+    );
+    return () => { activo = false; };
+  }, [carro, db, fecha, fechaValida, historico, inicioMs, intento]);
   const kmManual = leerNumero(km);
   const minManual = leerNumero(minutos);
   const metros = gps ? base.metros : kmManual === null ? null : Math.round(kmManual * 1000);
   const segundos = gps ? base.segundos : minManual === null ? null : Math.round(minManual * 60);
   const cambio = Boolean(borrador || nombre !== (registro?.nombre ?? "")
     || (registro?.metros ?? null) !== metros || (registro?.segundos ?? null) !== segundos
-    || (registro?.kmLitro ?? null) !== kmLitro || (registro?.precioLitro ?? null) !== precioLitro);
+    || (!registro && (carroId !== null || fecha !== fechaCaptura)));
 
   usePreventRemove(guardando || (!guardado && !descartado && cambio), () => {
     if (!guardando) confirmarSalida(true);
@@ -155,7 +216,7 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
   }, [descartado, router]);
 
   async function guardar() {
-    if (ocupado.current) return;
+    if (ocupado.current || faltaLectura || (!registro && !fechaValida)) return;
     if (!nombre.trim()) {
       cambiarError("Ponle un nombre para encontrar este viaje después.");
       return;
@@ -166,15 +227,15 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
     }
     const resultado = esquemaViaje.safeParse({
       id, inicioMs, nombre, metros, segundos, maximaKmh: base?.maximaKmh ?? null,
-      origen: base?.origen ?? "manual", parcial: base?.parcial ?? false, kmLitro, precioLitro,
+      fechaLocal: registro ? registro.fechaLocal : fecha,
+      corteConsumo: registro ? registro.corteConsumo : historico ? "dia-anterior" : gps ? "inicio" : "registro-manual",
+      origen: base?.origen ?? "manual", parcial: base?.parcial ?? false, kmLitro, precioLitro, contexto,
     });
     if (!resultado.success) {
       const campo = resultado.error.issues[0]?.path[0];
       const mensajes = {
         metros: "Revisa la distancia en km.",
         segundos: "Revisa la duración en minutos.",
-        kmLitro: "Revisa el rendimiento. Usa un valor entre 0.1 y 1000 km/L.",
-        precioLitro: "Revisa el precio. Usa un valor entre $0.01 y $1000 por litro.",
       };
       cambiarError(typeof campo === "string" && Object.hasOwn(mensajes, campo)
         ? mensajes[campo as keyof typeof mensajes] : "Revisa los datos del viaje.");
@@ -211,31 +272,47 @@ function Editor({ registro, borrador, aviso }: { registro?: Viaje; borrador?: Bo
         {!!aviso && <Texto accessibilityLiveRegion="polite" style={estilos.nota}>{aviso}</Texto>}
         {!!base?.parcial && <Texto style={estilos.nota}>Registro parcial. El costo solo cubre el tramo registrado.</Texto>}
         {gps && <Lecturas metros={metros} segundos={segundos} kmh={base.maximaKmh} etiquetaVelocidad="Vel. máxima GPS" />}
+        {gps && (!registro || registro.contexto !== undefined) && <Texto style={estilos.nota}>
+          Para estimar usamos las cargas registradas al iniciar el GPS.
+        </Texto>}
         <Campo etiqueta="¿Cómo se llama este viaje?" ayuda="Un nombre para encontrarlo después, por ejemplo: A El Valle."
           valor={nombre} cambiar={cambiarNombre} maximo={65} />
+        {registro?.fechaLocal && <Texto style={estilos.nota}>Fecha del viaje · {fechaLegible(registro.fechaLocal)}</Texto>}
         {!gps && <>
+          {!registro && <Cuando universo="rutas" etiqueta="¿Cuándo fue el viaje?" valor={fecha} cambiar={cambiarFecha} />}
+          {!registro && fecha && !fechaValida && <Texto accessibilityRole="alert" style={estilos.aviso}>Elige una fecha válida hasta hoy.</Texto>}
+          {historico && <Texto style={estilos.nota}>Como el viaje no tiene hora registrada, usamos cargas de días anteriores.</Texto>}
+          {!historico && (!registro || registro.contexto !== undefined) && <Texto style={estilos.nota}>
+            Para estimar usamos las cargas disponibles al abrir el registro manual. La hora de apertura no indica la hora de salida.
+          </Texto>}
+          {historico && contexto?.consumo?.tipo === "referencia" && <Texto style={estilos.nota}>
+            {registro ? "La referencia corresponde a la versión confirmada en Garaje al guardar el viaje."
+              : "La referencia corresponde a la versión que tienes confirmada en Garaje."}
+          </Texto>}
           <Campo etiqueta="¿Cuántos km recorriste?" ayuda="La distancia de este viaje. Puedes guardar solo la duración si no la sabes."
             valor={km} cambiar={cambiarKm} modo="decimal" maximo={16} />
           <Campo etiqueta="¿Cuántos minutos duró?" ayuda="La duración del viaje, por ejemplo: 30. Puedes guardar solo la distancia."
             valor={minutos} cambiar={cambiarMinutos} modo="decimal" maximo={16} />
         </>}
-        <Costo metros={metros} kmLitro={kmLitro !== null && kmLitro >= 0.1 && kmLitro <= 1000 ? kmLitro : null}
-          precioLitro={precioLitro !== null && precioLitro >= 0.01 && precioLitro <= 1000 ? precioLitro : null}
-          parcial={base?.parcial} />
-        <Boton titulo={detalles ? "Ocultar datos de combustible" : "Ajustar estimado"} secundario alPulsar={() => mostrarDetalles(!detalles)} />
-        {detalles && <>
-          <Campo etiqueta="¿Cuántos km hace tu carro por litro?" ayuda="Tu rendimiento en km/L, por ejemplo: 12. Se usa para estimar el costo."
-            valor={rendimiento} cambiar={cambiarRendimiento} modo="decimal" maximo={16} />
-          <Campo etiqueta="¿Cuánto cuesta el litro de combustible?" ayuda="En dólares por litro, como dice el recibo, por ejemplo: 1.10."
-            valor={precio} cambiar={cambiarPrecio} modo="decimal" maximo={16} />
-        </>}
+        {!registro && <ElegirCarro carros={opcionesCarro} carroId={carroId} elegir={elegirCarro} bloqueado={guardando} />}
+        {!registro && !fechaValida ? null
+          : faltaCarro && cargando ? <Texto accessibilityLiveRegion="polite" style={estilos.nota}>Abriendo tu garaje…</Texto>
+          : faltaCarro ? <Texto accessibilityRole="alert" style={estilos.aviso}>El carro elegido ya no está disponible. Elige otro o guarda el viaje sin carro.</Texto>
+          : faltaLectura ? estimacionCarro === null ? <>
+            <Texto accessibilityRole="alert" style={estilos.aviso}>{estimacionesGps
+              ? "No pudimos capturar los datos de este carro al iniciar. Puedes elegir otro o guardar el viaje sin carro."
+              : "No pudimos leer los datos del carro. Vuelve a intentar o continúa sin carro."}</Texto>
+            {!estimacionesGps && <Boton titulo="Volver a intentar" secundario alPulsar={() => reintentar(intento + 1)} />}
+          </> : <Texto accessibilityLiveRegion="polite" style={estilos.nota}>Leyendo datos del carro…</Texto>
+            : <Costo metros={metros} kmLitro={kmLitro} precioLitro={precioLitro} contexto={contexto}
+                parcial={base?.parcial} manualHoy={!gps && !historico} />}
         {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
         {salida ? <>
           <Texto accessibilityRole="alert" style={estilos.aviso}>¿Salir sin guardar este viaje?</Texto>
           <Boton titulo="Seguir editando" alPulsar={() => confirmarSalida(false)} />
           <Boton titulo="Salir sin guardar" secundario alPulsar={() => descartar(true)} />
         </> : <>
-          <Boton titulo={guardando ? "Guardando…" : "Guardar viaje"} compacto bloqueado={guardando} alPulsar={() => void guardar()} />
+          <Boton titulo={guardando ? "Guardando…" : "Guardar viaje"} compacto bloqueado={guardando || faltaLectura || (!registro && !fechaValida)} alPulsar={() => void guardar()} />
           <Boton titulo="Volver" secundario bloqueado={guardando} alPulsar={() => router.dismissTo("/rutas")} />
         </>}
       </Pantalla>

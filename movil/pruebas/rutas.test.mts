@@ -3,9 +3,19 @@ import test from "node:test";
 import { acumular, estimarCombustible, sinMedicion, velocidad, type Punto } from "../src/rutas/medicion.ts";
 import { guardarViaje, leerViaje, leerViajes, type Viaje } from "../src/rutas/datos.ts";
 import { iniciarDatos } from "../src/datos/garaje.ts";
+import { guardarCarro, hoyLocal, type Carro } from "../src/datos/bitacora.ts";
+import { capturarEstimaciones, combustibleDelViaje, estimacionAlIniciar } from "../src/rutas/combustible.ts";
+import { referenciasConsumo } from "../src/datos/consumo-referencias.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
 const inicio = Date.UTC(2026, 10, 14, 15);
+const referencia = referenciasConsumo.find(r => r.marca === "Nissan" && r.modelo === "Sentra"
+  && r.anio === 2024 && r.transmision === "cvt" && /canad/i.test(r.mercado))!;
+const carro: Carro = {
+  id: "sentra-qa", apodo: "Mi Sentra", marca: "Nissan", modelo: "Sentra", anio: 2024, motor: "2.0 L",
+  transmision: "cvt", traccion: "delantera", combustible: "gasolina", color: "plata", carroceria: "sedan",
+  foto: null, fotoEncuadre: null, referenciaConsumoId: referencia.id, kmLitroEstimado: null,
+};
 const punto = (hora: number, longitud: number, otros: Partial<Punto> = {}): Punto =>
   ({ latitud: 0, longitud, precision: 5, velocidadMs: 15, hora, ...otros });
 
@@ -51,6 +61,95 @@ test("SQLite conserva un solo viaje al editar y rechaza datos inválidos", async
     await guardarViaje(db, editado);
     await assert.rejects(guardarViaje(db, { ...editado, kmLitro: 0 }));
     assert.deepEqual(await leerViajes(db), [editado]);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("un viaje usa su último precio completo y rendimiento fiable al inicio, conserva las fuentes y sigue al carro al borrarlo", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro);
+    await guardarCarro(db, { ...carro, id: "otro" });
+    const fecha = hoyLocal(new Date(inicio));
+    const antes = "2026-11-12", cierre = "2026-11-13";
+    const carga = sqlite.prepare(`INSERT INTO eventos (id,carro_id,tipo,fecha,creado_ms,litros,costo_centavos,tanque_lleno,odometro_km)
+      VALUES (?,?,'combustible',?,?,?,?,?,?)`);
+    carga.run("base", carro.id, antes, inicio - 5, 20, 1700, 1, 10000);
+    carga.run("cierre", carro.id, cierre, inicio - 4, 30, 2850, 1, 10360);
+    carga.run("precio", carro.id, fecha, inicio - 3, 10, 1100, 0, null);
+    carga.run("incompleta", carro.id, fecha, inicio - 2, null, 1500, 0, null);
+    carga.run("otro", "otro", fecha, inicio - 1, 10, 1800, 0, null);
+    carga.run("despues", carro.id, fecha, inicio + 1, 30, 9000, 1, 10400);
+    carga.run("futura", carro.id, "2026-11-15", inicio - 1, 30, 9000, 1, 10400);
+
+    const est = await estimacionAlIniciar(db, carro, inicio);
+    assert.equal(est.kmLitro, 12);
+    assert.equal(est.precioLitro, 1.1);
+    assert.deepEqual(est.contexto.consumo, { tipo: "medido", desde: antes, hasta: cierre });
+    assert.deepEqual(est.contexto.carga, { id: "precio", fecha });
+    const anteriorSinHora = await estimacionAlIniciar(db, carro, inicio, cierre, true);
+    assert.equal(anteriorSinHora.contexto.consumo?.tipo, "referencia");
+    assert.deepEqual(anteriorSinHora.contexto.carga, { id: "base", fecha: antes });
+    const viaje: Viaje = {
+      id: "307550e7-5a9d-41f5-8b5f-b4b51fda937b", nombre: "Al Valle", inicioMs: inicio,
+      metros: 24000, segundos: null, maximaKmh: null, origen: "manual", parcial: false, ...est,
+    };
+    const libre: Viaje = { ...viaje, id: "c46d7332-8303-4d14-9d58-cda10254ef80", contexto: null, kmLitro: null, precioLitro: null };
+    await guardarViaje(db, viaje);
+    await guardarViaje(db, libre);
+    sqlite.exec("UPDATE carros SET apodo = 'Otro apodo'; DELETE FROM eventos WHERE id = 'precio'");
+    await iniciarDatos(db);
+    const editado = { ...viaje, metros: 48000 };
+    await guardarViaje(db, editado);
+    await assert.rejects(guardarViaje(db, { ...viaje, contexto: { ...est.contexto, carroId: "otro" } }));
+    assert.deepEqual(await leerViaje(db, viaje.id), editado);
+    assert.equal(sqlite.prepare("SELECT carro_id FROM viajes WHERE id=?").get(viaje.id)?.carro_id, carro.id);
+    assert.deepEqual(estimarCombustible(editado.metros, editado.kmLitro, editado.precioLitro), { litros: 4, centavos: 440 });
+    sqlite.prepare("DELETE FROM carros WHERE id=?").run(carro.id);
+    assert.deepEqual(await leerViajes(db), [libre]);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("referencia confirmada sin precio da litros, estimado legado del carro no se usa y eléctrico no consulta gasolina", () => {
+  const est = combustibleDelViaje(carro, [], "2026-11-14");
+  assert.equal(est.contexto.consumo?.tipo, "referencia");
+  assert.equal(est.kmLitro, 100 / referencia.litrosCienKm);
+  assert.equal(est.precioLitro, null);
+  assert.equal(estimarCombustible(24000, est.kmLitro, est.precioLitro)?.centavos, null);
+  assert.equal(combustibleDelViaje({ ...carro, referenciaConsumoId: null, kmLitroEstimado: 12 }, [], "2026-11-14").kmLitro, null);
+  const electrico = combustibleDelViaje({ ...carro, combustible: "electrico" }, [], "2026-11-14");
+  assert.equal(electrico.contexto.combustible, "electrico");
+  assert.equal(electrico.kmLitro, null);
+  assert.equal(electrico.precioLitro, null);
+});
+
+test("GPS congela el recibo anterior al arranque y excluye cargas pasadas anotadas después; manual de hoy usa lo disponible al abrir", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro);
+    const salidaGPS = new Date(2026, 10, 14, 8).getTime();
+    const regreso = new Date(2026, 10, 14, 15).getTime();
+    const aperturaManual = new Date(2026, 10, 14, 20).getTime();
+    const fecha = hoyLocal(new Date(salidaGPS));
+    const carga = sqlite.prepare(`INSERT INTO eventos (id,carro_id,tipo,fecha,creado_ms,litros,costo_centavos)
+      VALUES (?,?,'combustible',?,?,10,?)`);
+    carga.run("recibo", carro.id, "2026-11-12", salidaGPS - 1000, 1000);
+    const gps = await capturarEstimaciones(db, [carro], salidaGPS);
+    sqlite.exec("UPDATE eventos SET costo_centavos = 1110 WHERE id = 'recibo'");
+    carga.run("ayer-anotado-al-regresar", carro.id, "2026-11-13", regreso, 1400);
+    carga.run("despues-de-viajar", carro.id, fecha, regreso, 1500);
+    const usandoSoloCorte = await estimacionAlIniciar(db, carro, salidaGPS);
+    assert.equal(usandoSoloCorte.contexto.carga?.id, "recibo");
+    assert.equal(Math.round(usandoSoloCorte.precioLitro! * 100), 111);
+    assert.equal(gps.get(carro.id)?.precioLitro, 1);
+    const manual = await capturarEstimaciones(db, [carro], aperturaManual);
+    assert.equal(manual.get(carro.id)?.contexto.carga?.id, "despues-de-viajar");
+    assert.equal(manual.get(carro.id)?.precioLitro, 1.5);
   } finally {
     sqlite.close();
   }

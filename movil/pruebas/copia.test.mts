@@ -49,6 +49,15 @@ test("copia ida y vuelta: todas las tablas, foto compartida una sola vez y sus b
   try {
     await e.sembrar(); const inicial = await conteosActuales(e.db);
     e.sqlite.exec("UPDATE carros SET referencia_consumo_id = 'version-ficticia'");
+    const original = JSON.parse(String(e.sqlite.prepare("SELECT resumen FROM viajes").get()!.resumen));
+    const viaje = { ...original, precioLitro: 1.07, kmLitro: 12,
+      contexto: { carroId: "A", apodo: "Apodo anterior", combustible: "gasolina",
+        consumo: { tipo: "referencia", anio: 2024, version: "Prueba CVT", mercado: "Ficticio", ciclo: "Combinado", fuente: "Fabricante", url: "https://example.org/version" },
+        carga: { id: "carga-borrada-despues", fecha: "1970-01-01" } } };
+    e.sqlite.prepare("UPDATE viajes SET resumen = ?").run(JSON.stringify(viaje));
+    const incoherente = await datosParaCopia(e.db);
+    incoherente.tablas.viajes[0].carro_id = null;
+    await assert.rejects(prepararCopia(fuente(zipDatos(incoherente)), e.recursos));
     const copia = await guardarCopia(e.db, e.recursos);
     assert.deepEqual({ ...inicial }, { carros: 1, registros: 1, items: 1, avisos: 1, viajes: 1, fotos: 1 });
     e.sqlite.exec("DELETE FROM carros"); await e.recursos.almacen.borrar(`garaje-fotos/${e.foto}`);
@@ -57,6 +66,7 @@ test("copia ida y vuelta: todas las tablas, foto compartida una sola vez y sus b
     assert.deepEqual(await conteosActuales(e.db), inicial);
     assert.equal(e.sqlite.prepare("SELECT referencia_consumo_id FROM carros").get()!.referencia_consumo_id, "version-ficticia");
     assert.equal(e.sqlite.prepare("SELECT count(*) AS n FROM mensajes_ia").get()!.n, 1);
+    assert.deepEqual(JSON.parse(String(e.sqlite.prepare("SELECT resumen FROM viajes").get()!.resumen)), viaje);
     const nombre = e.sqlite.prepare("SELECT foto FROM carros").get()!.foto as string;
     assert.notEqual(nombre, e.foto);
     assert.equal((await readFile(join(e.carpeta, "garaje-fotos", nombre))).toString(), "foto ficticia de prueba");

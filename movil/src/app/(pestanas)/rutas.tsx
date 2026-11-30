@@ -4,6 +4,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { Pressable, View } from "react-native";
 import { leerViajes, type Viaje } from "../../rutas/datos";
 import { duracion, numero } from "../../rutas/resumen";
+import { fechaLegible } from "../../datos/bitacora";
 import { Universo, Boton, Pantalla, Texto, estilos, tonos } from "../../visual";
 
 export default function Rutas() {
@@ -43,7 +44,9 @@ export default function Rutas() {
       {lectura === "lista" && viajes.map((viaje) => (
         <Pressable key={viaje.id} accessibilityRole="button" style={estilos.tarjeta} onPress={() => router.push({ pathname: "/viaje", params: { id: viaje.id } })}>
           <Texto style={estilos.subtitulo}>{viaje.nombre}</Texto>
-          <Texto style={estilos.nota}>{new Date(viaje.inicioMs).toLocaleDateString("es-PA", { dateStyle: "medium" })}</Texto>
+          <Texto style={estilos.nota}>{viaje.fechaLocal ? fechaLegible(viaje.fechaLocal)
+            : new Date(viaje.inicioMs).toLocaleDateString("es-PA", { dateStyle: "medium" })}</Texto>
+          {viaje.contexto && <Texto style={estilos.nota}>{viaje.contexto.apodo}</Texto>}
           <Texto>
             {viaje.metros === null ? "Sin distancia" : numero.format(viaje.metros / 1000) + " km"} · {duracion(viaje.segundos)}
           </Texto>

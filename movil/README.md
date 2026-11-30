@@ -115,6 +115,8 @@ npx expo export --platform android --output-dir dist/android
 
 Las pruebas cubren cálculo de combustible, validación de muestras GPS y el contrato de escritura y edición en SQLite. Las exportaciones son paquetes JS para cada plataforma.
 
+**QA de Rutas.** Con Metro activo, desde `movil/` ejecuta `npm ci --prefix qa` una vez y luego `node qa/rutas.cjs light` y `node qa/rutas.cjs dark`. Si usas el Metro de prueba, asigna `$env:QA_BASE_URL = 'http://localhost:8770'`. El recorrido usa Chrome con un perfil temporal, restaura datos ficticios y prueba el ejemplo, la elección del carro, el eléctrico, el GPS simulado y el paso a manual tras denegar el permiso. También comprueba la fecha histórica, la edición y la reapertura tras restaurar. Guarda capturas y un ZIP de prueba en `test-results/rutas-*`.
+
 ### Guardarraíles de código
 
 `tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, un solo job en cada push a `main` y cada pull request, sin costo), el pre-commit y tu terminal.

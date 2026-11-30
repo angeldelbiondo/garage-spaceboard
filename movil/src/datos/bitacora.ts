@@ -112,6 +112,15 @@ export function leerEventos(db: SQLiteDatabase, carroId: string) {
   );
 }
 
+export function leerCargasAntes(db: SQLiteDatabase, carroId: string, fecha: string, inicioMs: number | null) {
+  return db.getAllAsync<Evento>(
+    "SELECT " + columnasEvento + " FROM eventos WHERE carro_id = ? AND tipo = 'combustible'"
+    + " AND (fecha < ? OR (fecha = ? AND ? IS NOT NULL))"
+    + " AND (? IS NULL OR creado_ms <= ?) ORDER BY fecha DESC, creado_ms DESC, rowid DESC",
+    carroId, fecha, fecha, inicioMs, inicioMs, inicioMs
+  );
+}
+
 export async function leerEvento(db: SQLiteDatabase, id: string, carroId: string): Promise<DetalleEvento | null> {
   const evento = await db.getFirstAsync<Evento>(`SELECT ${columnasEvento} FROM eventos WHERE id = ? AND carro_id = ?`, id, carroId);
   if (!evento) return null;

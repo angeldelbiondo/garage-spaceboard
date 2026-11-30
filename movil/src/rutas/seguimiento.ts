@@ -4,15 +4,15 @@ import { AppState } from "react-native";
 import { acumular, esperaSenalMs, sinMedicion, velocidad, type Medicion } from "./medicion";
 import { pedirUbicacion, seguirUbicacion } from "./ubicacion";
 
-type Sesion = { inicio: number; medicion: Medicion };
+type Sesion<T> = { inicio: number; medicion: Medicion; datosIniciales: T };
 type Fase = "inicio" | "permiso" | "viaje" | "resumen";
 
-export function useSeguimiento() {
+export function useSeguimiento<T>(capturarInicio: (inicio: number) => Promise<T>) {
   const [fase, cambiarFase] = useState<Fase>("inicio");
   const [aviso, cambiarAviso] = useState("");
-  const [sesion, cambiarSesion] = useState<Sesion | null>(null);
+  const [sesion, cambiarSesion] = useState<Sesion<T> | null>(null);
   const [hora, cambiarHora] = useState(Date.now);
-  const actual = useRef<Sesion | null>(null);
+  const actual = useRef<Sesion<T> | null>(null);
   const suscripcion = useRef<LocationSubscription | null>(null);
   const turno = useRef(0);
 
@@ -73,7 +73,14 @@ export function useSeguimiento() {
         return;
       }
       const inicio = Date.now();
-      actual.current = { inicio, medicion: sinMedicion };
+      const datosIniciales = await capturarInicio(inicio);
+      if (turno.current !== solicitud) return;
+      if (AppState.currentState === "background") {
+        cambiarAviso("Se interrumpió el inicio del viaje. Vuelve a intentar.");
+        cambiarFase("inicio");
+        return;
+      }
+      actual.current = { inicio, medicion: sinMedicion, datosIniciales };
       cambiarSesion(actual.current);
       cambiarHora(inicio);
       cambiarFase("viaje");

@@ -43,10 +43,13 @@ export function SelectorCarro() {
 
 const ContextoUniverso = createContext<NombreUniverso>("garaje");
 
-export function Opcion({ rotulo, activa, cambiar }: { rotulo: string; activa: boolean; cambiar: () => void }) {
-  const u = tonos.universos[useContext(ContextoUniverso)];
+export function Opcion({ rotulo, activa, cambiar, bloqueada, universo }: {
+  rotulo: string; activa: boolean; cambiar: () => void; bloqueada?: boolean; universo?: NombreUniverso;
+}) {
+  const contexto = useContext(ContextoUniverso);
+  const u = tonos.universos[universo ?? contexto];
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: activa }} onPress={cambiar}
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: activa, disabled: bloqueada }} disabled={bloqueada} onPress={cambiar}
       style={[local.opcion, activa && { borderColor: u.tinta, backgroundColor: u.suave }]}>
       <Texto style={[local.rotulo, activa && { color: u.tinta }]}>{activa ? "✓ " : ""}{rotulo}</Texto>
     </Pressable>
@@ -88,8 +91,8 @@ export function Opciones({ children }: PropsWithChildren) {
 }
 
 /** «¿Cuándo?» con Hoy y Ayer a un toque; otra fecha se escribe como día/mes/año. */
-export function Cuando({ etiqueta, ayuda, valor, cambiar, rapidas = true }: {
-  etiqueta: string; ayuda?: string; valor: string; cambiar: (fecha: string) => void; rapidas?: boolean;
+export function Cuando({ etiqueta, ayuda, valor, cambiar, rapidas = true, universo }: {
+  etiqueta: string; ayuda?: string; valor: string; cambiar: (fecha: string) => void; rapidas?: boolean; universo?: NombreUniverso;
 }) {
   const hoy = hoyLocal();
   const ayer = sumarDias(hoy, -1);
@@ -100,13 +103,13 @@ export function Cuando({ etiqueta, ayuda, valor, cambiar, rapidas = true }: {
       <Texto style={local.rotulo}>{etiqueta}</Texto>
       {!!ayuda && <Texto style={estilos.nota}>{ayuda}</Texto>}
       {rapidas && <Opciones>
-        <Opcion rotulo="Hoy" activa={!otra && valor === hoy} cambiar={() => { abrirOtra(false); cambiar(hoy); }} />
-        <Opcion rotulo="Ayer" activa={!otra && valor === ayer} cambiar={() => { abrirOtra(false); cambiar(ayer); }} />
-        <Opcion rotulo="Otra fecha" activa={otra} cambiar={() => { abrirOtra(true); escribir(valor ? fechaDMA(valor) : ""); }} />
+        <Opcion universo={universo} rotulo="Hoy" activa={!otra && valor === hoy} cambiar={() => { abrirOtra(false); cambiar(hoy); }} />
+        <Opcion universo={universo} rotulo="Ayer" activa={!otra && valor === ayer} cambiar={() => { abrirOtra(false); cambiar(ayer); }} />
+        <Opcion universo={universo} rotulo="Otra fecha" activa={otra} cambiar={() => { abrirOtra(true); escribir(valor ? fechaDMA(valor) : ""); }} />
       </Opciones>}
       {otra && <>
         <TextInput accessibilityLabel={`${etiqueta} Día, mes y año`} accessibilityHint="Ejemplo: 12/11/2026" value={texto}
-          inputMode="numeric" maxLength={10} style={[estilos.texto, local.campo]}
+          inputMode="text" maxLength={10} style={[estilos.texto, local.campo]}
           onChangeText={(nuevo) => { escribir(nuevo); cambiar(leerFechaDMA(nuevo) ?? ""); }} />
         <Texto style={estilos.nota}>{texto && !leerFechaDMA(texto) ? "Escribe día/mes/año, por ejemplo 12/11/2026." : valor ? fechaLegible(valor) : "Día/mes/año, por ejemplo 12/11/2026."}</Texto>
       </>}

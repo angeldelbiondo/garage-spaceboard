@@ -315,7 +315,7 @@ function Asistente({ carro, abrirConsumo, destino }: { carro?: Carro; abrirConsu
         await recargar(id);
         return { titulo: "Carro actualizado", detalle: `${datos(null).apodo} quedó al día en tu garaje.`, limpiar };
       }}
-      advertencia="¿Eliminar este carro con todo su historial, recordatorios y fotos? No se puede deshacer."
+      advertencia="¿Eliminar este carro con todo su historial, incluidos viajes asociados, recordatorios y fotos? No se puede deshacer."
       borrar={async () => {
         const archivos = await borrarCarro(db, id);
         void recargar();

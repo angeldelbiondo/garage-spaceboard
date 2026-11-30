@@ -75,7 +75,7 @@ Desde el 15 de noviembre de 2026, Duolingo guía solo el comportamiento; el aspe
 
 - **Distancia del teléfono y tiempo transcurrido.** Se filtran saltos y ruido con umbrales provisionales. Una interrupción queda marcada como parcial. Las coordenadas se usan en memoria y SQLite guarda el resumen, sin un mapa de posiciones. El borrador vive mientras la app sigue abierta; hay que guardar antes de cerrarla.
 - **Velocidad de ubicación.** Se muestra cuando hay una lectura reciente. En el resumen se distingue la máxima registrada. La velocidad de la vía, la ETA y el tráfico requieren otras fuentes. La distancia acumulada de GPS tampoco equivale al odómetro.
-- **Combustible.** Distancia en km ÷ rendimiento en km/L × precio por litro. El ejemplo ficticio usa 24 km, 12 km/L y $1.10/L para estimar 2 L y $2.20. Si faltan datos reales, la interfaz indica qué falta. El precio y el rendimiento se guardan junto al viaje. [Investigación de ubicación y precios](investigacion-rutas.md)
+- **Combustible.** Al registrar o confirmar un viaje se puede elegir un carro del Garaje. La estimación aplica distancia en km ÷ rendimiento en km/L × precio por litro. El ejemplo ficticio usa 24 km, 12 km/L y $1.10/L para estimar 2 L y $2.20. Si faltan datos reales, la interfaz indica qué falta. El carro, el precio, el rendimiento y sus fuentes quedan guardados con el viaje. [Investigación de ubicación y precios](investigacion-rutas.md)
 
 ## Avance al 14 de noviembre de 2026
 

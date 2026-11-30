@@ -77,7 +77,8 @@ async function insertar(db: SQLiteDatabase, datos: Copia) {
       if (tabla === "ajustes" && (fila.clave !== "ultima_copia" || !z.iso.datetime().safeParse(fila.valor).success)) throw new ErrorCopia("danada");
       if (tabla === "viajes") {
         const viaje = esquemaViaje.parse(JSON.parse(String(fila.resumen)));
-        if (viaje.id !== fila.id || viaje.inicioMs !== fila.inicio_ms) throw new ErrorCopia("danada");
+        if (viaje.id !== fila.id || viaje.inicioMs !== fila.inicio_ms
+          || (viaje.contexto !== undefined && (viaje.contexto?.carroId ?? null) !== (fila.carro_id ?? null))) throw new ErrorCopia("danada");
       }
       await db.runAsync(`INSERT INTO ${tabla} (${claves.join(",")}) VALUES (${claves.map(() => "?").join(",")})`, ...claves.map(c => fila[c]));
     }
