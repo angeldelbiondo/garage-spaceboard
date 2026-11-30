@@ -3,7 +3,7 @@ import test from "node:test";
 import { iniciarDatos } from "../src/datos/garaje.ts";
 import {
   avisosVisibles, borrarCarro, borrarEvento, cantidad, centavos, guardarAviso, guardarCarro,
-  guardarEvento, leerCarros, leerEvento, leerEventos, odometroActual, type Carro, type DetalleEvento,
+  guardarEvento, leerCarros, leerEvento, leerEventos, leerUltimaCarga, odometroActual, type Carro, type DetalleEvento,
 } from "../src/datos/bitacora.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
@@ -14,6 +14,29 @@ const servicio: DetalleEvento = {
   costo: null, titulo: "Servicio de 25,000 km", notas: null, litros: null, lleno: null, recordatorioId: null,
   items: [{ descripcion: "Aceite", costo: 4500 }, { descripcion: "Filtro", costo: 1200 }], fotos: [archivo],
 };
+
+test("el atajo sugiere el último recibo elegible del mismo carro y no arrastra los datos del tramo", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    await guardarCarro(db, carro("B"));
+    const hoy = "2026-11-16";
+    assert.equal(await leerUltimaCarga(db, "A", hoy), null);
+    const carga = { ...servicio, id: "carga", tipo: "combustible" as const, costo: 2500, litros: 21.75, lleno: 1, items: [], fotos: [] };
+    await guardarEvento(db, carga);
+    await guardarEvento(db, { ...carga, id: "futura", fecha: "2026-11-17", costo: 4800 });
+    await guardarEvento(db, { ...carga, id: "ajena", carroId: "B", fecha: hoy, costo: 3300 });
+    assert.deepEqual({ ...await leerUltimaCarga(db, "A", hoy) }, { fecha: carga.fecha, costo: 2500, litros: 21.75 });
+    const minima = { ...carga, id: "minima", fecha: hoy, costo: 1000, litros: null, odometro: null, lleno: null };
+    await guardarEvento(db, minima);
+    assert.deepEqual({ ...await leerUltimaCarga(db, "A", hoy) }, { fecha: hoy, costo: 1000, litros: null });
+    await assert.rejects(guardarEvento(db, minima));
+    assert.equal((await leerEventos(db, "A")).length, 3);
+  } finally {
+    sqlite.close();
+  }
+});
 
 test("un servicio con dos trabajos cumple su recordatorio y se edita sin mezclarse con otro carro", async () => {
   const { db, sqlite } = abrirMemoria();

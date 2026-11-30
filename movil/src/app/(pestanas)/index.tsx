@@ -48,7 +48,11 @@ function Historial({ carro }: { carro: Carro }) {
   const marcaModelo = nombreSugerido(carro.marca, carro.modelo);
   const detalle = [marcaModelo === carro.apodo ? null : marcaModelo, carro.anio,
     carro.motor ?? (carro.combustible === "gasolina" ? null : combustibles[carro.combustible])].filter(Boolean).join(" · ");
-  const registrar = (tipo: TipoEvento) => router.push({ pathname: "/evento", params: { carroId: carro.id, tipo } });
+  const registrar = (tipo: TipoEvento) => {
+    const destino = { pathname: "/evento" as const, params: { carroId: carro.id, tipo } };
+    if (tipo === "combustible") router.navigate(destino);
+    else router.push(destino);
+  };
   const panel = (dato: string) => router.push({ pathname: "/panel", params: { carroId: carro.id, dato } });
   const km = datos ? kmActual(datos.eventos) : null;
   const gasto = datos ? gastoDelMes(datos.eventos) : null;

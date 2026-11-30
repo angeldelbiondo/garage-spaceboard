@@ -1,11 +1,11 @@
 import { randomUUID } from "expo-crypto";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { X } from "lucide-react-native";
-import { Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Pressable, Switch, TextInput, View } from "react-native";
 import {
-  borrarEvento, cantidad, centavos, dinero, guardarEvento, hoyLocal, leerAvisos, leerEvento, resumirTrabajos,
+  borrarEvento, cantidad, centavos, dinero, fechaLegible, guardarEvento, hoyLocal, leerAvisos, leerEvento, leerUltimaCarga, resumirTrabajos,
   tiposEvento, totalItems, type Aviso, type Carro, type DetalleEvento, type TipoEvento,
 } from "../datos/bitacora";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
@@ -14,6 +14,7 @@ import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, Opcionales, use
 import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos, universoDe } from "../visual";
 
 const dineroTexto = (costo: number | null | undefined) => costo == null ? "" : (costo / 100).toFixed(2);
+type UltimaCarga = NonNullable<Awaited<ReturnType<typeof leerUltimaCarga>>>;
 
 /*
  * Cada tipo pregunta solo lo que tiene sentido para él. Regla: si alguien sin contexto lee un campo,
@@ -34,33 +35,44 @@ const trabajosComunes = [
 ];
 
 export default function RutaEvento() {
-  const { id, carroId, tipo, avisoId } = useLocalSearchParams<{ id?: string; carroId: string; tipo?: TipoEvento; avisoId?: string }>();
+  const { id, carroId, tipo, avisoId, origen } = useLocalSearchParams<{ id?: string; carroId: string; tipo?: TipoEvento; avisoId?: string; origen?: string }>();
+  const router = useRouter();
   const db = useSQLiteContext();
   const { carros, cargando, fallo, recargar } = useGaraje();
   const carro = carros.find((item) => item.id === carroId);
+  const combustible = carro?.combustible;
   const leer = useCallback(async () => {
     const evento = id ? await leerEvento(db, id, carroId) : null;
     const avisos = evento?.tipo === "mantenimiento" || tipo === "mantenimiento" ? await leerAvisos(db, carroId) : [];
-    return { evento, avisos };
-  }, [carroId, db, id, tipo]);
+    const ultimaCarga = !id && tipo === "combustible" && combustible && combustible !== "electrico" ? await leerUltimaCarga(db, carroId) : null;
+    return { evento, avisos, ultimaCarga };
+  }, [carroId, combustible, db, id, tipo]);
   const lectura = useLectura(leer);
   if (cargando || fallo || !lectura.datos) return <Pantalla completa>
     <EstadoLectura fallo={fallo || lectura.fallo} reintentar={fallo ? () => void recargar() : lectura.reintentar} />
   </Pantalla>;
 
-  const { evento, avisos } = lectura.datos;
+  const { evento, avisos, ultimaCarga } = lectura.datos;
   const categoria = evento?.tipo ?? tipo;
+  const destino: Href = origen === "/rutas" || origen === "/recordatorios" || origen === "/ia" ? origen
+    : origen === "/ficha" ? { pathname: "/ficha", params: { carroId } } : "/";
+  if (!id && categoria === "combustible" && carro?.combustible === "electrico") return <Pantalla completa>
+    <Texto style={estilos.nota}>Este carro es eléctrico. Puedes anotar su kilometraje desde Registrar.</Texto>
+    <Boton titulo="Volver" secundario alPulsar={() => router.dismissTo(destino)} />
+  </Pantalla>;
   if (!carro || (id && !evento) || !categoria || !Object.hasOwn(tiposEvento, categoria)) return <Pantalla completa>
     <Texto style={estilos.aviso}>Este registro ya no está en tu garaje.</Texto>
   </Pantalla>;
 
-  return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} avisos={avisos} avisoId={avisoId} />;
+  return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} avisos={avisos}
+    avisoId={avisoId} ultimaCarga={ultimaCarga} destino={destino} />;
 }
 
 type Trabajo = { clave: string; descripcion: string; costo: string; propio: boolean };
 
-function FormularioEvento({ carro, tipo, evento, avisos, avisoId }: {
-  carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; avisos: Aviso[]; avisoId?: string;
+function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, destino }: {
+  carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; avisos: Aviso[]; avisoId?: string; ultimaCarga: UltimaCarga | null;
+  destino: Href;
 }) {
   const db = useSQLiteContext();
   const { celebrar } = useGaraje();
@@ -84,6 +96,12 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId }: {
   const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: centavos(trabajo.costo) }));
   const calculado = totalItems(items);
   const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
+  const confirmacion = (limpiar?: () => Promise<void>) => {
+    celebrar(carro.id);
+    return { titulo: evento ? "Cambios guardados" : "¡Registro guardado!",
+      detalle: `Lo encuentras en la línea de tiempo de ${carro.apodo}.`, limpiar };
+  };
+  const sugerencia = !tocados && !fotos.cambio ? ultimaCarga : null;
 
   function actualizarTrabajo(clave: string, campo: "descripcion" | "costo", valor: string) {
     tocar(true);
@@ -103,16 +121,29 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId }: {
 
   return (
     <Editor universo={universoDe[tipo]} titulo={evento ? `Editar ${tiposEvento[tipo].toLowerCase()}` : tiposEvento[tipo]} subtitulo={`${carro.apodo}. ${explicacion[tipo]}`}
-      sucio={tocados || fotos.cambio}
+      sucio={tocados || fotos.cambio} destino={destino}
+      atajo={sugerencia ? {
+        titulo: "Confirmar y guardar nueva carga",
+        detalle: <>
+          <Texto style={estilos.subtitulo}>¿Coincide con tu última carga?</Texto>
+          <Texto style={estilos.nota}>Registro anterior · {fechaLegible(sugerencia.fecha)}</Texto>
+          <Texto>{dinero(sugerencia.costo)} · {sugerencia.litros === null ? "Litros sin anotar" : `${sugerencia.litros} L`}</Texto>
+          <Texto style={estilos.nota}>Nueva carga · {fechaLegible(fecha)}. Kilometraje y tanque quedan sin anotar.</Texto>
+        </>,
+        guardar: async () => {
+          if (fecha !== hoyLocal()) throw new Error("Cambió el día. Revisa la fecha antes de guardar la nueva carga.");
+          await guardarEvento(db, { id, carroId: carro.id, fecha, tipo: "combustible", costo: sugerencia.costo, litros: sugerencia.litros,
+            odometro: null, lleno: null, titulo: null, notas: null, recordatorioId: null, fotos: [], items: [] });
+          return confirmacion();
+        },
+      } : undefined}
       guardar={async () => {
         const limpiar = await fotos.persistir((archivos) => guardarEvento(db, {
           id, carroId: carro.id, fecha, tipo, notas: notas.trim() || null,
           titulo: tipo === "mantenimiento" ? resumirTrabajos(items) : titulo.trim() || null,
           odometro: cantidad(odometro), costo: centavos(costo), litros: cantidad(litros, 3), lleno, recordatorioId, items, fotos: archivos,
         }, Boolean(evento)));
-        celebrar(carro.id);
-        return { titulo: evento ? "Cambios guardados" : "¡Registro guardado!",
-          detalle: `Lo encuentras en la línea de tiempo de ${carro.apodo}.`, limpiar };
+        return confirmacion(limpiar);
       }}
       advertencia="¿Eliminar este registro y sus fotos? No se puede deshacer."
       borrar={evento ? async () => {
@@ -126,9 +157,10 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId }: {
       </>}
 
       {tipo === "combustible" && <>
+        {sugerencia && <Texto style={estilos.subtitulo}>Registrar con otros datos</Texto>}
         <Campo etiqueta="¿Cuánto pagaste?" ayuda="En dólares." valor={costo} modo="decimal" grande cambiar={con(cambiarCosto)} />
         <Cuando etiqueta="¿Cuándo cargaste?" valor={fecha} cambiar={con(cambiarFecha)} />
-        <Opcionales titulo="Litros y kilometraje, para calcular tu consumo" abierto={Boolean(evento?.litros || evento?.odometro)}>
+        <Opcionales titulo="Litros y kilometraje, para calcular tu consumo" abierto={Boolean(evento?.litros || evento?.lleno || evento?.odometro != null)}>
           <Campo etiqueta="¿Cuántos litros cargaste?" ayuda="Lo dice la bomba o el recibo." valor={litros} modo="decimal" cambiar={con(cambiarLitros)} />
           <View style={local.fila}>
             <View style={{ flex: 1, gap: 4 }}>

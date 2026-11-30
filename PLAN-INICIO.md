@@ -47,7 +47,7 @@ La primera impresión pública ocurre una vez, así que el lanzamiento en tienda
 
 | Regla | Dónde se prueba |
 |---|---|
-| 1. «Combustible» en dos toques o menos con los últimos valores | Pieza por especificar y construir: el formulario abre vacío hoy y no está entre las cinco piezas de la fase 0. Angel decide cuándo entra. El script QA cuenta los toques. |
+| 1. «Combustible» en dos toques con datos confirmados | Desde «Cargar combustible» en Garaje, abrir en un toque y guardar en el segundo si coinciden el monto y los litros mostrados. Registrar abre el formulario en dos toques. Cuando cambian los datos o es la primera carga, se escribe el monto y se guarda. [QA y umbral](movil/README.md#verificación) |
 | 2. Todo estado vacío, de error y de final ofrece la siguiente acción y una salida | QA de la fase 0 y de cada fase que agregue pantallas. |
 | 3. Cada aviso nombra un hecho real del carro | Fase 4, junto con la tasa de apertura y de desactivación. |
 | 4. Prueba de desinstalación y momento de hábito | Fase 3 (TestFlight). La hipótesis de los 3 registros en 7 días se anota ahí. |

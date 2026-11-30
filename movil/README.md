@@ -115,6 +115,10 @@ npx expo export --platform android --output-dir dist/android
 
 Las pruebas cubren cálculo de combustible, validación de muestras GPS y el contrato de escritura y edición en SQLite. Las exportaciones son paquetes JS para cada plataforma.
 
+**QA de carga rápida.** Con Metro activo, desde `movil/` ejecuta `npm ci --prefix qa` una vez y luego `node qa/carga-rapida.cjs light` y `node qa/carga-rapida.cjs dark`. Para el Metro de pruebas usa `$env:QA_BASE_URL = 'http://localhost:8770'`. Chrome usa un perfil temporal con recibos ficticios. Desde el acceso visible «Cargar combustible» del carro activo en Garaje, la prueba cuenta un toque para abrir y otro en «Confirmar y guardar nueva carga». Desde el menú flotante cuenta dos para abrir y el tercero para guardar. Desplazarse hasta un acceso y pulsar «Listo» quedan fuera de la cuenta. Si el monto o los litros cambian, se pueden escribir los valores reales antes de guardar.
+
+Fuelio documenta que los litros registrados y los llenos se usan para calcular el consumo. En el atajo dejamos kilometraje y tanque sin anotar. Del recorrido de Duolingo adaptamos que la siguiente acción quede visible, aquí con los valores que la persona está confirmando. El recorrido QA comprueba también el primer recibo con solo monto, cancelar un borrador, editar, dos pulsaciones seguidas y mantener separados los carros. [Fuelio](https://www.fuel.io/en-US/faq/cost-per-mile-fuel-log/) · [Duolingo](https://blog.duolingo.com/new-duolingo-home-screen-design/)
+
 **QA de Rutas.** Con Metro activo, desde `movil/` ejecuta `npm ci --prefix qa` una vez y luego `node qa/rutas.cjs light` y `node qa/rutas.cjs dark`. Si usas el Metro de prueba, asigna `$env:QA_BASE_URL = 'http://localhost:8770'`. El recorrido usa Chrome con un perfil temporal, restaura datos ficticios y prueba el ejemplo, la elección del carro, el eléctrico, el GPS simulado y el paso a manual tras denegar el permiso. También comprueba la fecha histórica, la edición y la reapertura tras restaurar. Guarda capturas y un ZIP de prueba en `test-results/rutas-*`.
 
 ### Guardarraíles de código

@@ -133,9 +133,10 @@ export function Opcionales({ titulo, children, abierto = false }: PropsWithChild
 
 type Confirmacion = { titulo: string; detalle: string; limpiar?: () => Promise<void>; destino?: Href };
 
-export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, borrar, advertencia, children, sucio }: PropsWithChildren<{
+export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, borrar, advertencia, children, sucio, atajo }: PropsWithChildren<{
   titulo: string; subtitulo?: string; destino?: Href; guardar: () => Promise<Confirmacion>;
   borrar?: () => Promise<Confirmacion>; advertencia?: string; sucio: boolean; universo?: NombreUniverso;
+  atajo?: { detalle: ReactNode; titulo: string; guardar: () => Promise<Confirmacion> };
 }>) {
   const router = useRouter();
   const [error, ponerError] = useState("");
@@ -200,6 +201,10 @@ export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, bo
           <Texto accessibilityRole="header" style={estilos.titulo}>{titulo}</Texto>
           {!!subtitulo && <Texto style={estilos.bajada}>{subtitulo}</Texto>}
         </>}
+        {!pregunta && atajo && <View style={estilos.tarjeta}>
+          {atajo.detalle}
+          <Boton titulo={ocupado ? "Guardando…" : atajo.titulo} bloqueado={ocupado} alPulsar={() => void ejecutar(atajo.guardar)} />
+        </View>}
         {children}
         {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
         {pregunta ? <>

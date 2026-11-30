@@ -112,6 +112,15 @@ export function leerEventos(db: SQLiteDatabase, carroId: string) {
   );
 }
 
+export function leerUltimaCarga(db: SQLiteDatabase, carroId: string, hoy = hoyLocal()) {
+  return db.getFirstAsync<{ fecha: string; costo: number; litros: number | null }>(
+    `SELECT fecha, costo_centavos AS costo, litros FROM eventos
+     WHERE carro_id = ? AND tipo = 'combustible' AND fecha <= ? AND costo_centavos > 0
+     ORDER BY fecha DESC, creado_ms DESC, rowid DESC LIMIT 1`,
+    carroId, hoy
+  );
+}
+
 export function leerCargasAntes(db: SQLiteDatabase, carroId: string, fecha: string, inicioMs: number | null) {
   return db.getAllAsync<Evento>(
     "SELECT " + columnasEvento + " FROM eventos WHERE carro_id = ? AND tipo = 'combustible'"

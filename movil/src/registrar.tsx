@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { BlurView, type BlurViewProps } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { Bell, Droplet, Fuel, Gauge, Plus, Wrench } from "lucide-react-native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, View, useColorScheme } from "react-native";
@@ -53,6 +53,7 @@ function useMovimientoReducido() {
 
 export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = false }: { fondoVidrio?: BlurViewProps["blurTarget"]; carro?: Carro; ancho?: boolean; sobrio?: boolean }) {
   const router = useRouter();
+  const origen = usePathname();
   const garaje = useGaraje();
   const activo = carro ?? garaje.activo;
   const { cargando, fallo } = garaje;
@@ -101,7 +102,8 @@ export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = false }:
     giro.setValue(0);
     salidas.forEach((valor) => valor.setValue(0));
     abrir(false);
-    if (tipo === "recordatorio") router.push({ pathname: "/aviso", params: { carroId: activo.id } });
+    if (tipo === "combustible") router.navigate({ pathname: "/evento", params: { carroId: activo.id, tipo, origen } });
+    else if (tipo === "recordatorio") router.push({ pathname: "/aviso", params: { carroId: activo.id } });
     else router.push({ pathname: "/evento", params: { carroId: activo.id, tipo } });
   }
 
@@ -127,7 +129,8 @@ export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = false }:
               <Animated.View style={[sobrio ? adulto.contexto : local.contexto, { opacity: salidas[salidas.length - 1] }]}>
                 <TextoMenu style={sobrio ? ficha.secundario : local.contextoTexto} numberOfLines={sobrio ? undefined : 1}>En {activo.apodo}</TextoMenu>
               </Animated.View>
-              {[...opciones.entries()].reverse().map(([i, { tipo, titulo, Icono, simbolo }]) => {
+              {[...opciones.entries()].reverse().filter(([, { tipo }]) => tipo !== "combustible" || activo.combustible !== "electrico")
+                .map(([i, { tipo, titulo, Icono, simbolo }]) => {
                 const valor = salidas[i];
                 return (
                   <Animated.View key={tipo} style={{
