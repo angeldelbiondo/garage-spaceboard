@@ -121,6 +121,8 @@ Fuelio documenta que los litros registrados y los llenos se usan para calcular e
 
 **QA de Rutas.** Con Metro activo, desde `movil/` ejecuta `npm ci --prefix qa` una vez y luego `node qa/rutas.cjs light` y `node qa/rutas.cjs dark`. Si usas el Metro de prueba, asigna `$env:QA_BASE_URL = 'http://localhost:8770'`. El recorrido usa Chrome con un perfil temporal, restaura datos ficticios y prueba el ejemplo, la elección del carro, el eléctrico, el GPS simulado y el paso a manual tras denegar el permiso. También comprueba la fecha histórica, la edición y la reapertura tras restaurar. Guarda capturas y un ZIP de prueba en `test-results/rutas-*`.
 
+**QA del resumen semanal.** Ejecuta `node qa/rutas-semanal.cjs light` y `node qa/rutas-semanal.cjs dark` con el mismo entorno. La fecha simulada cruza de año y está en lunes en UTC y domingo en Panamá. Se comprueban los denominadores por cifra, el filtro por carro confirmado, el legado, el ejemplo excluido, las semanas vacías y el recálculo después de editar un viaje. Las capturas y el ZIP ficticio quedan en `test-results/rutas-semanal-*`.
+
 ### Guardarraíles de código
 
 `tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, un solo job en cada push a `main` y cada pull request, sin costo), el pre-commit y tu terminal.

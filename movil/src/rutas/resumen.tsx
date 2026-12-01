@@ -5,6 +5,7 @@ import { kilometrosPorLitro, litrosPorCien } from "../datos/consumo";
 import { crearEstilos, Texto, estilos, tonos } from "../visual";
 import { estimarCombustible } from "./medicion";
 import type { Viaje } from "./datos";
+import { resumenSemanal, type CoberturaSemanal } from "./semanal";
 
 export const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 2 });
 
@@ -38,6 +39,35 @@ function Metrica({ etiqueta, valor }: { etiqueta: string; valor: string }) {
       <Texto style={local.cifra}>{valor}</Texto>
     </View>
   );
+}
+
+export function TotalesSemanal({ viajes }: { viajes: Viaje[] }) {
+  const semana = resumenSemanal(viajes);
+  const metricas = [
+    { etiqueta: "Distancia registrada", datos: semana.metros, formato: (n: number) => `${numero.format(n / 1000)} km` },
+    { etiqueta: "Tiempo registrado", datos: semana.tiempo, formato: (n: number) => duracion(n) },
+    { etiqueta: "Litros estimados", datos: semana.litros, formato: (n: number) => `${numero.format(n)} L` },
+    { etiqueta: "Costo estimado", datos: semana.costo, formato: dinero },
+  ];
+  const cobertura = (datos: CoberturaSemanal) => `${datos.viajes} de ${semana.viajes} ${semana.viajes === 1 ? "viaje" : "viajes"}`
+    + (datos.parciales ? ` · ${datos.parciales} ${datos.parciales === 1 ? "parcial" : "parciales"}` : "");
+  return <>
+    <Texto style={estilos.nota} accessibilityLiveRegion="polite">
+      {semana.viajes} {semana.viajes === 1 ? "viaje guardado" : "viajes guardados"}
+      {semana.parciales ? ` · ${semana.parciales} ${semana.parciales === 1 ? "parcial" : "parciales"}` : ""}
+    </Texto>
+    <View style={local.lecturas}>
+      {metricas.map(({ etiqueta, datos, formato }) => <View key={etiqueta} style={local.semanal} testID={etiqueta}>
+        <Texto style={estilos.nota}>{etiqueta}</Texto>
+        <Texto style={local.cifra}>{datos.suma === null ? "Sin dato" : formato(datos.suma)}</Texto>
+        <Texto style={estilos.nota}>{cobertura(datos)}</Texto>
+      </View>)}
+    </View>
+    <Texto style={estilos.nota}>El combustible se estima con los datos guardados en cada viaje asociado. Los registros parciales solo aportan lo registrado.</Texto>
+    {viajes.some(viaje => viaje.contexto?.combustible === "electrico") && <Texto style={estilos.nota}>
+      Los viajes eléctricos aportan sus km y tiempo disponibles. La recarga queda fuera del cálculo.
+    </Texto>}
+  </>;
 }
 
 const precio = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -93,6 +123,7 @@ export function Costo({ metros, kmLitro, precioLitro, contexto, parcial, ejemplo
 const local = crearEstilos(() => ({
   lecturas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   metrica: { flexGrow: 1, flexBasis: 87, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 16, backgroundColor: tonos.suave },
+  semanal: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 3, borderRadius: 16, backgroundColor: tonos.suave },
   cifra: { fontSize: 22, fontWeight: "900", fontVariant: ["tabular-nums"] },
   enlace: { textDecorationLine: "underline", paddingVertical: 10 },
   costo: { backgroundColor: tonos.suave, borderColor: tonos.suave },

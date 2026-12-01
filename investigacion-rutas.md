@@ -35,6 +35,12 @@ Al guardar, el viaje conserva la fecha local, el momento de corte, el apodo, las
 
 El resultado hereda incertidumbre de distancia, rendimiento y precio. Si falta un dato, usar «Falta rendimiento» o «Falta precio», sin convertirlo en cero. Aceptar solo números finitos y positivos para los parámetros; una distancia válida de cero es posible. No deducir consumo exacto de velocidad, tiempo o GPS. El recorrido acumulado entre muestras es una aproximación: saltos de posición, ruido estando detenido e interrupciones requieren tratamiento y pruebas.
 
+## Resumen semanal
+
+Fuelio ofrece reportes de distancia, consumo y costo por carro. Ese patrón sirve para una vista semanal de lo que la persona ya guardó. Separa los viajes cuyo carro quedó confirmado de los que están sin carro. En vacío quedan a mano el registro y el salto a la última semana con viajes, aplicando la orientación que Duolingo documenta en su recorrido guiado. [Reportes de Fuelio](https://www.fuel.io/features/stats-reports/) · [Recorrido de Duolingo](https://blog.duolingo.com/new-duolingo-home-screen-design/)
+
+La semana va de lunes a domingo en la hora de Panamá. Se respeta la fecha local de cada registro. Para viajes anteriores que solo tienen hora, la fecha se calcula en la zona `America/Panama`. Los importes son la suma de los centavos calculados por viaje con sus datos guardados. Cada cifra indica cuántos viajes aporta y cuántos de ellos son parciales. Los viajes anteriores sin procedencia registrada pueden aportar distancia y tiempo. Los eléctricos aportan esas mismas lecturas disponibles. El cálculo semanal usa combustible líquido y deja fuera la recarga eléctrica. [Hora Nacional de Panamá, Gaceta Oficial](https://www.gacetaoficial.gob.pa/storage/gacetas/2023/10/29895_B/GacetaNo_29895b_20231023.pdf)
+
 ## Cuatro cifras distintas
 
 | Dato | Origen y presentación |

@@ -82,6 +82,7 @@ function archivo(datos) {
     await ver('$2.20');
     await ver(/^Son datos ficticios/);
     await b('Volver a Rutas').click();
+    await b('Ver todo el historial').click();
     await abrir(legado.nombre);
     await ver('Datos del viaje original, guardados sin fuente registrada.');
     await ver('$1.00');
@@ -151,6 +152,7 @@ function archivo(datos) {
     await ver('$1.10 / L · Carga del 11 nov 2026');
     await capturar('03-reabierto');
     await b('Volver').click();
+    await b('Ver todo el historial').click();
     await abrir('Viaje de noviembre QA');
     await ver('Fecha del viaje · 11 nov 2026');
     await ver('$0.90 / L · Carga del 10 nov 2026');
