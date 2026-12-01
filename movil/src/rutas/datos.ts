@@ -53,6 +53,13 @@ export async function leerViajes(db: SQLiteDatabase) {
   return filas.map((fila) => esquemaViaje.parse(JSON.parse(fila.resumen)));
 }
 
+export async function leerViajesDelCarro(db: SQLiteDatabase, carroId: string) {
+  const filas = await db.getAllAsync<{ resumen: string }>(
+    "SELECT resumen FROM viajes WHERE carro_id = ? ORDER BY inicio_ms DESC, rowid DESC", carroId
+  );
+  return filas.map((fila) => esquemaViaje.parse(JSON.parse(fila.resumen)));
+}
+
 export async function leerViaje(db: SQLiteDatabase, id: string) {
   const fila = await db.getFirstAsync<{ resumen: string }>("SELECT resumen FROM viajes WHERE id = ?", id);
   return fila ? esquemaViaje.parse(JSON.parse(fila.resumen)) : null;

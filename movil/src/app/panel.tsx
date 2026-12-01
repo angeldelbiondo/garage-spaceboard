@@ -4,7 +4,9 @@ import { useCallback, useState } from "react";
 import { Linking, View } from "react-native";
 import { dinero, fechaLegible, leerAvisos, leerEventos, tiposEvento, type TipoEvento } from "../datos/bitacora";
 import { kilometrosPorLitro, litrosPorCien, referenciaDe } from "../datos/consumo";
-import { consumoDelCarro, gastoDelMes, kmActual, proximoVencimiento } from "../datos/panel";
+import { consumoDelCarro, gastoDelMes, kmEstimado, proximoVencimiento } from "../datos/panel";
+import { leerViajesDelCarro } from "../rutas/datos";
+import { recorridosDe } from "../rutas/semanal";
 import { useGaraje } from "../garaje-contexto";
 import { Anillo } from "../garaje-graficos";
 import { EstadoLectura, Fila, useLectura } from "../garaje-ui";
@@ -21,24 +23,28 @@ export default function DetallePanel() {
   const [errorFuente, ponerErrorFuente] = useState("");
   const carro = carros.find((c) => c.id === carroId);
   const leer = useCallback(async () => {
-    const [eventos, avisos] = await Promise.all([leerEventos(db, carroId), leerAvisos(db, carroId)]);
-    return { eventos, avisos };
+    const [eventos, avisos, viajes] = await Promise.all([leerEventos(db, carroId), leerAvisos(db, carroId), leerViajesDelCarro(db, carroId)]);
+    return { eventos, avisos, viajes };
   }, [db, carroId]);
   const { datos, fallo, reintentar } = useLectura(leer);
   const registrar = (tipo: TipoEvento, avisoId?: string) => router.push({ pathname: "/evento", params: { carroId, tipo, avisoId } });
   const titulo = titulos[dato as keyof typeof titulos];
-  const km = datos ? kmActual(datos.eventos) : null;
+  const odometro = datos ? kmEstimado(datos.eventos, recorridosDe(datos.viajes)) : null;
+  const km = odometro?.km ?? null;
+  const aprox = odometro?.estimado ? "≈ " : "";
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
   const consumo = datos && carro ? consumoDelCarro(datos.eventos, carro) : null;
   const referencia = carro ? referenciaDe(carro) : null;
-  const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos) : null;
+  const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos, undefined, km) : null;
   return <Pantalla completa pie={<Boton titulo="Volver al garaje" secundario alPulsar={() => router.dismissTo("/")} />}>
     {!carro || !titulo ? <Texto style={estilos.aviso}>Este detalle ya no está disponible. Vuelve a tu garaje.</Texto> : <>
       <Universo nombre={dato === "servicio" ? "recordatorios" : dato === "consumo" || dato === "km" ? "rutas" : "garaje"} titulo={titulo} bajada={carro.apodo} />
       {!datos ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
         {dato === "km" && <>
-          <Texto style={estilos.titulo}>{km === null ? "Falta tu primera lectura" : `${numero.format(km)} km`}</Texto>
-          <Texto style={estilos.bajada}>Es la lectura más alta que registraste hasta hoy. Los viajes de Rutas aún no se suman al tablero de este carro.</Texto>
+          <Texto style={estilos.titulo}>{km === null ? "Falta tu primera lectura" : `${aprox}${numero.format(km)} km`}</Texto>
+          <Texto style={estilos.bajada}>{odometro?.estimado && odometro.lectura
+            ? `Última lectura: ${numero.format(odometro.lectura.km)} km el ${fechaLegible(odometro.lectura.fecha)}. Sumamos ${numero.format(odometro.extraKm)} km de ${odometro.viajes} ${odometro.viajes === 1 ? "viaje" : "viajes"} de Rutas confirmados para este carro después de ese día. Es un estimado: anota los km del tablero para corregirlo.`
+            : "Es la lectura más alta que registraste hasta hoy."}</Texto>
           <Boton titulo="Anotar km" alPulsar={() => registrar("odometro")} />
           {datos.eventos.filter((e) => e.odometro !== null).map((e) => <Fila key={e.id} titulo={`${numero.format(e.odometro!)} km`} detalle={`${fechaLegible(e.fecha)} · ${tiposEvento[e.tipo]}`}
             abrir={() => router.push({ pathname: "/evento", params: { carroId, id: e.id } })} />)}
@@ -56,7 +62,7 @@ export default function DetallePanel() {
           <View style={{ alignItems: "center" }}><Anillo progreso={proximo?.progreso ?? null} /></View>
           <Texto style={estilos.subtitulo}>{proximo?.aviso.titulo ?? "¿Qué le toca a tu carro?"}</Texto>
           <Texto style={estilos.bajada}>{proximo ? proximo.vencido ? "Ya llegó a una de las metas de tu recordatorio." : "Se cumple al llegar a cualquiera de estas metas." : "Crea un recordatorio con el intervalo que indique tu manual o tu taller."}</Texto>
-          {proximo?.vence.km != null && <Texto>{numero.format(proximo.vence.km)} km en el tablero · {proximo.faltanKm === null ? "anota los km para ver cuánto falta" : proximo.faltanKm <= 0 ? "ya toca" : `faltan ${numero.format(proximo.faltanKm)} km`}</Texto>}
+          {proximo?.vence.km != null && <Texto>{numero.format(proximo.vence.km)} km en el tablero · {proximo.faltanKm === null ? "anota los km para ver cuánto falta" : proximo.faltanKm <= 0 ? "ya toca" : `faltan ${aprox}${numero.format(proximo.faltanKm)} km${aprox ? " (estimado)" : ""}`}</Texto>}
           {proximo?.vence.fecha && <Texto>{fechaLegible(proximo.vence.fecha)} · {proximo.faltanDias! <= 0 ? "ya toca" : `faltan ${proximo.faltanDias} días`}</Texto>}
           <Texto style={estilos.nota}>{proximo?.progreso != null ? `Progreso del intervalo: ${Math.round(proximo.progreso * 100)}%.` : "El anillo se llena cuando hay un intervalo y una lectura suficientes."} No enviamos notificaciones todavía.</Texto>
           {proximo && <Boton titulo="Registrar este servicio" alPulsar={() => registrar("mantenimiento", proximo.aviso.id)} />}

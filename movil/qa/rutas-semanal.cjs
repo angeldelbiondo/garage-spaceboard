@@ -37,10 +37,13 @@ const viajes = [
   viaje('Viaje en otra semana QA', '2026-12-22'),
   viaje('Viaje anterior al cruce QA', '2026-11-24'),
 ];
+// Lectura real del carro 'uno': solo cuentan los viajes posteriores a ese día (31 dic y 2 ene = 24 + 6 km).
+const eventos = [{ id: 'lectura-qa', carro_id: 'uno', tipo: 'odometro', fecha: '2026-12-25', odometro_km: 45000,
+  litros: null, costo_centavos: null, tanque_lleno: null, creado_ms: 1 }];
 const respaldo = Buffer.from(zipSync({ 'datos.json': strToU8(JSON.stringify({
   formato: 'garage-spaceboard-copia', version: 1, esquema: 7, creada: '2027-01-04T04:30:00.000Z',
-  conteos: { carros: 2, registros: 0, items: 0, avisos: 0, viajes: viajes.length, fotos: 0 },
-  tablas: { carros, viajes, eventos: [], recordatorios: [], items: [], fotos: [], mensajes_ia: [], ajustes: [] },
+  conteos: { carros: 2, registros: eventos.length, items: 0, avisos: 0, viajes: viajes.length, fotos: 0 },
+  tablas: { carros, viajes, eventos, recordatorios: [], items: [], fotos: [], mensajes_ia: [], ajustes: [] },
 })) }));
 fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
 
@@ -91,6 +94,14 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     await (await selector).setFiles({ name: 'rutas-semanal.zip', mimeType: 'application/zip', buffer: respaldo });
     await b('Reemplazar').click();
     await ver(/^Listo\. Volviste a la copia del/);
+    await page.goto(base);
+    await ver('Estimado con 2 viajes');
+    await ver('≈ 45,030 km');
+    await b(/^Kilometraje actual/).click();
+    await ver('≈ 45,030 km');
+    await ver(/Última lectura: 45,000 km el 25 dic 2026\. Sumamos 30 km de 2 viajes de Rutas confirmados para este carro después de ese día\. Es un estimado/);
+    await page.screenshot({ path: path.join(out, '00-km-estimado.png') });
+    await b('Volver al garaje').click();
     await page.goto(base + '/rutas');
     await ver('28 dic 2026 al 3 ene 2027');
     await metrica('Distancia registrada', '43 km', '4 de 5 viajes · 1 parcial');
@@ -131,6 +142,9 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     await ver('Viaje anterior al cruce QA');
     await b('Ver viajes de la semana').click();
     assert.equal(await texto('Viaje anterior al cruce QA').count(), 0);
+    // El viaje editado a 48 km también mueve el estimado: 48 + 6 km sobre la lectura de 45,000.
+    await page.goto(base);
+    await ver('≈ 45,054 km');
     assert.deepEqual(errores, []);
     console.log(`Rutas semanal ${tema}: fechas de Panamá al cruzar año, parciales, selección, legado, edición y vacío OK.`);
   } catch (error) {

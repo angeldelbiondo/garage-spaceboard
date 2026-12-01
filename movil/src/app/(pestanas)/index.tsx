@@ -9,7 +9,9 @@ import { estilosFicha } from "../../banner-carro";
 import { CarroIlustrado } from "../../carro-ilustrado";
 import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
 import { litrosPorCien } from "../../datos/consumo";
-import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, proximoVencimiento } from "../../datos/panel";
+import { consumoDelCarro, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento } from "../../datos/panel";
+import { leerViajesDelCarro } from "../../rutas/datos";
+import { recorridosDe } from "../../rutas/semanal";
 import { nombreSugerido } from "../../datos/vehiculos";
 import { AccionIlustrada, Anillo, EscenaCarro } from "../../garaje-graficos";
 import { useGaraje } from "../../garaje-contexto";
@@ -40,8 +42,8 @@ function Historial({ carro }: { carro: Carro }) {
   const db = useSQLiteContext();
   const { carros } = useGaraje();
   const leer = useCallback(async () => {
-    const [eventos, avisos] = await Promise.all([leerEventos(db, carro.id), leerAvisos(db, carro.id)]);
-    return { eventos, avisos };
+    const [eventos, avisos, viajes] = await Promise.all([leerEventos(db, carro.id), leerAvisos(db, carro.id), leerViajesDelCarro(db, carro.id)]);
+    return { eventos, avisos, viajes };
   }, [db, carro.id]);
   const { datos, fallo, reintentar } = useLectura(leer);
   const [extras, mostrarExtras] = useState(false);
@@ -54,11 +56,13 @@ function Historial({ carro }: { carro: Carro }) {
     else router.push(destino);
   };
   const panel = (dato: string) => router.push({ pathname: "/panel", params: { carroId: carro.id, dato } });
-  const km = datos ? kmActual(datos.eventos) : null;
+  const odometro = datos ? kmEstimado(datos.eventos, recorridosDe(datos.viajes)) : null;
+  const km = odometro?.km ?? null;
+  const aprox = odometro?.estimado ? "≈ " : "";
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
   const consumo = datos ? consumoDelCarro(datos.eventos, carro) : null;
-  const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos) : null;
-  const plazo = proximo ? [proximo.faltanKm !== null ? `${numero.format(Math.max(0, proximo.faltanKm))} km` : null,
+  const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos, undefined, km) : null;
+  const plazo = proximo ? [proximo.faltanKm !== null ? `${aprox}${numero.format(Math.max(0, proximo.faltanKm))} km${aprox ? " (estimado)" : ""}` : null,
     proximo.faltanDias !== null ? `${Math.max(0, proximo.faltanDias)} días` : null].filter(Boolean).join(" o ") : "";
   const tieneCarga = datos?.eventos.some((e) => e.tipo === "combustible");
   return <>
@@ -77,7 +81,7 @@ function Historial({ carro }: { carro: Carro }) {
     {!carro.carroceria && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
-        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${numero.format(km)} km` : "—"} detalle={km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
+        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)} km` : "—"} detalle={odometro?.estimado ? `Estimado con ${odometro.viajes} ${odometro.viajes === 1 ? "viaje" : "viajes"}` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
         <Dato universo="recordatorios" titulo="Próximo servicio" valor={proximo ? proximo.vencido ? "Ya toca" : plazo || "—" : "—"}
           detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
         <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}

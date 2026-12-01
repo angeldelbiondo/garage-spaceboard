@@ -3,10 +3,25 @@ import { referenciaDe } from "./consumo.ts";
 import type { ReferenciaConsumo } from "./consumo-referencias.ts";
 import { proximoAviso } from "./garaje.ts";
 
-/** Lectura real más alta; los viajes aún no se asignan a un carro y no se suman al tablero. */
+/** Lectura real más alta hasta hoy. Nunca incluye viajes: para eso está `kmEstimado`. */
 export function kmActual(eventos: Evento[], hoy = hoyLocal()) {
   const lecturas = eventos.filter((e) => e.fecha <= hoy && e.odometro !== null).map((e) => e.odometro!);
   return lecturas.length ? Math.max(...lecturas) : null;
+}
+
+/**
+ * Lectura real más alta (si empatan, la más reciente) más los km de los viajes del carro posteriores a su día.
+ * Los del mismo día se excluyen: no sabemos si fueron antes o después de leer el tablero. Es un estimado, nunca una lectura.
+ */
+export function kmEstimado(eventos: Evento[], recorridos: { fecha: string; metros: number | null }[], hoy = hoyLocal()) {
+  const km = kmActual(eventos, hoy);
+  const lectura = km === null ? null
+    : { km, fecha: eventos.filter((e) => e.fecha <= hoy && e.odometro === km).map((e) => e.fecha).sort().at(-1)! };
+  const validos = lectura ? recorridos.filter((r) => r.metros !== null && r.fecha > lectura.fecha && r.fecha <= hoy) : [];
+  const extraKm = Math.round(validos.reduce((n, r) => n + r.metros!, 0) / 1000);
+  const estimado = lectura !== null && extraKm > 0;
+  return { lectura, extraKm: estimado ? extraKm : 0, viajes: estimado ? validos.length : 0,
+    km: estimado ? lectura.km + extraKm : km, estimado };
 }
 
 export function gastoDelMes(eventos: Evento[], hoy = hoyLocal()) {
@@ -22,8 +37,7 @@ export function gastoDelMes(eventos: Evento[], hoy = hoyLocal()) {
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 const acotar = (n: number) => Math.max(0, Math.min(1, n));
 
-export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoyLocal()) {
-  const km = kmActual(eventos, hoy);
+export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoyLocal(), km = kmActual(eventos, hoy)) {
   return avisos.flatMap((aviso) => {
     // leerEventos ya entrega el orden; también funciona con fixtures sin ordenar.
     const ultimo = eventos.filter((e) => e.recordatorioId === aviso.id && e.fecha <= hoy)

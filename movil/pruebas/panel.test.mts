@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, proximoVencimiento } from "../src/datos/panel.ts";
+import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento } from "../src/datos/panel.ts";
 import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
 import { identidadConsumo, kilometrosPorLitro, litrosPorCien, versionesDe } from "../src/datos/consumo.ts";
 import { referenciasConsumo, type ReferenciaConsumo } from "../src/datos/consumo-referencias.ts";
@@ -115,4 +115,34 @@ test("el catálogo publicado tiene identificadores únicos, versión, mercado, c
     assert.ok(Number.isFinite(fila.litrosCienKm) && fila.litrosCienKm > 0);
     assert.equal(new URL(fila.url).protocol, "https:");
   }
+});
+
+test("kmEstimado suma solo viajes confirmados posteriores a la lectura y nunca cuenta desde cero", () => {
+  const lectura = evento("lectura", { fecha: "2026-11-10", odometro: 45000 });
+  const viaje = (fecha: string, metros: number | null) => ({ fecha, metros });
+  assert.deepEqual(kmEstimado([], [viaje("2026-11-12", 9000)], hoy), { lectura: null, extraKm: 0, viajes: 0, km: null, estimado: false });
+  const sinViajes = kmEstimado([lectura], [], hoy);
+  assert.equal(sinViajes.estimado, false);
+  assert.equal(sinViajes.km, 45000);
+  const estimado = kmEstimado([lectura], [
+    viaje("2026-11-10", 50_000), // mismo día: no sabemos si fue antes o después
+    viaje("2026-11-09", 50_000), // anterior
+    viaje("2026-11-16", 50_000), // futuro
+    viaje("2026-11-12", null), // sin distancia
+    viaje("2026-11-12", 20_400), viaje("2026-11-15", 9_700), // cuentan, incluido hoy
+  ], hoy);
+  assert.deepEqual(estimado, { lectura: { km: 45000, fecha: "2026-11-10" }, extraKm: 30, viajes: 2, km: 45030, estimado: true });
+  assert.equal(kmEstimado([lectura], [viaje("2026-11-12", 1499)], hoy).extraKm, 1);
+  assert.equal(kmEstimado([lectura], [viaje("2026-11-12", 400)], hoy).estimado, false);
+  assert.equal(kmEstimado([lectura], [viaje("2026-11-12", 400)], hoy).km, 45000);
+  const empate = kmEstimado([evento("a", { fecha: "2026-11-05", odometro: 45000 }), evento("b", { fecha: "2026-11-12", odometro: 45000 })],
+    [viaje("2026-11-08", 5000), viaje("2026-11-14", 3000)], hoy);
+  assert.deepEqual([empate.lectura?.fecha, empate.extraKm, empate.viajes], ["2026-11-12", 3, 1]);
+  assert.equal(kmEstimado([evento("futura", { fecha: "2026-12-01", odometro: 99999 })], [viaje("2026-12-02", 5000)], hoy).lectura, null);
+});
+
+test("proximoVencimiento usa el km que le pasen para calcular cuánto falta", () => {
+  const eventos = [evento("km", { odometro: 12500 })];
+  assert.equal(proximoVencimiento([aviso], eventos, hoy)!.faltanKm, 2500);
+  assert.equal(proximoVencimiento([aviso], eventos, hoy, 12800)!.faltanKm, 2200);
 });

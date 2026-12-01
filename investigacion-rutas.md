@@ -41,6 +41,18 @@ Fuelio ofrece reportes de distancia, consumo y costo por carro. Ese patrón sirv
 
 La semana va de lunes a domingo en la hora de Panamá. Se respeta la fecha local de cada registro. Para viajes anteriores que solo tienen hora, la fecha se calcula en la zona `America/Panama`. Los importes son la suma de los centavos calculados por viaje con sus datos guardados. Cada cifra indica cuántos viajes aporta y cuántos de ellos son parciales. Los viajes anteriores sin procedencia registrada pueden aportar distancia y tiempo. Los eléctricos aportan esas mismas lecturas disponibles. El cálculo semanal usa combustible líquido y deja fuera la recarga eléctrica. [Hora Nacional de Panamá, Gaceta Oficial](https://www.gacetaoficial.gob.pa/storage/gacetas/2023/10/29895_B/GacetaNo_29895b_20231023.pdf)
 
+## Kilometraje estimado
+
+El tablero del carro y los avisos por km suman los viajes confirmados a la última lectura real. Reglas (`kmEstimado` en `movil/src/datos/panel.ts`):
+
+1. La base es la lectura real más alta con fecha hasta hoy; si varias empatan en km, vale la más reciente.
+2. Sin lectura base no hay estimado: nunca se cuenta desde cero.
+3. Se suman los metros de los viajes con ese carro confirmado, con distancia registrada, de un día estrictamente posterior a la lectura y hasta hoy. Los del mismo día se excluyen porque no sabemos si fueron antes o después de leer el tablero. Un viaje parcial aporta lo que se registró.
+4. Km extra = metros / 1000 redondeado. Si da 0 o no hay viajes que cuenten, se muestra la lectura como siempre.
+5. El estimado se muestra con «≈» y la palabra «estimado»; nunca se guarda como registro ni cambia el valor sugerido al anotar km.
+
+Referencia: según nuestro recuerdo, las apps con adaptador OBD (Automatic) mostraban un odómetro estimado con los km de los viajes y pedían recalibrarlo con la lectura real. No lo verificamos: es una hipótesis de patrón. La prueba de uso pendiente es si la persona corrige con el tablero cuando ve «Es un estimado».
+
 ## Cuatro cifras distintas
 
 | Dato | Origen y presentación |

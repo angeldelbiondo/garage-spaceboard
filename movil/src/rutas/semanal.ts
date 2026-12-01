@@ -9,6 +9,7 @@ export function fechaPanama(instante: number) {
   return new Date(instante - desfasePanamaMs).toISOString().slice(0, 10);
 }
 export const fechaDeViaje = (viaje: Viaje) => viaje.fechaLocal ?? fechaPanama(viaje.inicioMs);
+export const recorridosDe = (viajes: Viaje[]) => viajes.map((v) => ({ fecha: fechaDeViaje(v), metros: v.metros }));
 
 export function lunesDe(fecha: string) {
   const dia = new Date(fecha + "T00:00:00Z").getUTCDay();
