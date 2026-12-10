@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { X } from "lucide-react-native";
 import { Pressable, Switch, TextInput, View } from "react-native";
 import {
-  borrarEvento, cantidad, centavos, dinero, fechaLegible, guardarEvento, hoyLocal, leerAvisos, leerEvento, leerUltimaCarga, resumirTrabajos,
+  borrarEvento, cantidad, centavos, claveTrabajo, dinero, fechaLegible, guardarEvento, hoyLocal, leerAvisos, leerEvento, leerUltimaCarga, preciosAnteriores, resumirTrabajos,
   tiposEvento, totalItems, type Aviso, type Carro, type DetalleEvento, type TipoEvento,
 } from "../datos/bitacora";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
@@ -93,6 +93,8 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
   const [tocados, tocar] = useState(false);
   const fotos = useFotos(evento?.fotos ?? []);
   const esTaller = tipo === "mantenimiento" || tipo === "reparacion";
+  const leerPrecios = useCallback(() => preciosAnteriores(db, carro.id, evento?.id ?? null), [db, carro.id, evento?.id]);
+  const precios = useLectura(leerPrecios).datos;
   const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: centavos(trabajo.costo) }));
   const calculado = totalItems(items);
   const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
@@ -191,13 +193,17 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
         {trabajos.length > 0 && <Texto style={estilos.nota}>Costo de cada uno en dólares, si lo sabes.</Texto>}
         {trabajos.map((trabajo) => {
           const nombre = trabajo.descripcion || (tipo === "mantenimiento" ? "este trabajo" : "esta pieza");
+          const anterior = esTaller ? precios?.get(claveTrabajo(trabajo.descripcion)) : undefined;
           return <View key={trabajo.clave} style={local.trabajo}>
-            {trabajo.propio
-              ? <TextInput accessibilityLabel={tipo === "mantenimiento" ? "¿Qué trabajo?" : "¿Qué pieza o trabajo?"}
-                accessibilityHint="Escribe el nombre" value={trabajo.descripcion} maxLength={80}
-                onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "descripcion", valor)}
-                style={[estilos.texto, local.entrada, { flex: 1 }]} />
-              : <Texto style={[local.rotulo, { flex: 1 }]}>{trabajo.descripcion}</Texto>}
+            <View style={{ flex: 1 }}>
+              {trabajo.propio
+                ? <TextInput accessibilityLabel={tipo === "mantenimiento" ? "¿Qué trabajo?" : "¿Qué pieza o trabajo?"}
+                  accessibilityHint="Escribe el nombre" value={trabajo.descripcion} maxLength={80}
+                  onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "descripcion", valor)}
+                  style={[estilos.texto, local.entrada]} />
+                : <Texto style={local.rotulo}>{trabajo.descripcion}</Texto>}
+              {anterior && <Texto style={estilos.nota}>La última vez pagaste {dinero(anterior.costo)} el {fechaLegible(anterior.fecha)}</Texto>}
+            </View>
             <View style={local.monto}>
               <Texto style={estilos.nota}>$</Texto>
               <TextInput accessibilityLabel={`Costo de ${nombre} en dólares (opcional)`} value={trabajo.costo} inputMode="decimal"
