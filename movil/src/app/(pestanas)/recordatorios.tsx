@@ -50,8 +50,8 @@ function Lista({ carro }: { carro: Carro }) {
           <View key={id} style={estilos.tarjeta}>
             <Texto style={estilos.subtitulo}>{titulo}</Texto>
             <Texto style={vence ? estilos.nota : estilos.correcto}>{vence ? vencido ? datos.estimado && !(vence.fecha != null && vence.fecha <= hoyLocal()) ? "Ya toca (estimado)" : "Ya toca" : "Próximo" : "Cumplido"}</Texto>
-            {vence?.fecha && <Texto>Te toca el {fechaLegible(vence.fecha)}</Texto>}
-            {vence?.km != null && <Texto>{vence.fecha ? "o " : "Te toca "}al llegar a {numero.format(vence.km)} km</Texto>}
+            {vence?.fecha && <Texto>{vence.fecha <= hoyLocal() ? "Tocaba" : "Te toca"} el {fechaLegible(vence.fecha)}</Texto>}
+            {vence?.km != null && <Texto>{vence.fecha ? "o " : ""}{faltanKm !== null && faltanKm <= 0 ? `${vence.fecha ? "t" : "T"}ocaba a los` : `${vence.fecha ? "" : "Te toca "}al llegar a`} {numero.format(vence.km)} km</Texto>}
             {faltanKm !== null && faltanKm > 0 && <Texto style={estilos.nota}>Faltan {datos.estimado ? "≈ " : ""}{numero.format(faltanKm)} km{datos.estimado ? " (estimado)" : ""}</Texto>}
           </View>
         ))}
