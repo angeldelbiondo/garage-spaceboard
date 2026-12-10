@@ -11,7 +11,9 @@ import { combustibles, dinero, guardarFotoCarro, leerAvisos, leerCarro, leerEven
 import { litrosPorCien } from "../datos/consumo";
 import { encuadreInicial } from "../datos/encuadre";
 import { fotoModelo } from "../datos/foto-modelo";
-import { consumoDelCarro, gastoDelMes, kmActual, proximoVencimiento } from "../datos/panel";
+import { consumoDelCarro, gastoDelMes, kmEstimado, proximoVencimiento, textoServicio } from "../datos/panel";
+import { leerViajesDelCarro } from "../rutas/datos";
+import { recorridosDe } from "../rutas/semanal";
 import { generacionPara, transmisionTexto, tracciones } from "../datos/vehiculos";
 import { especificacionesDe } from "../datos/especificaciones-carga";
 import { EventoFila } from "../evento-fila";
@@ -33,8 +35,8 @@ export default function Ficha() {
   const [anchoContenido, medirContenido] = useState(width - 40);
   const { recargar } = useGaraje();
   const leer = useCallback(async () => {
-    const [carro, eventos, avisos] = await Promise.all([leerCarro(db, carroId), leerEventos(db, carroId), leerAvisos(db, carroId)]);
-    return { carro, eventos, avisos };
+    const [carro, eventos, avisos, viajes] = await Promise.all([leerCarro(db, carroId), leerEventos(db, carroId), leerAvisos(db, carroId), leerViajesDelCarro(db, carroId)]);
+    return { carro, eventos, avisos, viajes };
   }, [db, carroId]);
   const { datos, fallo, reintentar } = useLectura(leer);
   const [error, ponerError] = useState("");
@@ -80,14 +82,14 @@ export default function Ficha() {
     {fallo && <Boton titulo="Volver a intentar" secundario alPulsar={reintentar} />}
     <Boton titulo="Volver al garaje" secundario alPulsar={() => router.dismissTo("/")} />
   </View>;
-  const { carro, eventos, avisos } = datos;
-  const km = kmActual(eventos), gasto = gastoDelMes(eventos), proximo = proximoVencimiento(avisos, eventos);
+  const { carro, eventos, avisos, viajes } = datos;
+  const odometro = kmEstimado(eventos, recorridosDe(viajes)), km = odometro.km;
+  const gasto = gastoDelMes(eventos), proximo = proximoVencimiento(avisos, eventos, undefined, km);
   const consumo = consumoDelCarro(eventos, carro);
   const faltaServicio = proximo?.faltanKm ?? proximo?.faltanDias ?? null;
   const unidadServicio = proximo?.faltanKm !== null ? "km" : "días";
-  const plazo = proximo ? [proximo.faltanKm !== null ? `${numero.format(Math.max(0, proximo.faltanKm))} km` : null,
-    proximo.faltanDias !== null ? `${Math.max(0, proximo.faltanDias)} días` : null].filter(Boolean).join(" o ") : "";
-  const estadoAviso = proximo ? proximo.vencido ? "Ya toca" : plazo ? `faltan ${plazo}` : "Anota km para ver cuánto falta" : "Crear uno";
+  const servicio =proximo ? textoServicio(proximo, odometro.estimado) : null;
+  const estadoAviso = servicio ? servicio.estado ?? (servicio.plazo ? `faltan ${servicio.plazo}` : "Anota km para ver cuánto falta") : "Crear uno";
   const referencia = fotoModelo(carro.marca, carro.modelo);
   const especificacion = generacionPara(especificacionesDe(carro.marca), carro.marca, carro.modelo, carro.anio);
   const caracteristicas = [
@@ -96,11 +98,11 @@ export default function Ficha() {
     ["Combustible", combustibles[carro.combustible]], ["Color", coloresCarro[carro.color]], ["Forma", carro.carroceria ? carrocerias[carro.carroceria] : null],
   ];
   const cifras = [
-    { dato: "km", titulo: "Kilometraje", valor: km === null ? "—" : numero.format(km), unidad: km === null ? "" : "km", detalle: km === null ? "Anotar km" : "Del tablero", universo: "rutas", Icono: Gauge, simbolo: "gauge.with.dots.needle.50percent", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } }) },
-    { dato: "servicio", titulo: "Servicio", valor: faltaServicio === null ? "—" : numero.format(Math.max(0, faltaServicio)), unidad: faltaServicio === null ? "" : unidadServicio, detalle: proximo ? proximo.vencido ? "Ya toca" : unidadServicio === "km" ? "Por recorrer" : "Por vencer" : "Crear aviso", universo: "recordatorios", Icono: Bell, simbolo: "bell", accion: () => router.push({ pathname: "/aviso", params: { carroId } }) },
-    { dato: "gasto", titulo: "Este mes", valor: gasto.centavos === null ? "—" : dinero(gasto.centavos).slice(1), unidad: "", detalle: gasto.centavos === null ? "Anotar gasto" : gasto.parcial ? "Parcial · faltan montos" : "Cargas y trabajos", universo: "garaje", Icono: CircleDollarSign, simbolo: "dollarsign.circle", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "combustible" } }) },
+    { dato: "km", titulo: "Kilometraje", valor: km === null ? "—" : numero.format(km), prefijo: km !== null && odometro.estimado ? "≈" : "", unidad: km === null ? "" : "km", detalle: km === null ? "Anotar km" : odometro.estimado ? `Estimado con ${odometro.viajes} ${odometro.viajes === 1 ? "viaje" : "viajes"}` : "Del tablero", universo: "rutas", Icono: Gauge, simbolo: "gauge.with.dots.needle.50percent", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } }) },
+    { dato: "servicio", titulo: "Servicio", valor: faltaServicio === null ? "—" : numero.format(Math.max(0, faltaServicio)), prefijo: faltaServicio !== null && unidadServicio === "km" && odometro.estimado ? "≈" : "", unidad: faltaServicio === null ? "" : unidadServicio, detalle: servicio ? servicio.estado ?? (unidadServicio === "km" ? "Por recorrer" : "Por vencer") : "Crear aviso", universo: "recordatorios", Icono: Bell, simbolo: "bell", accion: () => router.push({ pathname: "/aviso", params: { carroId } }) },
+    { dato: "gasto", titulo: "Este mes", valor: gasto.centavos === null ? "—" : dinero(gasto.centavos).slice(1), prefijo: gasto.centavos === null ? "" : "$", unidad: "", detalle: gasto.centavos === null ? "Anotar gasto" : gasto.parcial ? "Parcial · faltan montos" : "Cargas y trabajos", universo: "garaje", Icono: CircleDollarSign, simbolo: "dollarsign.circle", accion: () => router.push({ pathname: "/evento", params: { carroId, tipo: "combustible" } }) },
   ] as const;
-  const cifrasEnColumna = fontScale > 1.3 || anchoContenido < 240 || cifras.some((c) => c.valor.length > (width < 360 ? 7 : 9));
+  const cifrasEnColumna = fontScale > 1.3 || anchoContenido < 240 || cifras.some((c) => (c.prefijo + c.valor).length > (width < 360 ? 7 : 9));
   return <View style={ficha.fondo}>
     <StatusBar style="auto" />
     <ScrollView testID="scroll-ficha" contentContainerStyle={{ paddingBottom: 24 }}>
@@ -109,14 +111,14 @@ export default function Ficha() {
         <Pressable accessibilityRole="button" accessibilityLabel="Editar carro" style={ficha.control} onPress={editar}><IconoFicha nombre="pencil" respaldo={Pencil} /></Pressable>
       </>} />
       <View testID="hoja-ficha" onLayout={(e) => medirContenido(e.nativeEvent.layout.width - 40)} style={[local.hoja, { paddingLeft: Math.max(20, insets.left), paddingRight: Math.max(20, insets.right) }]}>
-        <View testID="datos-ficha" style={[local.cifras, width < 360 && { gap: 8 }, cifrasEnColumna && { flexDirection: "column" }]}>{cifras.map(({ dato, titulo, valor, unidad, detalle, universo, Icono, simbolo, accion }) => {
-          return <Pressable key={dato} accessibilityRole="button" accessibilityLabel={`${titulo}: ${dato === "gasto" && valor !== "—" ? "$" : ""}${valor}${unidad ? ` ${unidad}` : ""}. ${detalle}`}
+        <View testID="datos-ficha" style={[local.cifras, width < 360 && { gap: 8 }, cifrasEnColumna && { flexDirection: "column" }]}>{cifras.map(({ dato, titulo, valor, prefijo, unidad, detalle, universo, Icono, simbolo, accion }) => {
+          return <Pressable key={dato} accessibilityRole="button" accessibilityLabel={`${titulo}: ${prefijo === "≈" ? "unos " : prefijo}${valor}${unidad ? ` ${unidad}` : ""}. ${detalle}`}
             style={local.cifra} onPress={valor === "—" && (dato !== "servicio" || !proximo) ? accion : () => router.push({ pathname: "/panel", params: { carroId, dato } })}>
             <IconoFicha nombre={simbolo} respaldo={Icono} color={tonos.universos[universo].tinta} size={16} />
             <Texto style={local.rotulo}>{titulo}</Texto>
             <View style={local.numeroFila}>
-              {dato === "gasto" && valor !== "—" && <Texto style={local.unidad}>$</Texto>}
-              <Texto style={[local.valor, { fontSize: cifrasEnColumna ? 26 : width < 360 ? valor.length > 6 ? 18 : 20 : valor.length > 6 ? 23 : 26 }]}>{valor}</Texto>
+              {!!prefijo && <Texto style={local.unidad}>{prefijo}</Texto>}
+              <Texto style={[local.valor, { fontSize: cifrasEnColumna ? 26 : width < 360 ? (prefijo + valor).length > 6 ? 18 : 20 : (prefijo + valor).length > 6 ? 23 : 26 }]}>{valor}</Texto>
               {!!unidad && <Texto style={local.unidad}>{unidad}</Texto>}
             </View>
             <Texto style={[local.detalle, valor === "—" && { color: tonos.ficha.texto }]}>{detalle}</Texto>
