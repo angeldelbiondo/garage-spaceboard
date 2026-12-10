@@ -3,7 +3,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
 import { ArrowLeft, Bell, CircleDollarSign, Gauge, Info, Pencil } from "lucide-react-native";
 import { useCallback, useRef, useState } from "react";
-import { Linking, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Linking, Modal, Platform, Pressable, ScrollView, Share, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BannerCarro } from "../banner-carro";
 import { carrocerias, coloresCarro } from "../datos/apariencia";
@@ -11,6 +11,7 @@ import { combustibles, dinero, guardarFotoCarro, leerAvisos, leerCarro, leerEven
 import { litrosPorCien } from "../datos/consumo";
 import { encuadreInicial } from "../datos/encuadre";
 import { fotoModelo } from "../datos/foto-modelo";
+import { hojaDeVida } from "../datos/hoja-de-vida";
 import { consumoDelCarro, gastoDelMes, kmEstimado, proximoVencimiento, textoServicio } from "../datos/panel";
 import { leerViajesDelCarro } from "../rutas/datos";
 import { recorridosDe } from "../rutas/semanal";
@@ -137,6 +138,8 @@ export default function Ficha() {
         <Texto accessibilityRole="header" style={ficha.titulo}>Últimos registros</Texto>
         {eventos.length ? eventos.slice(0, 3).map((evento) => <EventoFila key={evento.id} evento={evento} sobrio />)
           : <FilaFicha titulo="Sin registros" valor="Anotar km" abrir={() => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } })} />}
+        <FilaFicha testID="compartir-hoja" titulo="Compartir hoja de vida" detalle="Para tu mecánico o un comprador"
+          abrir={() => { void Share.share({ message: hojaDeVida(carro, eventos, avisos, recorridosDe(viajes)) }).catch(() => ponerError("No pudimos abrir el menú de compartir. Vuelve a intentar.")); }} />
         <View style={local.fotosTitulo}><Texto accessibilityRole="header" style={ficha.titulo}>Fotos</Texto>
           {!carro.foto && referencia && <Pressable accessibilityRole="button" accessibilityLabel="Créditos de la foto" style={ficha.control}
             onPress={() => router.push({ pathname: "/acerca-datos", params: { foto: referencia.archivo } })}><IconoFicha nombre="info.circle" respaldo={Info} size={20} /></Pressable>}
