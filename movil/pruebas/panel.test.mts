@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento } from "../src/datos/panel.ts";
+import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, textoServicio } from "../src/datos/panel.ts";
 import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
 import { identidadConsumo, kilometrosPorLitro, litrosPorCien, versionesDe } from "../src/datos/consumo.ts";
 import { referenciasConsumo, type ReferenciaConsumo } from "../src/datos/consumo-referencias.ts";
@@ -145,4 +145,20 @@ test("proximoVencimiento usa el km que le pasen para calcular cuánto falta", ()
   const eventos = [evento("km", { odometro: 12500 })];
   assert.equal(proximoVencimiento([aviso], eventos, hoy)!.faltanKm, 2500);
   assert.equal(proximoVencimiento([aviso], eventos, hoy, 12800)!.faltanKm, 2200);
+});
+
+test("textoServicio marca como estimado solo lo que depende del km de viajes", () => {
+  const soloKm = { ...aviso, cadaDias: null };
+  const cerca = proximoVencimiento([soloKm], [], hoy, 14700)!;
+  assert.deepEqual(textoServicio(cerca, false), { plazo: "300 km", estado: null });
+  assert.deepEqual(textoServicio(cerca, true), { plazo: "≈ 300 km (estimado)", estado: null });
+  const pasado = proximoVencimiento([soloKm], [], hoy, 15100)!;
+  assert.deepEqual(textoServicio(pasado, true), { plazo: "≈ 0 km (estimado)", estado: "Ya toca (estimado)" });
+  assert.deepEqual(textoServicio(pasado, false), { plazo: "0 km", estado: "Ya toca" });
+  const lejos = proximoVencimiento([soloKm], [], hoy, 2655)!;
+  assert.equal(textoServicio(lejos, false).plazo, "12,345 km");
+  const porFecha = proximoVencimiento([{ ...aviso, fecha: "2026-10-01" }], [], hoy, 15100)!;
+  assert.deepEqual(textoServicio(porFecha, true), { plazo: "≈ 0 km (estimado) o 0 días", estado: "Ya toca" });
+  const ambos = proximoVencimiento([aviso], [evento("km", { odometro: 12500 })], hoy)!;
+  assert.equal(textoServicio(ambos, false).plazo, "2,500 km o 16 días");
 });

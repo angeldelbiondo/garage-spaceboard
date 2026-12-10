@@ -9,7 +9,7 @@ import { estilosFicha } from "../../banner-carro";
 import { CarroIlustrado } from "../../carro-ilustrado";
 import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
 import { litrosPorCien } from "../../datos/consumo";
-import { consumoDelCarro, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento } from "../../datos/panel";
+import { consumoDelCarro, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento, textoServicio } from "../../datos/panel";
 import { leerViajesDelCarro } from "../../rutas/datos";
 import { recorridosDe } from "../../rutas/semanal";
 import { nombreSugerido } from "../../datos/vehiculos";
@@ -62,8 +62,8 @@ function Historial({ carro }: { carro: Carro }) {
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
   const consumo = datos ? consumoDelCarro(datos.eventos, carro) : null;
   const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos, undefined, km) : null;
-  const plazo = proximo ? [proximo.faltanKm !== null ? `${aprox}${numero.format(Math.max(0, proximo.faltanKm))} km${aprox ? " (estimado)" : ""}` : null,
-    proximo.faltanDias !== null ? `${Math.max(0, proximo.faltanDias)} días` : null].filter(Boolean).join(" o ") : "";
+  const servicio = proximo ? textoServicio(proximo, Boolean(odometro?.estimado)) : null;
+  const plazo = servicio?.plazo ?? "";
   const tieneCarga = datos?.eventos.some((e) => e.tipo === "combustible");
   return <>
     <View style={[local.fila, { justifyContent: "space-between" }]}>
@@ -82,7 +82,7 @@ function Historial({ carro }: { carro: Carro }) {
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
         <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)} km` : "—"} detalle={odometro?.estimado ? `Estimado con ${odometro.viajes} ${odometro.viajes === 1 ? "viaje" : "viajes"}` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
-        <Dato universo="recordatorios" titulo="Próximo servicio" valor={proximo ? proximo.vencido ? "Ya toca" : plazo || "—" : "—"}
+        <Dato universo="recordatorios" titulo="Próximo servicio" valor={servicio ? servicio.estado ?? (plazo || "—") : "—"}
           detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
         <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
           detalle={gasto?.centavos == null ? "Anota un gasto" : gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={24} />} />
@@ -92,7 +92,7 @@ function Historial({ carro }: { carro: Carro }) {
       <View testID="te-toca" style={local.siguiente}>
         <View style={local.fila}><Bell color={tonos.universos.recordatorios.tinta} size={24} /><Texto accessibilityRole="header" style={estilos.subtitulo}>Te toca…</Texto></View>
         <Texto style={estilos.subtitulo}>{proximo?.aviso.titulo ?? (tieneCarga ? "Planear el próximo cuidado" : carro.combustible === "electrico" ? "Anotar los km de hoy" : "Registrar tu primera carga")}</Texto>
-        <Texto style={estilos.bajada}>{proximo ? proximo.vencido ? "Tu recordatorio ya llegó a su meta. Revisa qué hace falta." : plazo ? `Faltan ${plazo}.${proximo.faltanKm !== null && proximo.faltanDias !== null ? " Lo que ocurra primero." : ""}` : "Anota los km para ver cuánto falta." : "Un registro a la vez, el historial se vuelve tuyo."}</Texto>
+        <Texto style={estilos.bajada}>{proximo ? proximo.vencido ? servicio?.estado === "Ya toca (estimado)" ? "Con tus viajes, ya habría llegado a su meta. Anota los km del tablero para confirmarlo." : "Tu recordatorio ya llegó a su meta. Revisa qué hace falta." : plazo ? `Faltan ${plazo}.${proximo.faltanKm !== null && proximo.faltanDias !== null ? " Lo que ocurra primero." : ""}` : "Anota los km para ver cuánto falta." : "Un registro a la vez, el historial se vuelve tuyo."}</Texto>
         <Boton titulo={proximo ? "Ver recordatorio" : tieneCarga ? "Crear recordatorio" : carro.combustible === "electrico" ? "Anotar km" : "Registrar carga"}
           alPulsar={() => proximo ? panel("servicio") : tieneCarga ? router.push({ pathname: "/aviso", params: { carroId: carro.id } }) : registrar(carro.combustible === "electrico" ? "odometro" : "combustible")} />
       </View>

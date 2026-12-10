@@ -58,6 +58,24 @@ export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoy
     || (a.vence.km ?? Infinity) - (b.vence.km ?? Infinity))[0] ?? null;
 }
 
+const numero = new Intl.NumberFormat("es-PA");
+
+/**
+ * Textos del próximo servicio, iguales en Garaje y en la Ficha.
+ * `estimado`: el km sale de viajes confirmados, no del tablero. Solo se marca lo que depende de ese km:
+ * si también venció por fecha, la fecha es un hecho y queda «Ya toca».
+ */
+export function textoServicio(proximo: NonNullable<ReturnType<typeof proximoVencimiento>>, estimado: boolean) {
+  const porKm = proximo.faltanKm !== null && proximo.faltanKm <= 0;
+  const porDias = proximo.faltanDias !== null && proximo.faltanDias <= 0;
+  const plazo = [
+    proximo.faltanKm !== null ? `${estimado ? "≈ " : ""}${numero.format(Math.max(0, proximo.faltanKm))} km${estimado ? " (estimado)" : ""}` : null,
+    proximo.faltanDias !== null ? `${Math.max(0, proximo.faltanDias)} días` : null,
+  ].filter(Boolean).join(" o ");
+  const estado = !proximo.vencido ? null : porKm && !porDias && estimado ? "Ya toca (estimado)" : "Ya toca";
+  return { plazo, estado };
+}
+
 function cargasPorDia(eventos: Evento[], carroId: string, hoy: string) {
   const porDia = new Map<string, Evento[]>();
   for (const evento of eventos) {
