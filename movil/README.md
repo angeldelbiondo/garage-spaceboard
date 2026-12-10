@@ -6,6 +6,13 @@ Las [fotos de referencia del Garaje](scripts/fotos/README.md) vienen de Wikimedi
 
 Toca el carro en Mi garaje para abrir su [ficha](FICHA-CARRO.md): datos, últimos registros, Editar y Registrar. Puedes elegir una foto propia y ajustar su encuadre viendo el mismo héroe neutro. Cancelar conserva lo anterior; el archivo se guarda completo y se puede volver a encuadrar.
 
+Tu historial trabaja para ti (2026-12-09):
+- **Hoja de vida** («Compartir hoja de vida» en la Ficha): manda por WhatsApp o correo un texto con el km, lo próximo que toca y los servicios con su costo. Sirve para el mecánico o para un comprador, y aclara que no es una inspección.
+- **Precio anterior:** al anotar un trabajo en el taller, ves cuánto pagaste la última vez por el mismo trabajo en ese carro.
+- **Km estimado en todas partes:** Garaje, Ficha, Recordatorios y el detalle del servicio usan el mismo kilometraje estimado con viajes confirmados, marcado «≈ … (estimado)».
+
+QA: `node qa/historial.cjs light|dark` y `node qa/servicio-estimado.cjs light|dark`.
+
 ## Abrir en un teléfono virtual en Windows
 
 Se instaló el SDK de Android en `%LOCALAPPDATA%\Android\Sdk` con las [herramientas oficiales de línea de comandos](https://developer.android.com/studio#command-tools), reutilizando el JDK 22 del equipo. Para este preview bastan Platform Tools, Android Emulator y la imagen `system-images;android-36;google_apis;x86_64`. El dispositivo virtual se llama `Garage_Spaceboard_API_36` y usa el perfil Pixel 8. [Configuración de Expo](https://docs.expo.dev/workflow/android-studio-emulator/) · [Crear un AVD](https://developer.android.com/tools/avdmanager)
