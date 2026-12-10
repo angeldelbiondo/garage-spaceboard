@@ -48,7 +48,7 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 
 ## QA con un solo Metro
 
-Los recorridos usan `QA_BASE_URL` (por defecto `http://localhost:8081`). Si ese Metro no responde y necesitas uno temporal, usa el puerto 8770 y ciérralo al terminar. Tras cambiar dependencias, reinicia el Metro con `--clear`.
+Los recorridos usan `QA_BASE_URL` (por defecto `http://localhost:8081`). Si ese Metro no responde y necesitas uno temporal, usa el puerto 8770 y ciérralo al terminar. Tras cambiar dependencias, reinicia el Metro con `--clear`. No lo arranques con `CI=1`: en ese modo no recarga al guardar y el QA prueba un bundle viejo (pasó el 2026-12-09: verde con el código de antes).
 
 ```powershell
 $env:QA_BASE_URL="http://localhost:8081"
