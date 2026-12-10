@@ -3,8 +3,11 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback } from "react";
 import { View } from "react-native";
-import { avisosVisibles, fechaLegible, type Carro } from "../../datos/bitacora";
+import { avisosVisibles, fechaLegible, hoyLocal, leerEventos, type Carro } from "../../datos/bitacora";
+import { kmEstimado } from "../../datos/panel";
 import { useGaraje } from "../../garaje-contexto";
+import { leerViajesDelCarro } from "../../rutas/datos";
+import { recorridosDe } from "../../rutas/semanal";
 import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
 import { Boton, Pantalla, Texto, Universo, estilos } from "../../visual";
 
@@ -32,20 +35,24 @@ export default function Recordatorios() {
 function Lista({ carro }: { carro: Carro }) {
   const router = useRouter();
   const db = useSQLiteContext();
-  const leer = useCallback(() => avisosVisibles(db, carro.id), [db, carro.id]);
+  const leer = useCallback(async () => {
+    const [eventos, viajes] = await Promise.all([leerEventos(db, carro.id), leerViajesDelCarro(db, carro.id)]);
+    const odometro = kmEstimado(eventos, recorridosDe(viajes));
+    return { avisos: await avisosVisibles(db, carro.id, undefined, odometro.km), estimado: odometro.estimado };
+  }, [db, carro.id]);
   const { datos, fallo, reintentar } = useLectura(leer);
   return (
     <>
       <Boton titulo="Crear recordatorio" compacto alPulsar={() => router.push({ pathname: "/aviso", params: { carroId: carro.id } })} />
       {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} />
-        : datos.length === 0 ? <Texto style={estilos.bajada}>Aquí verás lo próximo que le toca a {carro.apodo}.</Texto>
-        : datos.map(({ id, titulo, vence, vencido, faltanKm }) => (
+        : datos.avisos.length === 0 ? <Texto style={estilos.bajada}>Aquí verás lo próximo que le toca a {carro.apodo}.</Texto>
+        : datos.avisos.map(({ id, titulo, vence, vencido, faltanKm }) => (
           <View key={id} style={estilos.tarjeta}>
             <Texto style={estilos.subtitulo}>{titulo}</Texto>
-            <Texto style={vence ? estilos.nota : estilos.correcto}>{vence ? vencido ? "Ya toca" : "Próximo" : "Cumplido"}</Texto>
+            <Texto style={vence ? estilos.nota : estilos.correcto}>{vence ? vencido ? datos.estimado && !(vence.fecha != null && vence.fecha <= hoyLocal()) ? "Ya toca (estimado)" : "Ya toca" : "Próximo" : "Cumplido"}</Texto>
             {vence?.fecha && <Texto>Te toca el {fechaLegible(vence.fecha)}</Texto>}
             {vence?.km != null && <Texto>{vence.fecha ? "o " : "Te toca "}al llegar a {numero.format(vence.km)} km</Texto>}
-            {faltanKm !== null && faltanKm > 0 && <Texto style={estilos.nota}>Faltan {numero.format(faltanKm)} km</Texto>}
+            {faltanKm !== null && faltanKm > 0 && <Texto style={estilos.nota}>Faltan {datos.estimado ? "≈ " : ""}{numero.format(faltanKm)} km{datos.estimado ? " (estimado)" : ""}</Texto>}
           </View>
         ))}
     </>

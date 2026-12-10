@@ -107,6 +107,9 @@ test("monto parcial, fechas reales y recordatorios por fecha, km, ambos y único
       ["mes", { fecha: "2026-12-14", km: null }], ["placa", { fecha: "2027-03-01", km: null }],
       ["ambos", { fecha: "2027-05-13", km: 25000 }], ["km", { fecha: null, km: 27000 }],
     ]);
+    const conKm = await avisosVisibles(db, "A", "2026-11-14", 26900);
+    assert.equal(conKm.find((a) => a.id === "km")?.faltanKm, 100);
+    assert.equal(conKm.find((a) => a.id === "ambos")?.vencido, true);
   } finally { sqlite.close(); }
 });
 

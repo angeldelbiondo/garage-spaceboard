@@ -306,8 +306,9 @@ export async function guardarAviso(db: SQLiteDatabase, aviso: Aviso) {
   );
 }
 
-export async function avisosVisibles(db: SQLiteDatabase, carroId: string, hoy = hoyLocal()): Promise<AvisoVisible[]> {
-  const [avisos, kmActual] = await Promise.all([leerAvisos(db, carroId), odometroActual(db, carroId)]);
+/** `km`: el que muestra la pantalla (puede ser estimado con viajes). Sin él, la lectura más alta del tablero. */
+export async function avisosVisibles(db: SQLiteDatabase, carroId: string, hoy = hoyLocal(), km?: number | null): Promise<AvisoVisible[]> {
+  const [avisos, kmActual] = await Promise.all([leerAvisos(db, carroId), km !== undefined ? km : odometroActual(db, carroId)]);
   const lista = await Promise.all(avisos.map(async (aviso) => {
     const vence = proximoAviso(aviso, await ultimoCumplimiento(db, aviso.id));
     const fecha = vence?.fecha;
