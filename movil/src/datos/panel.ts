@@ -37,7 +37,7 @@ export function gastoDelMes(eventos: Evento[], hoy = hoyLocal()) {
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 const acotar = (n: number) => Math.max(0, Math.min(1, n));
 
-export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoyLocal(), km = kmActual(eventos, hoy)) {
+export function vencimientos(avisos: Aviso[], eventos: Evento[], hoy = hoyLocal(), km = kmActual(eventos, hoy)) {
   return avisos.flatMap((aviso) => {
     // leerEventos ya entrega el orden; también funciona con fixtures sin ordenar.
     const ultimo = eventos.filter((e) => e.recordatorioId === aviso.id && e.fecha <= hoy)
@@ -55,7 +55,11 @@ export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoy
     return [{ aviso, vence, faltanKm, faltanDias, vencido, progreso: vencido ? 1 : valores.length ? Math.max(...valores) : null }];
   }).sort((a, b) => Number(b.vencido) - Number(a.vencido)
     || (a.vence.fecha ?? "9999").localeCompare(b.vence.fecha ?? "9999")
-    || (a.vence.km ?? Infinity) - (b.vence.km ?? Infinity))[0] ?? null;
+    || (a.vence.km ?? Infinity) - (b.vence.km ?? Infinity));
+}
+
+export function proximoVencimiento(avisos: Aviso[], eventos: Evento[], hoy = hoyLocal(), km = kmActual(eventos, hoy)) {
+  return vencimientos(avisos, eventos, hoy, km)[0] ?? null;
 }
 
 const numero = new Intl.NumberFormat("es-PA");
