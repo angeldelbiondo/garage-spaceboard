@@ -2,11 +2,11 @@ import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { X } from "lucide-react-native";
+import { CircleAlert, X } from "lucide-react-native";
 import { Pressable, Switch, TextInput, View } from "react-native";
 import {
   borrarEvento, cantidad, centavos, claveTrabajo, dinero, fechaLegible, guardarEvento, hoyLocal, leerAvisos, leerEvento, leerUltimaCarga, preciosAnteriores, resumirTrabajos,
-  tiposEvento, totalItems, type Aviso, type Carro, type DetalleEvento, type TipoEvento,
+  sumarDias, tiposEvento, totalItems, type Aviso, type Carro, type DetalleEvento, type TipoEvento,
 } from "../datos/bitacora";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
@@ -87,15 +87,20 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
   const [trabajos, cambiarTrabajos] = useState<Trabajo[]>(() => (evento?.items ?? []).map((item, i) => ({
     clave: String(i), descripcion: item.descripcion, costo: dineroTexto(item.costo), propio: true,
   })));
-  const [costoInicial] = useState(() => evento?.costo === totalItems(evento?.items ?? []) && evento?.items.length
-    ? "" : dineroTexto(evento?.costo));
+  const [costoInicial] = useState(() => evento?.items.length === 1 ? dineroTexto(evento.costo)
+    : evento?.costo === totalItems(evento?.items ?? []) && evento?.items.length ? "" : dineroTexto(evento?.costo));
   const [costo, cambiarCosto] = useState(costoInicial);
   const [tocados, tocar] = useState(false);
+  const [diaAtajo, cambiarDiaAtajo] = useState<"hoy" | "ayer">("hoy");
   const fotos = useFotos(evento?.fotos ?? []);
   const esTaller = tipo === "mantenimiento" || tipo === "reparacion";
   const leerPrecios = useCallback(() => preciosAnteriores(db, carro.id, evento?.id ?? null), [db, carro.id, evento?.id]);
   const precios = useLectura(leerPrecios).datos;
-  const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: centavos(trabajo.costo) }));
+  // Con un solo trabajo, su costo es el total: una sola casilla de dinero.
+  // Si un registro viejo guardó un costo distinto para ese trabajo, se muestran las dos para no perder el dato.
+  const itemViejo = evento?.items.length === 1 ? evento.items[0] : null;
+  const unSolo = esTaller && trabajos.length === 1 && !(itemViejo && itemViejo.costo !== null && itemViejo.costo !== evento?.costo);
+  const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: unSolo ? centavos(costo) : centavos(trabajo.costo) }));
   const calculado = totalItems(items);
   const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
   const confirmacion = (limpiar?: () => Promise<void>) => {
@@ -104,6 +109,10 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
       detalle: `Lo encuentras en la línea de tiempo de ${carro.apodo}.`, limpiar };
   };
   const sugerencia = !tocados && !fotos.cambio ? ultimaCarga : null;
+  const hoy = hoyLocal();
+  const fechaAtajo = diaAtajo === "hoy" ? hoy : sumarDias(hoy, -1);
+  // ponytail: solo compara con la última carga; si hubo dos cargas distintas ese día, la otra no se mira.
+  const repetida = sugerencia !== null && sugerencia.fecha === fechaAtajo;
 
   function actualizarTrabajo(clave: string, campo: "descripcion" | "costo", valor: string) {
     tocar(true);
@@ -125,16 +134,28 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
     <Editor universo={universoDe[tipo]} titulo={evento ? `Editar ${tiposEvento[tipo].toLowerCase()}` : tiposEvento[tipo]} subtitulo={`${carro.apodo}. ${explicacion[tipo]}`}
       sucio={tocados || fotos.cambio} destino={destino}
       atajo={sugerencia ? {
-        titulo: "Confirmar y guardar nueva carga",
+        titulo: repetida ? "Sí, cargué otra vez: guardar" : "Confirmar y guardar nueva carga",
         detalle: <>
-          <Texto style={estilos.subtitulo}>¿Coincide con tu última carga?</Texto>
+          <Texto style={estilos.subtitulo}>{repetida ? "¿Cargaste otra vez?" : "¿Coincide con tu última carga?"}</Texto>
           <Texto style={estilos.nota}>Registro anterior · {fechaLegible(sugerencia.fecha)}</Texto>
           <Texto>{dinero(sugerencia.costo)} · {sugerencia.litros === null ? "Litros sin anotar" : `${sugerencia.litros} L`}</Texto>
-          <Texto style={estilos.nota}>Nueva carga · {fechaLegible(fecha)}. Kilometraje y tanque quedan sin anotar.</Texto>
+          <Texto style={local.rotulo}>¿Cuándo fue la nueva carga?</Texto>
+          <Opciones>
+            <Opcion universo={universoDe[tipo]} rotulo="Hoy" activa={diaAtajo === "hoy"} cambiar={() => cambiarDiaAtajo("hoy")} />
+            <Opcion universo={universoDe[tipo]} rotulo="Ayer" activa={diaAtajo === "ayer"} cambiar={() => cambiarDiaAtajo("ayer")} />
+          </Opciones>
+          {repetida
+            ? <View style={local.repetida} testID="carga-repetida">
+                <CircleAlert color={tonos.universos.recordatorios.tinta} size={20} />
+                <Texto style={local.repetidaTexto} accessibilityLiveRegion="polite">
+                  Esta carga ya está anotada {diaAtajo === "hoy" ? "hoy" : "ayer"}. Guárdala solo si cargaste otra vez.
+                </Texto>
+              </View>
+            : <Texto style={estilos.nota}>Nueva carga · {fechaLegible(fechaAtajo)}. Kilometraje y tanque quedan sin anotar.</Texto>}
         </>,
         guardar: async () => {
-          if (fecha !== hoyLocal()) throw new Error("Cambió el día. Revisa la fecha antes de guardar la nueva carga.");
-          await guardarEvento(db, { id, carroId: carro.id, fecha, tipo: "combustible", costo: sugerencia.costo, litros: sugerencia.litros,
+          if (hoyLocal() !== hoy) throw new Error("Cambió el día. Revisa la fecha antes de guardar la nueva carga.");
+          await guardarEvento(db, { id, carroId: carro.id, fecha: fechaAtajo, tipo: "combustible", costo: sugerencia.costo, litros: sugerencia.litros,
             odometro: null, lleno: null, titulo: null, notas: null, recordatorioId: null, fotos: [], items: [] });
           return confirmacion();
         },
@@ -190,7 +211,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
               <Opcion key={nombre} rotulo={`+ ${nombre}`} activa={false} cambiar={() => agregarTrabajo(nombre, false)} />)}
           </Opciones>
         </>}
-        {trabajos.length > 0 && <Texto style={estilos.nota}>Costo de cada uno en dólares, si lo sabes.</Texto>}
+        {trabajos.length > 0 && !unSolo && <Texto style={estilos.nota}>Costo de cada uno en dólares, si lo sabes.</Texto>}
         {trabajos.map((trabajo) => {
           const nombre = trabajo.descripcion || (tipo === "mantenimiento" ? "este trabajo" : "esta pieza");
           const anterior = esTaller ? precios?.get(claveTrabajo(trabajo.descripcion)) : undefined;
@@ -204,12 +225,14 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
                 : <Texto style={local.rotulo}>{trabajo.descripcion}</Texto>}
               {anterior && <Texto style={estilos.nota}>Por este trabajo pagaste {dinero(anterior.costo)} el {fechaLegible(anterior.fecha)}{anterior.total !== null && anterior.total !== anterior.costo ? ` (servicio completo: ${dinero(anterior.total)})` : ""}</Texto>}
             </View>
-            <View style={local.monto}>
-              <Texto style={estilos.nota}>$</Texto>
-              <TextInput accessibilityLabel={`Costo de ${nombre} en dólares (opcional)`} value={trabajo.costo} inputMode="decimal"
-                maxLength={9} onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "costo", valor)}
-                style={[estilos.texto, { flex: 1, minHeight: 44 }]} />
-            </View>
+            {!unSolo && (
+              <View style={local.monto}>
+                <Texto style={estilos.nota}>$</Texto>
+                <TextInput accessibilityLabel={`Costo de ${nombre} en dólares (opcional)`} value={trabajo.costo} inputMode="decimal"
+                  maxLength={9} onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "costo", valor)}
+                  style={[estilos.texto, { flex: 1, minHeight: 44 }]} />
+              </View>
+            )}
             <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${nombre}`} hitSlop={6} style={local.quitar}
               onPress={() => { cambiarTrabajos((lista) => lista.filter((item) => item.clave !== trabajo.clave)); tocar(true); }}>
               <X color={tonos.secundario} size={20} />
@@ -220,8 +243,9 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
           alPulsar={() => agregarTrabajo("", true)} />
         <Cuando etiqueta="¿Cuándo fue?" valor={fecha} cambiar={con(cambiarFecha)} />
         {km}
-        <Campo etiqueta="¿Cuánto pagaste en total?" modo="decimal" valor={costo} cambiar={con(cambiarCosto)}
-          ayuda={calculado !== null && Number.isFinite(calculado)
+        <Campo etiqueta={unSolo ? "¿Cuánto pagaste?" : "¿Cuánto pagaste en total?"} modo="decimal" valor={costo} cambiar={con(cambiarCosto)}
+          ayuda={unSolo ? "En dólares, si lo sabes."
+            : calculado !== null && Number.isFinite(calculado)
             ? `Si lo dejas vacío, usamos la suma de arriba: ${dinero(calculado)}.` : "En dólares, si lo sabes."} />
       </>}
 
@@ -272,6 +296,8 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
 
 const local = crearEstilos(() => ({
   rotulo: { fontWeight: "800" },
+  repetida: { flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 12, backgroundColor: tonos.universos.recordatorios.suave },
+  repetidaTexto: { flex: 1, fontWeight: "600", color: tonos.texto },
   fila: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   trabajo: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: tonos.linea },
   entrada: { minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: tonos.borde, paddingHorizontal: 10 },

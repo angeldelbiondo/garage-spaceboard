@@ -4,6 +4,7 @@
 const { chromium } = require('playwright');
 const { zipSync, strToU8 } = require('fflate');
 const { Buffer } = require('node:buffer');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -111,10 +112,24 @@ const indice = [];
     await b('Registrar').first().click();
     await foto('registrar-menu', 'Toca «Registrar»: menú de tipos de registro');
     await page.goto(base + '/evento?carroId=uno&tipo=combustible');
-    await foto('cargar-combustible', 'Elige «Combustible»: formulario con el atajo de la carga anterior');
+    await foto('cargar-combustible', 'Elige «Combustible»: la última carga ya es de hoy, el atajo avisa que estaría repetida');
+    // La última carga del fixture es de hoy: el atajo tiene que avisarlo en línea, sin modal.
+    assert.ok(await page.getByTestId('carga-repetida').isVisible(), 'el atajo avisa que la carga de hoy ya está anotada');
+    assert.equal(await b('Sí, cargué otra vez: guardar').count(), 1);
+    await b('Ayer').first().click();
+    assert.equal(await page.getByTestId('carga-repetida').count(), 0, 'con «Ayer» ya no es la misma carga');
+    await page.getByText('Nueva carga · 2 ene 2027. Kilometraje y tanque quedan sin anotar.').waitFor();
+    await foto('cargar-combustible-ayer', 'En el atajo, toca «Ayer»: la nueva carga queda para el 2 ene');
     await page.goto(base + '/evento?carroId=uno&tipo=mantenimiento');
     await b('+ Cambio de aceite').click();
-    await foto('mantenimiento-precio-anterior', 'Elige «Mantenimiento» y toca «+ Cambio de aceite»');
+    // Un solo trabajo: una sola casilla de dinero.
+    assert.equal(await page.getByLabel(/^Costo de .* en dólares/).count(), 0, 'con un trabajo no hay costo por trabajo');
+    await page.getByText('¿Cuánto pagaste?', { exact: true }).waitFor();
+    await foto('mantenimiento-precio-anterior', 'Elige «Mantenimiento» y toca «+ Cambio de aceite»: un solo monto');
+    await b('+ Filtro de aceite').click();
+    assert.equal(await page.getByLabel(/^Costo de .* en dólares/).count(), 2, 'con dos trabajos vuelve el costo de cada uno');
+    await page.getByText('¿Cuánto pagaste en total?', { exact: true }).waitFor();
+    await foto('mantenimiento-dos-trabajos', 'Toca también «+ Filtro de aceite»: costo de cada uno y total');
     await page.goto(base + '/ficha?carroId=uno');
     await foto('ficha', 'Toca el carro en Mi garaje: la Ficha');
     await page.getByTestId('compartir-hoja').click();
