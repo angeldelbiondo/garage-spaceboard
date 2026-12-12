@@ -7,6 +7,7 @@ import { ActivityIndicator, View, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { iniciarDatos } from "../datos/garaje";
 import { GarajeProvider } from "../garaje-contexto";
+import { SincronizarAvisos } from "../avisos-ui";
 import { Boton, Pantalla, Texto, estilos, fijarEsquema, tonos } from "../visual";
 
 function Carga() {
@@ -39,6 +40,7 @@ export default function Layout() {
       <SQLiteProvider key={modo ?? "claro"} databaseName="garaje.db" onInit={iniciarDatos} useSuspense>
         <GarajeProvider>
           <StatusBar style="auto" />
+          <SincronizarAvisos />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tonos.fondo } }}>
             <Stack.Screen name="(pestanas)" />
             <Stack.Screen name="viaje" />

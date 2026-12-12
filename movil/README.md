@@ -130,6 +130,17 @@ Fuelio documenta que los litros registrados y los llenos se usan para calcular e
 
 **QA del resumen semanal.** Ejecuta `node qa/rutas-semanal.cjs light` y `node qa/rutas-semanal.cjs dark` con el mismo entorno. La fecha simulada cruza de año y está en lunes en UTC y domingo en Panamá. Se comprueban los denominadores por cifra, el filtro por carro confirmado, el legado, el ejemplo excluido, las semanas vacías y el recálculo después de editar un viaje. Las capturas y el ZIP ficticio quedan en `test-results/rutas-semanal-*`.
 
+**Avisos en el teléfono (Android).** `expo-notifications` programa avisos locales; en Expo Go funcionan, y las push necesitan un dev build. Para probarlos en el emulador `Garage_Spaceboard_API_36`, haz lo siguiente:
+1. Restaura una copia con recordatorios.
+2. En Recordatorios toca «Activar avisos» y acepta el permiso.
+3. Revisa las alarmas con `adb shell dumpsys alarm | Select-String expo.modules.notifications -Context 0,2`.
+4. Para ver llegar un aviso, adelanta el reloj solo en el emulador: `adb root`, `adb shell settings put global auto_time 0` y `adb shell date MMDDhhmmYYYY.ss`. Vuelve a `auto_time 1` al terminar.
+
+La alarma de Android es inexacta (ventana de una hora), así que el reloj se pone después de las 10:00. Lecciones de la primera prueba (2026-12-11):
+- El primer arranque después de `--clear` dio «Cannot find native module 'ExpoSQLite'» y se resolvió al reabrir.
+- Si el emulador se desconecta, se pierde `adb reverse tcp:8770 tcp:8770`: vuelve a ejecutarlo.
+- En Expo Go 58, Android rechazó el canal propio con un NullPointerException nativo. Por eso la app usa el canal por defecto cuando no puede crear el suyo.
+
 ### Guardarraíles de código
 
 `tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, un solo job en cada push a `main` y cada pull request, sin costo), el pre-commit y tu terminal.

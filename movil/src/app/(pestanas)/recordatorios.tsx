@@ -9,6 +9,7 @@ import { useGaraje } from "../../garaje-contexto";
 import { leerViajesDelCarro } from "../../rutas/datos";
 import { recorridosDe } from "../../rutas/semanal";
 import { EstadoLectura, SelectorCarro, useLectura } from "../../garaje-ui";
+import { TarjetaAvisos } from "../../avisos-ui";
 import { Boton, Pantalla, Texto, Universo, estilos } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA");
@@ -23,6 +24,7 @@ export default function Recordatorios() {
       <Universo nombre="recordatorios" titulo="Recordatorios" bajada="Lo próximo que le toca a tu carro." />
       {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
         <SelectorCarro />
+        <TarjetaAvisos />
         <Lista key={activo.id} carro={activo} />
       </> : <>
         <Texto style={estilos.bajada}>Agrega un carro para apuntar lo próximo que le toca.</Texto>

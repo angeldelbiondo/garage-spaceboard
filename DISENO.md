@@ -39,7 +39,7 @@ Angel pidió una cercanía mayor al lenguaje y la forma de guiar de Duolingo. Ma
 | Registrar por encima de la barra | Un botón compacto a la derecha, de 148 × 56 CSS px a tamaño base, abre una hoja con Viaje, Kilometraje / odómetro, Recordatorio, Reparación y Combustible. Mismo orden desde todas las pestañas. |
 | Pedir lo que hace falta ahora | Combustible pide monto; kilometraje pide la lectura; viaje y reparación piden un detalle; recordatorio pide qué y para cuándo. Fecha y otros campos son opcionales cuando la tarea lo permite. |
 | Voz cálida y concreta | «¿Qué quieres registrar?», «¿A dónde fuiste?», «¡Viaje guardado! Ya está en Rutas». Los fallos conservan datos y explican la salida. Evitar reproches por no registrar o promesas de funciones desconectadas. |
-| Límites visibles | Viajes manuales; recordatorios guardados sin notificaciones; IA como vista previa sin respuestas simuladas. |
+| Límites visibles | Viajes manuales; avisos locales a las 9:00 a. m. solo cuando un recordatorio llega a su fecha o le faltan 500 km o menos (el permiso se pide mostrando el aviso real que llegaría, 2026-12-11); IA como vista previa sin respuestas simuladas. |
 
 Comparación de estructura con el mismo caso de una carga de US$25: el esquema anterior agrupaba Garaje, Historial y Registrar en la barra. El esquema elegido mantiene cuatro destinos estables y coloca Registrar encima; necesita un toque adicional para elegir Combustible, pero da acceso predecible a los cinco tipos que pidió Angel. Reutiliza el formulario, las listas, los tokens y el diálogo nativo del navegador, sin dependencias nuevas. La preferencia de uso debe comprobarse con Angel; una prueba automatizada no mide si se siente como Duolingo.
 
