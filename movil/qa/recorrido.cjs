@@ -1,0 +1,141 @@
+/* global __dirname */
+// Recorrido visual completo para la prueba de uso simulada: primera vez (sin datos) y un garaje con historia real de ejemplo.
+// Captura cada pantalla a 390 px; si la pantalla tiene más contenido abajo, una segunda captura desplazada.
+const { chromium } = require('playwright');
+const { zipSync, strToU8 } = require('fflate');
+const { Buffer } = require('node:buffer');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const base = process.env.QA_BASE_URL || 'http://localhost:8081';
+const tema = process.argv[2] || 'light';
+const out = path.join(__dirname, '../../test-results', `recorrido-${tema}`);
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+
+const carros = [{ id: 'uno', apodo: 'Mi Corolla', marca: 'Toyota', modelo: 'Corolla', anio: 2019, motor: '1.8 L', combustible: 'gasolina', creado_ms: 1 }];
+const viaje = (id, fecha, metros, nombre) => {
+  const resumen = { id, nombre, fechaLocal: fecha, inicioMs: Date.parse(fecha + 'T12:00:00-05:00'),
+    segundos: 1800, metros, maximaKmh: null, origen: 'manual', parcial: false, kmLitro: null, precioLitro: null,
+    corteConsumo: 'registro-manual', contexto: { carroId: 'uno', apodo: 'Mi Corolla', combustible: 'gasolina', consumo: null, carga: null } };
+  return { id, carro_id: 'uno', inicio_ms: resumen.inicioMs, resumen: JSON.stringify(resumen) };
+};
+const viajes = [viaje('00000000-0000-4000-8000-00000000000a', '2026-12-31', 24000, 'Casa a Albrook'),
+  viaje('00000000-0000-4000-8000-00000000000b', '2027-01-02', 6000, 'Supermercado')];
+const ev = (id, campos) => ({ id, carro_id: 'uno', tipo: 'odometro', fecha: '2026-12-25', odometro_km: null, costo_centavos: null, titulo: null,
+  notas: null, litros: null, tanque_lleno: null, recordatorio_id: null, creado_ms: 1, ...campos });
+const eventos = [
+  ev('freno', { tipo: 'reparacion', fecha: '2026-08-02', odometro_km: 41000, costo_centavos: 12000, titulo: 'Pastillas de freno' }),
+  ev('aceite', { tipo: 'mantenimiento', fecha: '2026-11-14', odometro_km: 44000, costo_centavos: 5700, titulo: 'Cambio de aceite y Filtro de aceite' }),
+  ev('c1', { tipo: 'combustible', fecha: '2026-11-20', odometro_km: 44200, costo_centavos: 3500, litros: 30.5, tanque_lleno: 1 }),
+  ev('c2', { tipo: 'combustible', fecha: '2026-12-05', odometro_km: 44620, costo_centavos: 3200, litros: 28, tanque_lleno: 1 }),
+  ev('lectura', { odometro_km: 45000 }),
+  ev('c3', { tipo: 'combustible', fecha: '2027-01-03', costo_centavos: 2500, litros: 21.5 }),
+];
+const items = [
+  { id: 'i1', evento_id: 'aceite', descripcion: 'Cambio de aceite', costo_centavos: 4500 },
+  { id: 'i2', evento_id: 'aceite', descripcion: 'Filtro de aceite', costo_centavos: 1200 },
+  { id: 'i3', evento_id: 'freno', descripcion: 'Pastillas de freno', costo_centavos: 12000 },
+];
+const recordatorios = [
+  { id: 'r-aceite', carro_id: 'uno', titulo: 'Cambio de aceite', cada_dias: null, cada_km: 5000, fecha: '2026-11-14', desde_km: 44000, activo: 1, creado_ms: 1 },
+  { id: 'r-placa', carro_id: 'uno', titulo: 'Renovar la placa', cada_dias: null, cada_km: null, fecha: '2027-01-20', desde_km: null, activo: 1, creado_ms: 2 },
+  { id: 'r-llantas', carro_id: 'uno', titulo: 'Revisar el aire de las llantas', cada_dias: 30, cada_km: null, fecha: '2026-12-01', desde_km: null, activo: 1, creado_ms: 3 },
+];
+const respaldo = Buffer.from(zipSync({ 'datos.json': strToU8(JSON.stringify({
+  formato: 'garage-spaceboard-copia', version: 1, esquema: 7, creada: '2027-01-04T04:30:00.000Z',
+  conteos: { carros: 1, registros: eventos.length, items: items.length, avisos: recordatorios.length, viajes: viajes.length, fotos: 0 },
+  tablas: { carros, viajes, eventos, recordatorios, items, fotos: [], mensajes_ia: [], ajustes: [] },
+})) }));
+
+const indice = [];
+(async () => {
+  const browser = await chromium.launch({ channel: process.env.QA_CHROMIUM_CHANNEL || 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: tema, timezoneId: 'UTC', reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2027-01-03T20:00:00Z'));
+  await page.addInitScript(() => { window.__compartido = null; navigator.share = async (d) => { window.__compartido = d.text ?? d.message ?? ''; }; });
+  const b = name => page.getByRole('button', { name, exact: typeof name === 'string' }).filter({ visible: true });
+  // Espera a que no quede ningún «Cargando…» (el primer arranque en frío tarda) y a que la animación se asiente.
+  const esperar = async () => {
+    await page.waitForFunction(() => !document.body.innerText.includes('Cargando'), null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+  };
+  let n = 0;
+  // Captura la vista y, si hay más contenido en un contenedor con scroll, otra desplazada al final.
+  const foto = async (nombre, como) => {
+    await esperar();
+    n += 1;
+    const archivo = `${String(n).padStart(2, '0')}-${nombre}.png`;
+    await page.screenshot({ path: path.join(out, archivo) });
+    indice.push({ archivo, como });
+    const desplazo = await page.evaluate(() => {
+      const caja = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 40 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY))
+        .sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+      if (!caja) return false;
+      caja.scrollTop = caja.scrollHeight;
+      return true;
+    });
+    if (desplazo) {
+      await page.waitForTimeout(500);
+      const abajo = archivo.replace('.png', '-abajo.png');
+      await page.screenshot({ path: path.join(out, abajo) });
+      indice.push({ archivo: abajo, como: `${como} (desplazado hasta el final)` });
+    }
+  };
+  try {
+    // A. Primera vez: sin ningún dato.
+    await page.goto(base);
+    await foto('primera-vez-inicio', 'Abre la app por primera vez, sin datos');
+    await page.goto(base + '/rutas');
+    await foto('primera-vez-rutas', 'Pestaña Rutas sin datos');
+    await page.goto(base + '/recordatorios');
+    await foto('primera-vez-recordatorios', 'Pestaña Recordatorios sin datos');
+    await page.goto(base + '/ia');
+    await foto('primera-vez-ia', 'Pestaña IA');
+    await page.goto(base + '/carro');
+    await foto('agregar-carro-paso1', 'Toca «Agregar carro»: primer paso del alta');
+
+    // B. Garaje con historia (restaurado desde una copia de ejemplo).
+    await page.goto(base);
+    await b(/^Tus datos/).click();
+    const selector = page.waitForEvent('filechooser');
+    await b('Restaurar una copia').click();
+    await (await selector).setFiles({ name: 'recorrido.zip', mimeType: 'application/zip', buffer: respaldo });
+    await b('Reemplazar').click();
+    await page.getByText(/^Listo\. Volviste a la copia del/).first().waitFor();
+    await foto('tus-datos-restaurado', 'Pantalla Tus datos después de restaurar una copia');
+    await page.goto(base);
+    await foto('garaje', 'Mi garaje con un carro y su historia');
+    await b('Registrar').first().click();
+    await foto('registrar-menu', 'Toca «Registrar»: menú de tipos de registro');
+    await page.goto(base + '/evento?carroId=uno&tipo=combustible');
+    await foto('cargar-combustible', 'Elige «Combustible»: formulario con el atajo de la carga anterior');
+    await page.goto(base + '/evento?carroId=uno&tipo=mantenimiento');
+    await b('+ Cambio de aceite').click();
+    await foto('mantenimiento-precio-anterior', 'Elige «Mantenimiento» y toca «+ Cambio de aceite»');
+    await page.goto(base + '/ficha?carroId=uno');
+    await foto('ficha', 'Toca el carro en Mi garaje: la Ficha');
+    await page.getByTestId('compartir-hoja').click();
+    await page.waitForFunction(() => window.__compartido !== null);
+    fs.writeFileSync(path.join(out, 'hoja-de-vida.txt'), await page.evaluate(() => window.__compartido));
+    indice.push({ archivo: 'hoja-de-vida.txt', como: 'Toca «Compartir hoja de vida»: este texto va a WhatsApp' });
+    for (const dato of ['gasto', 'consumo', 'servicio', 'km']) {
+      await page.goto(base + `/panel?carroId=uno&dato=${dato}`);
+      await foto(`detalle-${dato}`, `Toca la tarjeta «${{ gasto: 'Gasto del mes', consumo: 'Consumo', servicio: 'Próximo servicio', km: 'Kilometraje actual' }[dato]}» en Mi garaje`);
+    }
+    await page.goto(base + '/recordatorios');
+    await foto('recordatorios', 'Pestaña Recordatorios con tres avisos');
+    await page.goto(base + '/aviso?carroId=uno');
+    await foto('nuevo-recordatorio', 'Toca «Crear recordatorio»');
+    await page.goto(base + '/rutas');
+    await foto('rutas', 'Pestaña Rutas con dos viajes de la semana');
+    fs.writeFileSync(path.join(out, 'indice.json'), JSON.stringify(indice, null, 2));
+    console.log(`Recorrido ${tema}: ${indice.length} piezas en ${out}`);
+  } catch (error) {
+    await page.screenshot({ path: path.join(out, 'error.png') });
+    fs.writeFileSync(path.join(out, 'indice.json'), JSON.stringify(indice, null, 2));
+    throw error;
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
