@@ -59,8 +59,8 @@ export default function TusDatos() {
       }
       await compartirCopia(ruta);
       const estado = Platform.OS === "web"
-        ? "Descarga solicitada. Revisa Descargas para confirmar que tienes el ZIP."
-        : "Copia preparada. Confirma que el ZIP llegó al destino que elegiste o vuelve a compartirlo.";
+        ? "Descarga solicitada. Revisa Descargas para confirmar que tienes el archivo de la copia."
+        : "Copia preparada. Confirma que el archivo llegó al destino que elegiste o vuelve a compartirlo.";
       ponerMensaje(estado);
       if (fechaPendiente) ponerError("No pudimos anotar la fecha de preparación.");
     } catch {
@@ -77,7 +77,7 @@ export default function TusDatos() {
       if (!origen) return;
       const copia = await prepararCopia(origen, recursosCopia);
       pendiente.current = copia; mostrarVista({ copia, deshacer }); reintentar();
-    } catch (e) { ponerError(e instanceof ErrorCopia ? e.message : "No pudimos abrir el ZIP. Guárdalo en Descargas y vuelve a elegirlo. Tus datos siguen igual."); }
+    } catch (e) { ponerError(e instanceof ErrorCopia ? e.message : "No pudimos abrir ese archivo de copia. Guárdalo en Descargas y vuelve a elegirlo. Tus datos siguen igual."); }
     finally { terminar(); }
   }
   async function restaurar() {
@@ -107,7 +107,7 @@ export default function TusDatos() {
       <Texto style={estilos.nota}>{datos.ultima ? `Última preparación: ${fechaCopia(datos.ultima)}` : "Aún no has preparado una copia"}</Texto>
       {!datos.conteos.carros && <Texto style={estilos.nota}>Agrega un carro y tendrás algo que guardar</Texto>}
       <Texto style={estilos.bajada}>Guárdala fuera del teléfono: en Archivos, iCloud Drive o tu correo.</Texto>
-      {Platform.OS === "web" && <Texto style={estilos.nota}>En este navegador la copia se descarga como un ZIP. Revisa Descargas y guárdala fuera de este equipo.</Texto>}
+      {Platform.OS === "web" && <Texto style={estilos.nota}>En este navegador la copia se descarga como un archivo. Revisa Descargas y guárdala fuera de este equipo.</Texto>}
       <Boton titulo="Restaurar una copia" secundario bloqueado={!!ocupado} alPulsar={() => void elegir()} />
       {!!datos.previa && <>
         <Texto style={estilos.nota}>Conservamos el garaje anterior en este teléfono hasta la próxima restauración.</Texto>

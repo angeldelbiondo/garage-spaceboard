@@ -23,7 +23,7 @@ export function hojaDeVida(carro: Carro, eventos: Evento[], recorridos: { fecha:
     e.odometro !== null ? `${numero.format(e.odometro)} km` : null, e.costo !== null ? dinero(e.costo) : null].filter(Boolean).join(" · "));
   const conMonto = trabajos.filter((e) => e.costo !== null);
   const total = conMonto.length
-    ? `Total anotado: ${dinero(conMonto.reduce((n, e) => n + e.costo!, 0))}${conMonto.length < trabajos.length ? ` (${trabajos.length - conMonto.length} sin monto)` : ""}`
+    ? `Total en servicios y reparaciones: ${dinero(conMonto.reduce((n, e) => n + e.costo!, 0))}${conMonto.length < trabajos.length ? ` (${trabajos.length - conMonto.length} sin monto)` : ""}`
     : null;
   return [
     `Hoja de vida · ${carro.apodo}`, detalle || null, tablero, viajes, "",

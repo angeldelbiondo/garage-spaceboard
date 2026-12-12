@@ -405,7 +405,7 @@ function PasoModelo({ nuevo, pasos, marca, atras, elegir }: {
       pie={propio !== null ? <Boton titulo="Continuar" bloqueado={!propio.trim()} alPulsar={() => elegir(propio.trim(), null)} /> : undefined}>
       {propio === null ? <>
         <Campo etiqueta="Busca el modelo" ayuda="Escribe el nombre o un alias que conozcas." valor={busqueda} cambiar={buscar} maximo={40} />
-        {!busqueda.trim() && total > lista.length && <Texto style={estilos.nota}>Escribe para buscar entre los {total} modelos de {marca}.</Texto>}
+        {!busqueda.trim() && total > lista.length && <Texto style={estilos.nota}>Estos son los más comunes. Si no ves el tuyo, escribe su nombre arriba.</Texto>}
         {busqueda.trim() && !lista.length && <Texto style={estilos.nota}>No lo encontramos en la lista.</Texto>}
         <View>{lista.map((modelo) => <Fila key={modelo.nombre} titulo={modelo.nombre}
           detalle={modelo.alias.length ? `También: ${modelo.alias.slice(0, 2).join(", ")}` : undefined}

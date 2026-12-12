@@ -28,7 +28,7 @@ test("la hoja de vida lista servicios y reparaciones con km estimado, lo próxim
     "Servicios y reparaciones (2):",
     "- 14 nov 2026 · Cambio de aceite, Filtro · 44,000 km · $57.00",
     "- 2 jun 2026 · Pastillas de freno",
-    "Total anotado: $57.00 (1 sin monto)",
+    "Total en servicios y reparaciones: $57.00 (1 sin monto)",
     "",
     "Generada el 4 ene 2027 con los datos que anotó su dueño en Garage Spaceboard. No es una inspección.",
   ].join("\n"));

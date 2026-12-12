@@ -134,7 +134,7 @@ export default function Ficha() {
         <FilaFicha titulo={consumo ? consumo.etiqueta === "medido" ? "Consumo medido" : "Consumo estimado" : "Consumo"}
           valor={consumo ? litrosPorCien(consumo.valor) : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"}
           abrir={() => router.push({ pathname: "/panel", params: { carroId, dato: "consumo" } })} />
-        {!!especificacion && <FilaFicha titulo="Fuente de los datos" valor="Wikipedia" enlace abrir={() => { void Linking.openURL(`${especificacion.url}?oldid=${especificacion.revid}`).catch(() => ponerError("No pudimos abrir la fuente. Vuelve a intentar cuando tengas conexión.")); }} />}
+        {!!especificacion && <FilaFicha titulo="Fuente de las especificaciones" valor="Wikipedia" enlace abrir={() => { void Linking.openURL(`${especificacion.url}?oldid=${especificacion.revid}`).catch(() => ponerError("No pudimos abrir la fuente. Vuelve a intentar cuando tengas conexión.")); }} />}
         <Texto accessibilityRole="header" style={ficha.titulo}>Últimos registros</Texto>
         {eventos.length ? eventos.slice(0, 3).map((evento) => <EventoFila key={evento.id} evento={evento} sobrio />)
           : <FilaFicha titulo="Sin registros" valor="Anotar km" abrir={() => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } })} />}
