@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
+import type { Carro, Evento } from "../src/datos/bitacora.ts";
 import { hojaDeVida } from "../src/datos/hoja-de-vida.ts";
 
 const hoy = "2027-01-04";
@@ -16,15 +16,14 @@ const eventos = [
   evento("freno", { tipo: "reparacion", fecha: "2026-06-02", titulo: "Pastillas de freno" }),
   evento("carga", { tipo: "combustible", fecha: "2026-12-20", costo: 2500, litros: 20 }),
 ];
-const avisos: Aviso[] = [{ id: "a", carroId: "ficticio", titulo: "Cambio de aceite", cadaDias: null, cadaKm: 5000, fecha: "2026-11-14", desdeKm: 44000 }];
 const recorridos = [{ fecha: "2026-12-31", metros: 24000 }, { fecha: "2027-01-02", metros: 6000 }];
 
 test("la hoja de vida lista servicios y reparaciones con km estimado, lo próximo y una aclaración honesta", () => {
-  assert.equal(hojaDeVida(carro, eventos, avisos, recorridos, hoy), [
+  assert.equal(hojaDeVida(carro, eventos, recorridos, hoy), [
     "Hoja de vida · Mi carro",
     "Toyota Corolla · 2019 · 1.8 L",
-    "Kilometraje: ≈ 45,030 km (estimado: última lectura 45,000 km el 25 dic 2026 más 2 viajes registrados en la app)",
-    "Próximo: Cambio de aceite a los 49,000 km · faltan ≈ 3,970 km (estimado)",
+    "Kilometraje del tablero: 45,000 km (25 dic 2026)",
+    "Desde entonces, unos 30 km más en 2 viajes registrados en la app.",
     "",
     "Servicios y reparaciones (2):",
     "- 14 nov 2026 · Cambio de aceite, Filtro · 44,000 km · $57.00",
@@ -37,7 +36,7 @@ test("la hoja de vida lista servicios y reparaciones con km estimado, lo próxim
 
 test("un carro sin registros dice qué falta en vez de mostrar ceros", () => {
   const vacio = { ...carro, marca: null, modelo: null, anio: null, motor: null };
-  assert.equal(hojaDeVida(vacio, [], [], [], hoy), [
+  assert.equal(hojaDeVida(vacio, [], [], hoy), [
     "Hoja de vida · Mi carro",
     "Sin lectura de kilometraje",
     "",

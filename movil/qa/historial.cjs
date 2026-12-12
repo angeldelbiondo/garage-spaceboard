@@ -57,10 +57,10 @@ const respaldo = Buffer.from(zipSync({ 'datos.json': strToU8(JSON.stringify({
     // T5: al anotar el mismo trabajo, aparece lo que pagó la última vez.
     await page.goto(base + '/evento?carroId=uno&tipo=mantenimiento');
     await b('+ Cambio de aceite').click();
-    await ver('La última vez pagaste $57.00 el 14 nov 2026');
+    await ver('Por este trabajo pagaste $57.00 el 14 nov 2026');
     await page.screenshot({ path: path.join(out, '01-precio-anterior.png') });
     await b('+ Filtro de aire').click();
-    assert.equal(await page.getByText(/La última vez pagaste/).count(), 1, 'un trabajo sin historial no muestra precio anterior');
+    assert.equal(await page.getByText(/Por este trabajo pagaste/).count(), 1, 'un trabajo sin historial no muestra precio anterior');
 
     // T6: la hoja de vida sale completa por el menú de compartir.
     await page.goto(base + '/ficha?carroId=uno');
@@ -70,8 +70,8 @@ const respaldo = Buffer.from(zipSync({ 'datos.json': strToU8(JSON.stringify({
     await page.waitForFunction(() => window.__compartido !== null);
     const hoja = await page.evaluate(() => window.__compartido);
     fs.writeFileSync(path.join(out, 'hoja-de-vida.txt'), hoja);
-    for (const linea of ['Hoja de vida · Corolla QA', 'Toyota Corolla · 2019 · 1.8 L', 'Kilometraje: ≈ 45,030 km',
-      'Próximo: Cambio de aceite a los 45,000 km · ya toca según el kilometraje estimado', '- 14 nov 2026 · Cambio de aceite · 44,000 km · $57.00',
+    for (const linea of ['Hoja de vida · Corolla QA', 'Toyota Corolla · 2019 · 1.8 L', 'Kilometraje del tablero: 45,000 km (25 dic 2026)',
+      'Desde entonces, unos 30 km más en 2 viajes registrados en la app.', '- 14 nov 2026 · Cambio de aceite · 44,000 km · $57.00',
       'Generada el 4 ene 2027 con los datos que anotó su dueño en Garage Spaceboard. No es una inspección.']) assert.ok(hoja.includes(linea), `falta «${linea}» en:\n${hoja}`);
 
     // T4: Recordatorios usa el mismo km estimado.

@@ -82,7 +82,7 @@ function Historial({ carro }: { carro: Carro }) {
     {!carro.carroceria && !carro.foto && !fotoModelo(carro.marca, carro.modelo) && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
-        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)} km` : "—"} detalle={odometro?.estimado ? `Estimado con ${odometro.viajes} ${odometro.viajes === 1 ? "viaje" : "viajes"}` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
+        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)} km` : "—"} detalle={odometro?.estimado && odometro.lectura ? `Tablero ${numero.format(odometro.lectura.km)} + ${numero.format(odometro.extraKm)} km de viajes` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />
         <Dato universo="recordatorios" titulo="Próximo servicio" valor={servicio ? servicio.estado ?? (plazo || "—") : "—"}
           detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
         <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}

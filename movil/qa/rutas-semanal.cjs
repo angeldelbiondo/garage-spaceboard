@@ -95,7 +95,7 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     await b('Reemplazar').click();
     await ver(/^Listo\. Volviste a la copia del/);
     await page.goto(base);
-    await ver('Estimado con 2 viajes');
+    await ver('Tablero 45,000 + 30 km de viajes');
     await ver('≈ 45,030 km');
     await b(/^Kilometraje actual/).click();
     await ver('≈ 45,030 km');

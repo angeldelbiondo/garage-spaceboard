@@ -139,7 +139,7 @@ export default function Ficha() {
         {eventos.length ? eventos.slice(0, 3).map((evento) => <EventoFila key={evento.id} evento={evento} sobrio />)
           : <FilaFicha titulo="Sin registros" valor="Anotar km" abrir={() => router.push({ pathname: "/evento", params: { carroId, tipo: "odometro" } })} />}
         <FilaFicha testID="compartir-hoja" titulo="Compartir hoja de vida" detalle="Para tu mecánico o un comprador"
-          abrir={() => { void Share.share({ message: hojaDeVida(carro, eventos, avisos, recorridosDe(viajes)) }).catch(() => ponerError("No pudimos abrir el menú de compartir. Vuelve a intentar.")); }} />
+          abrir={() => { void Share.share({ message: hojaDeVida(carro, eventos, recorridosDe(viajes)) }).catch(() => ponerError("No pudimos abrir el menú de compartir. Vuelve a intentar.")); }} />
         <View style={local.fotosTitulo}><Texto accessibilityRole="header" style={ficha.titulo}>Fotos</Texto>
           {!carro.foto && referencia && <Pressable accessibilityRole="button" accessibilityLabel="Créditos de la foto" style={ficha.control}
             onPress={() => router.push({ pathname: "/acerca-datos", params: { foto: referencia.archivo } })}><IconoFicha nombre="info.circle" respaldo={Info} size={20} /></Pressable>}
