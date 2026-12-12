@@ -325,19 +325,19 @@ export async function avisosVisibles(db: SQLiteDatabase, carroId: string, hoy = 
 /** Nombre de trabajo comparable: sin espacios de más y en minúsculas («  Cambio  de ACEITE » = «cambio de aceite»). */
 export const claveTrabajo = (descripcion: string) => descripcion.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
 
-export type PrecioAnterior = { costo: number; fecha: string };
+export type PrecioAnterior = { costo: number; fecha: string; total: number | null };
 
 /** Último costo anotado de cada trabajo o pieza en este carro, por `claveTrabajo`. Excluye el evento que se está editando. */
 export async function preciosAnteriores(db: SQLiteDatabase, carroId: string, excluirEventoId: string | null = null) {
-  const filas = await db.getAllAsync<{ descripcion: string; costo: number; fecha: string }>(
-    `SELECT i.descripcion, i.costo_centavos AS costo, e.fecha FROM items i JOIN eventos e ON e.id = i.evento_id
+  const filas = await db.getAllAsync<{ descripcion: string; costo: number; fecha: string; total: number | null }>(
+    `SELECT i.descripcion, i.costo_centavos AS costo, e.fecha, COALESCE(e.costo_centavos, (SELECT SUM(x.costo_centavos) FROM items x WHERE x.evento_id = e.id)) AS total FROM items i JOIN eventos e ON e.id = i.evento_id
      WHERE e.carro_id = ? AND i.costo_centavos IS NOT NULL AND e.id IS NOT ?
      ORDER BY e.fecha DESC, e.creado_ms DESC, i.rowid DESC`, carroId, excluirEventoId
   );
   const precios = new Map<string, PrecioAnterior>();
-  for (const { descripcion, costo, fecha } of filas) {
+  for (const { descripcion, costo, fecha, total } of filas) {
     const clave = claveTrabajo(descripcion);
-    if (clave && !precios.has(clave)) precios.set(clave, { costo, fecha });
+    if (clave && !precios.has(clave)) precios.set(clave, { costo, fecha, total });
   }
   return precios;
 }

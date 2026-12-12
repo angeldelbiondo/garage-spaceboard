@@ -9,6 +9,7 @@ import { estilosFicha } from "../../banner-carro";
 import { CarroIlustrado } from "../../carro-ilustrado";
 import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
 import { litrosPorCien } from "../../datos/consumo";
+import { fotoModelo } from "../../datos/foto-modelo";
 import { consumoDelCarro, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento, textoServicio } from "../../datos/panel";
 import { leerViajesDelCarro } from "../../rutas/datos";
 import { recorridosDe } from "../../rutas/semanal";
@@ -78,7 +79,7 @@ function Historial({ carro }: { carro: Carro }) {
       <EscenaCarro carro={carro} />
 
     </View>
-    {!carro.carroceria && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
+    {!carro.carroceria && !carro.foto && !fotoModelo(carro.marca, carro.modelo) && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
         <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)} km` : "—"} detalle={odometro?.estimado ? `Estimado con ${odometro.viajes} ${odometro.viajes === 1 ? "viaje" : "viajes"}` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={24} />} />

@@ -160,9 +160,20 @@ test("preciosAnteriores da el último costo de cada trabajo del mismo carro, sin
     await guardarEvento(db, { ...servicio, id: "ajeno", carroId: "B", fecha: "2026-12-01", odometro: 30000, fotos: [],
       items: [{ descripcion: "Cambio de aceite", costo: 9900 }] });
     const precios = await preciosAnteriores(db, "A");
-    assert.deepEqual(precios.get(claveTrabajo("Cambio de aceite")), { costo: 5700, fecha: "2026-11-14" });
+    assert.deepEqual(precios.get(claveTrabajo("Cambio de aceite")), { costo: 5700, fecha: "2026-11-14", total: 5700 });
     assert.equal(precios.has(claveTrabajo("Filtro")), false);
     const editando = await preciosAnteriores(db, "A", "nuevo");
-    assert.deepEqual(editando.get("cambio de aceite"), { costo: 4500, fecha: "2026-05-10" });
+    assert.deepEqual(editando.get("cambio de aceite"), { costo: 4500, fecha: "2026-05-10", total: 4500 });
+  } finally { sqlite.close(); }
+});
+
+test("preciosAnteriores trae el total del servicio para dar contexto al precio de un trabajo", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    await guardarEvento(db, { ...servicio, id: "completo", fecha: "2026-12-20", odometro: 26000, costo: 6000, fotos: [],
+      items: [{ descripcion: "Cambio de aceite", costo: 4500 }, { descripcion: "Filtro de aceite", costo: 1200 }] });
+    assert.deepEqual((await preciosAnteriores(db, "A")).get("cambio de aceite"), { costo: 4500, fecha: "2026-12-20", total: 6000 });
   } finally { sqlite.close(); }
 });
