@@ -134,6 +134,16 @@ export function consumoDelCarro(eventos: Evento[], carro: Carro, hoy = hoyLocal(
   return referencia ? { valor: 100 / referencia.litrosCienKm, etiqueta: "estimado" as const, referencia } : null;
 }
 
+/** Combustible por km: precio por litro de la última carga con monto y litros ÷ km por litro del carro (medido o de referencia). En centavos. */
+export function costoPorKm(eventos: Evento[], carro: Carro, hoy = hoyLocal(), catalogo?: readonly ReferenciaConsumo[]) {
+  const consumo = consumoDelCarro(eventos, carro, hoy, catalogo);
+  const carga = eventos.filter((e) => e.carroId === carro.id && e.tipo === "combustible" && e.fecha <= hoy
+    && e.costo !== null && e.litros !== null && e.litros > 0).sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+  if (!consumo || !carga) return null;
+  const precioLitro = carga.costo! / carga.litros!;
+  return { centavosKm: precioLitro / consumo.valor, precioLitro, fecha: carga.fecha, etiqueta: consumo.etiqueta };
+}
+
 export function grupoFecha(fecha: string, hoy = hoyLocal()) {
   const dia = new Date(`${hoy}T00:00:00Z`).getUTCDay();
   const lunes = sumarDias(hoy, -(dia === 0 ? 6 : dia - 1));

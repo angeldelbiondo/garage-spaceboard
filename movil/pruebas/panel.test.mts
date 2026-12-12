@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consumoDelCarro, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, textoServicio } from "../src/datos/panel.ts";
+import { consumoDelCarro, costoPorKm, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, textoServicio } from "../src/datos/panel.ts";
 import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
 import { identidadConsumo, kilometrosPorLitro, litrosPorCien, versionesDe } from "../src/datos/consumo.ts";
 import { referenciasConsumo, type ReferenciaConsumo } from "../src/datos/consumo-referencias.ts";
@@ -161,4 +161,12 @@ test("textoServicio marca como estimado solo lo que depende del km de viajes", (
   assert.deepEqual(textoServicio(porFecha, true), { plazo: "≈ 0 km (estimado) o 0 días", estado: "Ya toca" });
   const ambos = proximoVencimiento([aviso], [evento("km", { odometro: 12500 })], hoy)!;
   assert.equal(textoServicio(ambos, false).plazo, "2,500 km o 16 días");
+});
+
+test("costoPorKm usa el consumo y el precio por litro de la última carga con litros", () => {
+  const carga = (id: string, fecha: string, odometro: number, costo: number) => evento(id, { tipo: "combustible", fecha, odometro, litros: 30, lleno: 1, costo });
+  const eventos = [carga("l1", "2026-11-01", 10000, 3000), carga("l2", "2026-11-10", 10450, 3600)];
+  assert.deepEqual(costoPorKm(eventos, carro, hoy), { centavosKm: 8, precioLitro: 120, fecha: "2026-11-10", etiqueta: "medido" });
+  assert.equal(costoPorKm([], carro, hoy), null);
+  assert.equal(costoPorKm(eventos, { ...carro, combustible: "electrico" }, hoy), null);
 });

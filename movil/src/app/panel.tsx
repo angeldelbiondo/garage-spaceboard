@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { Linking, View } from "react-native";
 import { dinero, fechaLegible, leerAvisos, leerEventos, tiposEvento, type TipoEvento } from "../datos/bitacora";
 import { kilometrosPorLitro, litrosPorCien, referenciaDe } from "../datos/consumo";
-import { consumoDelCarro, gastoDelMes, kmEstimado, proximoVencimiento } from "../datos/panel";
+import { consumoDelCarro, costoPorKm, gastoDelMes, kmEstimado, proximoVencimiento } from "../datos/panel";
 import { leerViajesDelCarro } from "../rutas/datos";
 import { recorridosDe } from "../rutas/semanal";
 import { useGaraje } from "../garaje-contexto";
@@ -34,6 +34,7 @@ export default function DetallePanel() {
   const aprox = odometro?.estimado ? "≈ " : "";
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
   const consumo = datos && carro ? consumoDelCarro(datos.eventos, carro) : null;
+  const costoKm = datos && carro ? costoPorKm(datos.eventos, carro) : null;
   const referencia = carro ? referenciaDe(carro) : null;
   const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos, undefined, km) : null;
   return <Pantalla completa pie={<Boton titulo="Volver al garaje" secundario alPulsar={() => router.dismissTo("/")} />}>
@@ -71,6 +72,8 @@ export default function DetallePanel() {
         {dato === "consumo" && <>
           <Texto style={estilos.titulo}>{consumo ? litrosPorCien(consumo.valor) : carro.combustible === "electrico" ? "Tu carro es eléctrico" : "Todavía no hay un dato de consumo"}</Texto>
           {consumo && <Texto style={estilos.subtitulo}>{kilometrosPorLitro(consumo.valor)} · {consumo.etiqueta === "medido" ? "Medido en tus cargas" : "Estimado de la versión"}</Texto>}
+          {costoKm && <Texto style={estilos.subtitulo}>{`Cada km te cuesta ≈ $${(costoKm.centavosKm / 100).toFixed(2)} en combustible`}</Texto>}
+          {costoKm && <Texto style={estilos.bajada}>{`Con el precio de tu carga del ${fechaLegible(costoKm.fecha)}: $${(costoKm.precioLitro / 100).toFixed(2)} por litro.`}</Texto>}
           {carro.combustible === "electrico" ? <Texto style={estilos.bajada}>El consumo de un carro eléctrico se expresa en energía, por ejemplo en kWh/100 km.</Texto> : <>
             {consumo?.etiqueta === "medido" && <Texto style={estilos.bajada}>Último tramo medido de lleno a lleno, del {fechaLegible(consumo.desde)} al {fechaLegible(consumo.hasta)}. Incluye los litros de las cargas parciales entre los dos llenos.</Texto>}
             {carro.combustible === "hibrido" && <Texto style={estilos.nota}>Estas cifras corresponden al combustible líquido. Si tu híbrido se enchufa, la medición incluye la distancia recorrida con electricidad, pero no la energía de las recargas.</Texto>}

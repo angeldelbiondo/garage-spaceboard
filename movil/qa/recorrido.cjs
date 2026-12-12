@@ -106,6 +106,8 @@ const indice = [];
     await foto('tus-datos-restaurado', 'Pantalla Tus datos después de restaurar una copia');
     await page.goto(base);
     await foto('garaje', 'Mi garaje con un carro y su historia');
+    await page.getByTestId('panel-garaje').screenshot({ path: path.join(out, '07b-garaje-tarjetas.png') });
+    indice.push({ archivo: '07b-garaje-tarjetas.png', como: 'Mi garaje: las cuatro tarjetas (km, servicio, gasto, consumo) completas' });
     await b('Registrar').first().click();
     await foto('registrar-menu', 'Toca «Registrar»: menú de tipos de registro');
     await page.goto(base + '/evento?carroId=uno&tipo=combustible');

@@ -10,7 +10,7 @@ import { CarroIlustrado } from "../../carro-ilustrado";
 import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
 import { litrosPorCien } from "../../datos/consumo";
 import { fotoModelo } from "../../datos/foto-modelo";
-import { consumoDelCarro, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento, textoServicio } from "../../datos/panel";
+import { consumoDelCarro, costoPorKm, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento, textoServicio } from "../../datos/panel";
 import { leerViajesDelCarro } from "../../rutas/datos";
 import { recorridosDe } from "../../rutas/semanal";
 import { nombreSugerido } from "../../datos/vehiculos";
@@ -62,6 +62,7 @@ function Historial({ carro }: { carro: Carro }) {
   const aprox = odometro?.estimado ? "≈ " : "";
   const gasto = datos ? gastoDelMes(datos.eventos) : null;
   const consumo = datos ? consumoDelCarro(datos.eventos, carro) : null;
+  const costoKm = datos ? costoPorKm(datos.eventos, carro) : null;
   const proximo = datos ? proximoVencimiento(datos.avisos, datos.eventos, undefined, km) : null;
   const servicio = proximo ? textoServicio(proximo, Boolean(odometro?.estimado)) : null;
   const plazo = servicio?.plazo ?? "";
@@ -88,7 +89,7 @@ function Historial({ carro }: { carro: Carro }) {
         <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
           detalle={gasto?.centavos == null ? "Anota un gasto" : gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={24} />} />
         <Dato universo="rutas" titulo="Consumo" valor={consumo ? litrosPorCien(consumo.valor) : "—"}
-          detalle={consumo?.etiqueta === "medido" ? "Medido en tus cargas" : consumo ? "Estimado de la versión" : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={24} />} />
+          detalle={costoKm ? `≈ $${(costoKm.centavosKm / 100).toFixed(2)} por km · ${costoKm.etiqueta === "medido" ? "medido" : "estimado"}` : consumo?.etiqueta === "medido" ? "Medido en tus cargas" : consumo ? "Estimado de la versión" : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={24} />} />
       </View>
       <View testID="te-toca" style={local.siguiente}>
         <View style={local.fila}><Bell color={tonos.universos.recordatorios.tinta} size={24} /><Texto accessibilityRole="header" style={estilos.subtitulo}>Te toca…</Texto></View>
