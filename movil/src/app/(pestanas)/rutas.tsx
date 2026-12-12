@@ -3,10 +3,11 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, View } from "react-native";
+import { combustibleDelViaje } from "../../rutas/combustible";
 import { leerViajes, type Viaje } from "../../rutas/datos";
 import { duracion, numero, TotalesSemanal } from "../../rutas/resumen";
-import { correspondeAlCarro, fechaDeViaje, fechaPanama, lunesDe, type FiltroCarro } from "../../rutas/semanal";
-import { fechaLegible, sumarDias } from "../../datos/bitacora";
+import { correspondeAlCarro, fechaDeViaje, fechaPanama, lunesDe, type EstimacionActual, type FiltroCarro } from "../../rutas/semanal";
+import { fechaLegible, hoyLocal, leerEventos, sumarDias } from "../../datos/bitacora";
 import { useGaraje } from "../../garaje-contexto";
 import { Opcion, Opcionales, Opciones } from "../../garaje-ui";
 import { Universo, Boton, Pantalla, Texto, crearEstilos, estilos, tonos } from "../../visual";
@@ -22,6 +23,7 @@ export default function Rutas() {
   const [semanaElegida, elegirSemana] = useState<string>();
   const [todo, mostrarTodo] = useState(false);
   const [hoy, guardarHoy] = useState(() => fechaPanama(Date.now()));
+  const [actual, guardarActual] = useState<ReadonlyMap<string, EstimacionActual>>(new Map());
 
   useFocusEffect(useCallback(() => {
     let visible = true;
@@ -35,8 +37,11 @@ export default function Rutas() {
       },
       () => { if (visible) cambiarLectura("error"); }
     );
+    // Lo que cada carro ya tiene hoy, para no pedir un dato que ya existe.
+    Promise.all(carros.map(async (carro) => [carro.id, combustibleDelViaje(carro, await leerEventos(db, carro.id), hoyLocal())] as const))
+      .then((pares) => { if (visible) guardarActual(new Map(pares)); }, () => {});
     return () => { visible = false; };
-  }, [db, intento]));
+  }, [db, intento, carros]));
 
   const fechados = useMemo(() => viajes.map(viaje => ({ viaje, fecha: fechaDeViaje(viaje) }))
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.viaje.inicioMs - a.viaje.inicioMs), [viajes]);
@@ -86,7 +91,8 @@ export default function Rutas() {
                 cambiar={() => elegirCarro(null)} />}
             </Opciones>
           </Opcionales>}
-          {dias.length ? <TotalesSemanal viajes={dias.map(({ viaje }) => viaje)} /> : <>
+          {dias.length ? <TotalesSemanal viajes={dias.map(({ viaje }) => viaje)}
+            actual={actual} anotarCarga={(id) => router.push({ pathname: "/evento", params: { carroId: id, tipo: "combustible" } })} /> : <>
             <Texto style={estilos.nota}>{viajes.length ? "No hay viajes guardados para esta semana y selección."
               : "Registra un viaje para ver aquí la distancia, el tiempo y el combustible que puedas estimar."}</Texto>
             {ultimaSemana && ultimaSemana !== lunes && <Boton titulo="Ir a la última semana con viajes" secundario

@@ -146,6 +146,15 @@ const indice = [];
     await foto('nuevo-recordatorio', 'Toca «Crear recordatorio»');
     await page.goto(base + '/rutas');
     await foto('rutas', 'Pestaña Rutas con dos viajes de la semana');
+    // Los viajes del fixture se guardaron sin consumo: la cifra explica por qué y ofrece el siguiente paso.
+    assert.equal(await page.getByText('Sin dato', { exact: true }).count(), 0, 'ya no queda «Sin dato» sin explicación');
+    // El carro ya midió su consumo con dos llenos: se explica el pasado y no se pide nada.
+    assert.match(await page.getByTestId('motivo-sin-dato').innerText(), /Ya lo tiene: tus próximos viajes se estiman solos/);
+    assert.equal(await b('Anotar una carga').count(), 0, 'no se pide un dato que el carro ya tiene');
+    await page.getByTestId('Litros estimados').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(out, '20b-rutas-motivo.png') });
+    indice.push({ archivo: '20b-rutas-motivo.png', como: 'Rutas: las cifras sin estimar explican por qué y ofrecen «Anotar una carga»' });
     fs.writeFileSync(path.join(out, 'indice.json'), JSON.stringify(indice, null, 2));
     console.log(`Recorrido ${tema}: ${indice.length} piezas en ${out}`);
   } catch (error) {

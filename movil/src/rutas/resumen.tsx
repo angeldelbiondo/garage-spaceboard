@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { dinero, fechaLegible } from "../datos/bitacora";
 import { kilometrosPorLitro, litrosPorCien } from "../datos/consumo";
-import { crearEstilos, Texto, estilos, tonos } from "../visual";
+import { Boton, crearEstilos, Texto, estilos, tonos } from "../visual";
 import { estimarCombustible } from "./medicion";
 import type { Viaje } from "./datos";
-import { resumenSemanal, type CoberturaSemanal } from "./semanal";
+import { motivoSinDato, resumenSemanal, type CoberturaSemanal, type EstimacionActual } from "./semanal";
 
 export const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 2 });
 
@@ -41,8 +41,11 @@ function Metrica({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   );
 }
 
-export function TotalesSemanal({ viajes }: { viajes: Viaje[] }) {
+export function TotalesSemanal({ viajes, anotarCarga, actual }: {
+  viajes: Viaje[]; anotarCarga?: (carroId: string) => void; actual?: ReadonlyMap<string, EstimacionActual>;
+}) {
   const semana = resumenSemanal(viajes);
+  const motivo = motivoSinDato(viajes, "litros", actual) ?? motivoSinDato(viajes, "costo", actual);
   const metricas = [
     { etiqueta: "Distancia registrada", datos: semana.metros, formato: (n: number) => `${numero.format(n / 1000)} km` },
     { etiqueta: "Tiempo registrado", datos: semana.tiempo, formato: (n: number) => duracion(n) },
@@ -59,10 +62,14 @@ export function TotalesSemanal({ viajes }: { viajes: Viaje[] }) {
     <View style={local.lecturas}>
       {metricas.map(({ etiqueta, datos, formato }) => <View key={etiqueta} style={local.semanal} testID={etiqueta}>
         <Texto style={estilos.nota}>{etiqueta}</Texto>
-        <Texto style={local.cifra}>{datos.suma === null ? "Sin dato" : formato(datos.suma)}</Texto>
+        <Texto style={datos.suma === null ? [local.cifra, local.sinCifra] : local.cifra}>{datos.suma === null ? "Sin estimar" : formato(datos.suma)}</Texto>
         <Texto style={estilos.nota}>{cobertura(datos)}</Texto>
       </View>)}
     </View>
+    {motivo && <View style={local.motivo} testID="motivo-sin-dato">
+      <Texto style={estilos.nota}>{motivo.texto}</Texto>
+      {motivo.carroId && anotarCarga && <Boton titulo="Anotar una carga" secundario compacto alPulsar={() => anotarCarga(motivo.carroId!)} />}
+    </View>}
     <Texto style={estilos.nota}>El combustible se estima con los datos guardados en cada viaje asociado. Los registros parciales solo aportan lo registrado.</Texto>
     {viajes.some(viaje => viaje.contexto?.combustible === "electrico") && <Texto style={estilos.nota}>
       Los viajes eléctricos aportan sus km y tiempo disponibles. La recarga queda fuera del cálculo.
@@ -124,7 +131,9 @@ const local = crearEstilos(() => ({
   lecturas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   metrica: { flexGrow: 1, flexBasis: 87, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 16, backgroundColor: tonos.suave },
   semanal: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 3, borderRadius: 16, backgroundColor: tonos.suave },
+  motivo: { gap: 8 },
   cifra: { fontSize: 22, fontWeight: "900", fontVariant: ["tabular-nums"] },
+  sinCifra: { fontSize: 17, fontWeight: "700", color: tonos.secundario },
   enlace: { textDecorationLine: "underline", paddingVertical: 10 },
   costo: { backgroundColor: tonos.suave, borderColor: tonos.suave },
 }));

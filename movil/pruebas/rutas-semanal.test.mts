@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { correspondeAlCarro, fechaDeViaje, fechaPanama, lunesDe, resumenSemanal } from "../src/rutas/semanal.ts";
+import { correspondeAlCarro, fechaDeViaje, fechaPanama, lunesDe, motivoSinDato, resumenSemanal } from "../src/rutas/semanal.ts";
 import { sumarDias } from "../src/datos/bitacora.ts";
 import type { Viaje } from "../src/rutas/datos.ts";
 
@@ -47,4 +47,29 @@ test("suma solo métricas disponibles, con parciales y céntimos del cálculo in
   assert.deepEqual(resumenSemanal([libre, antiguo, electrico]).costo, { suma: null, viajes: 0, parciales: 0 });
   const corto: Viaje = { ...viaje, metros: 4, kmLitro: 1 };
   assert.deepEqual(resumenSemanal([corto, corto]).costo, { suma: 0, viajes: 2, parciales: 0 });
+});
+
+test("Sin dato explica la causa y sugiere el carro a completar", () => {
+  assert.equal(motivoSinDato([viaje], "litros"), null);
+  assert.equal(motivoSinDato([viaje], "costo"), null);
+  assert.equal(motivoSinDato([], "litros"), null);
+  const sinCarro = motivoSinDato([{ ...viaje, contexto: null, kmLitro: null, precioLitro: null }], "litros");
+  assert.equal(sinCarro?.carroId, null);
+  assert.match(sinCarro!.texto, /no tienen un carro asociado/);
+  const sinConsumo = { ...viaje, kmLitro: null, precioLitro: null, contexto: { ...contexto!, consumo: null, carga: null } };
+  const litros = motivoSinDato([sinConsumo], "litros");
+  assert.equal(litros?.carroId, "A");
+  assert.match(litros!.texto, /próximos viajes/);
+  assert.match(motivoSinDato([sinConsumo], "costo")!.texto, /consumo conocido/);
+  const sinPrecio = { ...viaje, precioLitro: null, contexto: { ...contexto!, carga: null } };
+  assert.equal(motivoSinDato([sinPrecio], "litros"), null);
+  assert.match(motivoSinDato([sinPrecio], "costo")!.texto, /precio del litro/);
+  const electrico = { ...viaje, kmLitro: null, precioLitro: null, contexto: { ...contexto!, combustible: "electrico" as const, consumo: null, carga: null } };
+  assert.equal(motivoSinDato([electrico], "litros"), null);
+  const yaMedido = new Map([["A", { kmLitro: 14, precioLitro: 1.1 }]]);
+  const conDato = motivoSinDato([sinConsumo], "litros", yaMedido);
+  assert.equal(conDato?.carroId, null, "si el carro ya tiene consumo, no se pide nada");
+  assert.match(conDato!.texto, /Ya lo tiene/);
+  assert.match(motivoSinDato([sinPrecio], "costo", yaMedido)!.texto, /Ya lo tienes/);
+  assert.equal(motivoSinDato([sinConsumo], "litros", new Map([["A", { kmLitro: null, precioLitro: null }]]))?.carroId, "A");
 });
