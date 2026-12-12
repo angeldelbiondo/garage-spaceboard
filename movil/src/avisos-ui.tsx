@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { AppState, View } from "react-native";
 import { abrirAjustes, estadoAvisos, notificacionesDelGaraje, ocultarTarjeta, pedirAvisos, sincronizarAvisos, tarjetaOculta,
   type EstadoAvisos } from "./avisos-telefono";
-import { anticipoKm, type Notificacion } from "./datos/notificaciones";
+import { fechaLegible, hoyLocal } from "./datos/bitacora";
+import { anticipoKm, planDeAvisos, type Notificacion } from "./datos/notificaciones";
 import { Boton, Texto, crearEstilos, estilos, tonos } from "./visual";
 
 const numero = new Intl.NumberFormat("es-PA");
@@ -62,7 +63,7 @@ export function TarjetaAvisos() {
       <View style={local.burbuja} accessible accessibilityLabel={`Ejemplo de aviso: ${vista.titulo}. ${vista.cuerpo}`}>
         <View style={local.fila}>
           <Bell color={tonos.universos.recordatorios.tinta} size={14} />
-          <Texto style={local.app}>Garage Spaceboard · 9:00 a. m.</Texto>
+          <Texto style={local.app}>Garage Spaceboard · {fechaLegible(hoyLocal(planDeAvisos([vista], new Set(), new Date())[0].cuando))}, 9:00 a. m.</Texto>
         </View>
         <Texto style={local.titulo}>{vista.titulo}</Texto>
         <Texto>{vista.cuerpo}</Texto>

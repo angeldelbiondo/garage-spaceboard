@@ -215,7 +215,8 @@ export function Editor({ titulo, subtitulo, universo, destino = "/", guardar, bo
           <Boton titulo={pregunta === "salir" ? "Salir sin guardar" : "Confirmar eliminación"} bloqueado={ocupado}
             alPulsar={() => { if (pregunta === "salir") autorizarSalida(true); else if (borrar) void ejecutar(borrar); }} />
         </> : <>
-          <Boton titulo={ocupado ? "Guardando…" : "Guardar"} bloqueado={ocupado} alPulsar={() => void ejecutar(guardar)} />
+          {/* Con el atajo a la vista, su botón es la acción principal: Guardar pasa a secundario (una acción principal por paso). */}
+          <Boton titulo={ocupado ? "Guardando…" : "Guardar"} secundario={Boolean(atajo)} bloqueado={ocupado} alPulsar={() => void ejecutar(guardar)} />
           <Boton titulo="Volver" secundario bloqueado={ocupado} alPulsar={() => router.dismissTo(destino)} />
           {borrar && <Boton titulo="Eliminar" secundario bloqueado={ocupado} alPulsar={() => preguntar("borrar")} />}
         </>}

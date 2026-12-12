@@ -112,13 +112,13 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     await capturar('01-semana');
 
     await filtrar(/^(✓ )?Sin carro confirmado$/);
-    await metrica('Costo estimado', 'Sin dato', '0 de 2 viajes');
+    await metrica('Costo estimado', 'Sin estimar', '0 de 2 viajes');
     await ver('Viaje anterior · Sin carro confirmado');
     await b(/^Ruta anterior QA/).click();
     await ver('Datos del viaje original, guardados sin fuente registrada.');
     await b('Volver').click();
     await filtrar(/^(✓ )?Eléctrico semanal QA$/);
-    await metrica('Litros estimados', 'Sin dato', '0 de 1 viaje');
+    await metrica('Litros estimados', 'Sin estimar', '0 de 1 viaje');
     await filtrar(/^(✓ )?Sentra semanal QA$/);
     await metrica('Distancia registrada', '30 km', '2 de 2 viajes · 1 parcial');
     await b('Semana anterior').click();

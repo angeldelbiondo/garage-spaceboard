@@ -36,6 +36,8 @@ fs.writeFileSync(path.join(out, 'carga-prueba.zip'), respaldo);
   const encabezado = name => page.getByRole('heading', { name, exact: true }).waitFor();
   const monto = page.getByLabel('¿Cuánto pagaste?');
   const atajo = 'Confirmar y guardar nueva carga';
+  // Si la última carga ya es de hoy, el atajo avisa en línea y su botón lo dice.
+  const repetida = 'Sí, cargué otra vez: guardar';
   const capturar = async nombre => {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
@@ -99,7 +101,8 @@ fs.writeFileSync(path.join(out, 'carga-prueba.zip'), respaldo);
     await encabezado('Combustible');
     assert.equal(toques, 2);
     await ver('$11.00 · Litros sin anotar');
-    await tocar(atajo);
+    assert.ok(await page.getByTestId('carga-repetida').isVisible(), 'la carga de $11.00 ya es de hoy');
+    await tocar(repetida);
     await encabezado('¡Registro guardado!');
     assert.equal(toques, 3);
     await b('Listo').click();
@@ -128,7 +131,7 @@ fs.writeFileSync(path.join(out, 'carga-prueba.zip'), respaldo);
 
     await b(/Carro dos QA/).click();
     await b('Cargar combustible').click();
-    await b(atajo).evaluate(boton => { boton.click(); boton.click(); });
+    await b(repetida).evaluate(boton => { boton.click(); boton.click(); });
     await encabezado('¡Registro guardado!');
     await b('Listo').click();
 
