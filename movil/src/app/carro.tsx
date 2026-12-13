@@ -427,7 +427,7 @@ const local = crearEstilos(() => ({
   motorReal: { minHeight: 64, padding: 16, borderWidth: 2, borderColor: tonos.linea, borderRadius: 18, gap: 4 },
   fuente: { minHeight: 44, justifyContent: "center" },
   rejilla: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  vistaPrevia: { alignItems: "center", backgroundColor: tonos.universos.garaje.suave, borderRadius: 24 },
+  vistaPrevia: { alignItems: "center", backgroundColor: tonos.suave, borderRadius: 12 },
   silueta: { width: "48%", alignItems: "center", padding: 8, borderRadius: 18, borderWidth: 2, borderColor: tonos.linea, gap: 4 },
   elegida: { borderColor: tonos.universos.garaje.tinta, backgroundColor: tonos.universos.garaje.suave },
   muestra: { flexDirection: "row", alignItems: "center", minHeight: 52, width: "48%", gap: 8, padding: 8, borderWidth: 2, borderColor: tonos.linea, borderRadius: 16 },

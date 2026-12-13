@@ -65,7 +65,7 @@ export default function DetallePanel() {
           <Texto style={estilos.bajada}>{proximo ? proximo.vencido ? "Ya llegó a una de las metas de tu recordatorio." : "Se cumple al llegar a cualquiera de estas metas." : "Crea un recordatorio con el intervalo que indique tu manual o tu taller."}</Texto>
           {proximo?.vence.km != null && <Texto>{numero.format(proximo.vence.km)} km en el tablero · {proximo.faltanKm === null ? "anota los km para ver cuánto falta" : proximo.faltanKm <= 0 ? aprox ? "ya toca según tus viajes (estimado)" : "ya toca" : `faltan ${aprox}${numero.format(proximo.faltanKm)} km${aprox ? " (estimado)" : ""}`}</Texto>}
           {proximo?.vence.fecha && <Texto>{fechaLegible(proximo.vence.fecha)} · {proximo.faltanDias! <= 0 ? "ya toca" : `faltan ${proximo.faltanDias} días`}</Texto>}
-          <Texto style={estilos.nota}>{proximo?.progreso != null ? `Progreso del intervalo: ${Math.round(proximo.progreso * 100)}%.` : "El anillo se llena cuando hay un intervalo y una lectura suficientes."} No enviamos notificaciones todavía.</Texto>
+          <Texto style={estilos.nota}>{proximo?.progreso != null ? `Progreso del intervalo: ${Math.round(proximo.progreso * 100)}%.` : "El anillo se llena cuando hay un intervalo y una lectura suficientes."}</Texto>
           {proximo && <Boton titulo="Registrar este servicio" alPulsar={() => registrar("mantenimiento", proximo.aviso.id)} />}
           <Boton titulo={proximo ? "Ver todos los recordatorios" : "Crear recordatorio"} secundario alPulsar={() => proximo ? router.dismissTo("/recordatorios") : router.push({ pathname: "/aviso", params: { carroId } })} />
         </>}

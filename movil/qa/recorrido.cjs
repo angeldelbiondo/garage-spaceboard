@@ -155,6 +155,22 @@ const indice = [];
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(out, '20b-rutas-motivo.png') });
     indice.push({ archivo: '20b-rutas-motivo.png', como: 'Rutas: las cifras sin estimar explican por qué y ofrecen «Anotar una carga»' });
+    // C. Resto del recorrido: cada pantalla con datos, para la revisión final en el teléfono.
+    for (const [ruta, nombre, como] of [
+      ['/viaje?modo=manual&carroId=uno', 'viaje-manual', 'Rutas → registrar un viaje a mano'],
+      ['/viaje?modo=ejemplo', 'viaje-ejemplo', 'Rutas → «Ver un ejemplo»'],
+      ['/carro?id=uno', 'editar-carro', 'Ficha → editar el carro'],
+      ['/acerca-datos', 'acerca-datos', 'Créditos y fuentes de los datos'],
+      ['/ia', 'ia', 'Pestaña IA con un carro'],
+    ]) {
+      await page.goto(base + ruta);
+      await foto(nombre, como);
+    }
+    // IA no es un callejón: el resumen para el mecánico se comparte desde ahí.
+    await page.evaluate(() => { window.__compartido = null; });
+    await b(/^Resumen para tu mecánico/).click();
+    await page.waitForFunction(() => window.__compartido !== null);
+    assert.match(await page.evaluate(() => window.__compartido), /Kilometraje del tablero/);
     fs.writeFileSync(path.join(out, 'indice.json'), JSON.stringify(indice, null, 2));
     console.log(`Recorrido ${tema}: ${indice.length} piezas en ${out}`);
   } catch (error) {
