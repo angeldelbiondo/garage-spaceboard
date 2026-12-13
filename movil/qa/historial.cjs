@@ -57,10 +57,10 @@ const respaldo = Buffer.from(zipSync({ 'datos.json': strToU8(JSON.stringify({
     // T5: al anotar el mismo trabajo, aparece lo que pagó la última vez.
     await page.goto(base + '/evento?carroId=uno&tipo=mantenimiento');
     await b('+ Cambio de aceite').click();
-    await ver('Por este trabajo pagaste $57.00 el 14 nov 2026');
+    await ver('La última vez: $57.00 el 14 nov 2026');
     await page.screenshot({ path: path.join(out, '01-precio-anterior.png') });
     await b('+ Filtro de aire').click();
-    assert.equal(await page.getByText(/Por este trabajo pagaste/).count(), 1, 'un trabajo sin historial no muestra precio anterior');
+    assert.equal(await page.getByText(/La última vez: /).count(), 1, 'un trabajo sin historial no muestra precio anterior');
 
     // T6: la hoja de vida sale completa por el menú de compartir.
     await page.goto(base + '/ficha?carroId=uno');

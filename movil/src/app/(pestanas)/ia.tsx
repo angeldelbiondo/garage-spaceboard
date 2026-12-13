@@ -30,11 +30,14 @@ export default function IA() {
   return (
     <Pantalla flotante>
       <Universo nombre="ia" titulo="IA" bajada="Pronto podrás dictarle a tu garaje: «le cambié el aceite, $57» y quedará anotado." />
-      <Texto style={estilos.nota}>El asistente todavía no está disponible. Lo que ya puedes hacer:</Texto>
       {activo ? <>
+        <Texto style={estilos.nota}>El asistente todavía no está disponible. Lo que ya puedes hacer:</Texto>
         <Fila titulo="Resumen para tu mecánico" detalle={`La hoja de vida de ${activo.apodo}, lista para WhatsApp`} abrir={() => void compartir()} />
         <Fila titulo="Lo que le toca" detalle="Tus recordatorios por fecha y por km" abrir={() => router.navigate("/recordatorios")} />
-      </> : <Boton titulo="Agregar carro" alPulsar={() => router.push("/carro")} />}
+      </> : <>
+        <Texto style={estilos.nota}>Agrega tu carro para que el garaje tenga algo que contarte.</Texto>
+        <Boton titulo="Agregar carro" alPulsar={() => router.push("/carro")} />
+      </>}
       {!!error && <Texto accessibilityRole="alert" style={estilos.aviso}>{error}</Texto>}
     </Pantalla>
   );

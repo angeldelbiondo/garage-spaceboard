@@ -374,9 +374,9 @@ function PasoMarca({ paso, pasos, nuevo, atras, elegir }: { paso: Paso; pasos: P
         {!busqueda.trim() && <Texto style={estilos.nota}>Las más comunes:</Texto>}
         {busqueda.trim() && !lista.length && <Texto style={estilos.nota}>No la encontramos en la lista.</Texto>}
         <View style={local.rejilla}>{lista.map((marca) => {
-          const u = tonos.universos.garaje;
+          // Insignia neutra: el color del universo no va de relleno (look adulto).
           return <Pressable key={marca} accessibilityRole="button" accessibilityLabel={marca} onPress={() => elegir(marca)} style={local.marca}>
-            <View style={[local.insignia, { backgroundColor: u.suave }]}><Texto style={[local.rotulo, { color: u.tinta }]}>
+            <View style={[local.insignia, { backgroundColor: tonos.suave }]}><Texto style={[local.rotulo, { color: tonos.secundario }]}>
               {marca.split(/[ -]/).map((p) => p[0]).join("").slice(0, 2).toUpperCase()}
             </Texto></View>
             <View style={{ flex: 1 }}><Texto style={local.rotulo}>{marca}</Texto><Texto style={estilos.nota}>{leerCatalogo().modelosDe(marca).length} modelos</Texto></View>

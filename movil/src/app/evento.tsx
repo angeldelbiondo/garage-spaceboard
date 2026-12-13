@@ -223,7 +223,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
                   onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "descripcion", valor)}
                   style={[estilos.texto, local.entrada]} />
                 : <Texto style={local.rotulo}>{trabajo.descripcion}</Texto>}
-              {anterior && <Texto style={estilos.nota}>Por este trabajo pagaste {dinero(anterior.costo)} el {fechaLegible(anterior.fecha)}{anterior.total !== null && anterior.total !== anterior.costo ? ` (servicio completo: ${dinero(anterior.total)})` : ""}</Texto>}
+              {anterior && <Texto style={estilos.nota}>La última vez: {dinero(anterior.costo)} el {fechaLegible(anterior.fecha)}{anterior.total !== null && anterior.total !== anterior.costo ? ` (servicio completo: ${dinero(anterior.total)})` : ""}</Texto>}
             </View>
             {!unSolo && (
               <View style={local.monto}>

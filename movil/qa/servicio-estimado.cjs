@@ -47,7 +47,7 @@ const respaldo = Buffer.from(zipSync({ 'datos.json': strToU8(JSON.stringify({
     await b('Reemplazar').click();
     await ver(/^Listo\. Volviste a la copia del/);
     await page.goto(base);
-    await ver('≈ 45,020 km');
+    await page.getByRole('button', { name: /^Kilometraje actual: ≈ 45,020 km\./ }).waitFor();
     await ver('Ya toca (estimado)');
     await ver(/Con tus viajes, ya habría llegado a su meta/);
     await page.screenshot({ path: path.join(out, '01-garaje.png') });

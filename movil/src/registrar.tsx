@@ -207,6 +207,7 @@ const adulto = crearEstilos(() => ({
   boton: { ...ficha.boton, flexDirection: "row", gap: 8 },
   contexto: { padding: 8, backgroundColor: tonos.ficha.fondo, maxWidth: "100%" },
   opcion: { minWidth: 210, maxWidth: "100%", minHeight: 48, paddingVertical: 12, paddingHorizontal: 16,
-    flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, backgroundColor: tonos.ficha.fondo },
+    flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, backgroundColor: tonos.superficie,
+    borderWidth: 1, borderColor: tonos.linea },
   opcionTexto: { flexShrink: 1, fontWeight: "500" },
 }));

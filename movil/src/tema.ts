@@ -35,6 +35,8 @@ const claro = {
     accion: "#292B2F", sobreAccion: "#FFFFFF", silueta: "#626469", sombra: "#000000" },
   fondo: "#FAFAFA", texto: "#202124", secundario: "#626469", linea: "#DDDEE0", borde: "#77777C",
   accion: "#292B2F", sobreAccion: "#FFFFFF", relieve: "#000000", enlace: "#202124", suave: "#EFEFF0",
+  /** Superficie elevada (menús sobre el velo): blanca en claro, gris en oscuro para separarse del fondo. */
+  superficie: "#FFFFFF",
   verde: "#2E6B1A", verdeSuave: "#E6F4DD", error: "#B52A27",
   velo: "rgba(18, 18, 18, 0.68)", sombra: "rgba(0, 0, 0, 0.16)",
   vidrio: { fondo: "#FFFFFF99", borde: "#FFFFFF99" },
@@ -52,6 +54,7 @@ const oscuro: Tonos = {
     accion: "#F1F2F3", sobreAccion: "#101112", silueta: "#A3A6AC", sombra: "#000000" },
   fondo: "#101112", texto: "#F1F2F3", secundario: "#A3A6AC", linea: "#303236", borde: "#8C8C91",
   accion: "#F1F2F3", sobreAccion: "#101112", relieve: "#8A8A8F", enlace: "#F1F2F3", suave: "#1C1D20",
+  superficie: "#232427",
   verde: "#86D27A", verdeSuave: "#1C2E19", error: "#FF8178",
   velo: "rgba(18, 18, 18, 0.68)", sombra: "rgba(0, 0, 0, 0.32)",
   vidrio: { fondo: "#141416B3", borde: "#FFFFFF33" },

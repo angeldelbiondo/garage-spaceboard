@@ -99,7 +99,7 @@ export default function Rutas() {
               alPulsar={() => { elegirSemana(ultimaSemana); mostrarTodo(false); }} />}
           </>}
         </View>
-        <Texto accessibilityRole="header" style={estilos.subtitulo}>{todo ? "Historial de viajes" : "Tus viajes de la semana"}</Texto>
+        {(todo || filas.length > 0) && <Texto accessibilityRole="header" style={estilos.subtitulo}>{todo ? "Historial de viajes" : "Tus viajes de la semana"}</Texto>}
         {!!historial.length && <Boton titulo={todo ? "Ver viajes de la semana" : "Ver todo el historial"} secundario
           alPulsar={() => mostrarTodo(!todo)} />}
         {filas.map(({ viaje, fecha }) => (

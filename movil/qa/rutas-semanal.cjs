@@ -96,7 +96,8 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     await ver(/^Listo\. Volviste a la copia del/);
     await page.goto(base);
     await ver('Tablero 45,000 + 30 km de viajes');
-    await ver('≈ 45,030 km');
+    // En Mi garaje la unidad va aparte y chica; la etiqueta accesible lee cifra y unidad juntas.
+    await b(/^Kilometraje actual: ≈ 45,030 km\./).waitFor();
     await b(/^Kilometraje actual/).click();
     await ver('≈ 45,030 km');
     await ver(/Última lectura: 45,000 km el 25 dic 2026\. Sumamos 30 km de 2 viajes de Rutas confirmados para este carro después de ese día\. Es un estimado/);
@@ -144,7 +145,7 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     assert.equal(await texto('Viaje anterior al cruce QA').count(), 0);
     // El viaje editado a 48 km también mueve el estimado: 48 + 6 km sobre la lectura de 45,000.
     await page.goto(base);
-    await ver('≈ 45,054 km');
+    await b(/^Kilometraje actual: ≈ 45,054 km\./).waitFor();
     assert.deepEqual(errores, []);
     console.log(`Rutas semanal ${tema}: fechas de Panamá al cruzar año, parciales, selección, legado, edición y vacío OK.`);
   } catch (error) {

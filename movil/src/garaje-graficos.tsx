@@ -76,7 +76,8 @@ export function Anillo({ progreso }: { progreso: number | null }) {
     <Circle cx={24} cy={24} r={19} fill="none" stroke={tonos.linea} strokeWidth={5} />
     {progreso !== null && <G transform="rotate(-90 24 24)"><Circle cx={24} cy={24} r={19} fill="none" stroke={tonos.universos.recordatorios.tinta}
       strokeWidth={5} strokeLinecap="round" strokeDasharray={`${119.38 * progreso} 119.38`} /></G>}
-    <Path d={progreso === 1 ? "M18 24 L22 28 L30 20" : "M24 16 L24 24 L29 27"} stroke={tonos.universos.recordatorios.tinta} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    {/* Lleno = ya toca: «!» de alerta, nunca la palomita de «cumplido». */}
+    <Path d={progreso === 1 ? "M24 15 L24 26 M24 32 L24 32.5" : "M24 16 L24 24 L29 27"} stroke={tonos.universos.recordatorios.tinta} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </Svg>;
 }
 

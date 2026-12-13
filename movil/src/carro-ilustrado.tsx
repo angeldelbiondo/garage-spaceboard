@@ -35,9 +35,10 @@ export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo,
         recyclingKey={imagen.archivo} loading="eager" contentFit="contain"
         style={{ width: "100%", height: tamano * 0.58 }} onError={imagen.alFallar} />
     </View>
-    {credito && <><Texto style={estilos.nota}>Foto de referencia del modelo</Texto>
-    <Texto style={estilos.nota}>{imagen.rotulo}</Texto>
-    <Texto style={estilos.nota}>Foto: {foto.autor} · {foto.licencia}</Texto></>}
+    {/* Crédito en una sola línea chica: la licencia lo pide, pero no debe competir con el carro. */}
+    {credito && <View style={local.credito}><Texto style={local.creditoTexto}>Foto de referencia del modelo</Texto>
+      <Texto style={local.creditoTexto}>· {imagen.rotulo} ·</Texto>
+      <Texto style={local.creditoTexto}>Foto: {foto.autor} · {foto.licencia}</Texto></View>}
   </View>;
   const forma = formas[carroceria ?? "sedan"];
   const d = tonos.dibujo;
@@ -70,5 +71,7 @@ export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo,
 const local = crearEstilos(() => ({
   escenario: { justifyContent: "center" },
   sombra: { position: "absolute", bottom: 8, left: 0, right: 0 },
+  credito: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 4, paddingHorizontal: 8 },
+  creditoTexto: { color: tonos.secundario, fontSize: 11, lineHeight: 15 },
 }));
 

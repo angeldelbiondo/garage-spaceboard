@@ -26,10 +26,12 @@ export function Texto({ style, ...props }: TextProps) {
   return <Text {...props} style={[estilos.texto, style]} />;
 }
 
-export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
+export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado, peligro }: {
   titulo: string;
   alPulsar: () => void;
   secundario?: boolean;
+  /** Acción destructiva: contorno con texto en el color de error. */
+  peligro?: boolean;
   compacto?: boolean;
   bloqueado?: boolean;
 }) {
@@ -41,11 +43,11 @@ export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
       disabled={bloqueado}
       onPress={alPulsar}
       style={({ pressed }) => [
-        estilos.boton, secundario && estilos.botonSecundario,
+        estilos.boton, (secundario || peligro) && estilos.botonSecundario,
         compacto && estilos.compacto, pressed && estilos.presionado, bloqueado && estilos.bloqueado,
       ]}
     >
-      <Texto style={[estilos.etiqueta, secundario && estilos.etiquetaSecundaria]}>{titulo}</Texto>
+      <Texto style={[estilos.etiqueta, secundario && estilos.etiquetaSecundaria, peligro && { color: tonos.error }]}>{titulo}</Texto>
     </Pressable>
   );
 }

@@ -6,7 +6,6 @@ import { Pressable, View } from "react-native";
 import { CircleDollarSign, Fuel, Gauge, ChevronRight, Bell, Plus, Wrench } from "lucide-react-native";
 import { EventoFila } from "../../evento-fila";
 import { combustibles, dinero, leerAvisos, leerEventos, type Carro, type TipoEvento } from "../../datos/bitacora";
-import { litrosPorCien } from "../../datos/consumo";
 import { fotoModelo } from "../../datos/foto-modelo";
 import { consumoDelCarro, costoPorKm, gastoDelMes, grupoFecha, kmEstimado, proximoVencimiento, textoServicio } from "../../datos/panel";
 import { leerViajesDelCarro } from "../../rutas/datos";
@@ -81,12 +80,12 @@ function Historial({ carro }: { carro: Carro }) {
     {!carro.carroceria && !carro.foto && !fotoModelo(carro.marca, carro.modelo) && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
-        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)} km` : "—"} detalle={odometro?.estimado && odometro.lectura ? `Tablero ${numero.format(odometro.lectura.km)} + ${numero.format(odometro.extraKm)} km de viajes` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={20} strokeWidth={1.8} />} />
+        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)}` : "—"} unidad={km !== null ? "km" : undefined} detalle={odometro?.estimado && odometro.lectura ? `Tablero ${numero.format(odometro.lectura.km)} + ${numero.format(odometro.extraKm)} km de viajes` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={20} strokeWidth={1.8} />} />
         <Dato universo="recordatorios" titulo="Próximo servicio" valor={servicio ? servicio.estado ?? (plazo || "—") : "—"}
           detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
         <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
           detalle={gasto?.centavos == null ? "Anota un gasto" : gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={20} strokeWidth={1.8} />} />
-        <Dato universo="rutas" titulo="Consumo" valor={consumo ? litrosPorCien(consumo.valor) : "—"}
+        <Dato universo="rutas" titulo="Consumo" valor={consumo ? numero.format(100 / consumo.valor) : "—"} unidad={consumo ? "L/100 km" : undefined}
           detalle={costoKm ? `≈ $${(costoKm.centavosKm / 100).toFixed(2)} por km · ${costoKm.etiqueta === "medido" ? "medido" : "estimado"}` : consumo?.etiqueta === "medido" ? "Medido en tus cargas" : consumo ? "Estimado de la versión" : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={20} strokeWidth={1.8} />} />
       </View>
       <View testID="te-toca" style={local.siguiente}>
@@ -116,10 +115,11 @@ function Historial({ carro }: { carro: Carro }) {
   </>;
 }
 
-function Dato({ titulo, valor, detalle, icono, abrir }: { titulo: string; valor: string; detalle: string; icono: ReactNode; abrir: () => void; universo: NombreUniverso }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={`${titulo}: ${valor}. ${detalle}`} onPress={abrir} style={local.dato}>
+// Cifra grande con la unidad chica al lado, como la Ficha.
+function Dato({ titulo, valor, unidad, detalle, icono, abrir }: { titulo: string; valor: string; unidad?: string; detalle: string; icono: ReactNode; abrir: () => void; universo: NombreUniverso }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${titulo}: ${valor}${unidad ? ` ${unidad}` : ""}. ${detalle}`} onPress={abrir} style={local.dato}>
     <View style={local.fila}>{icono}<ChevronRight color={tonos.secundario} size={17} /></View>
-    <Texto style={estilos.nota}>{titulo}</Texto><Texto style={local.valor}>{valor}</Texto><Texto style={estilos.nota}>{detalle}</Texto>
+    <Texto style={estilos.nota}>{titulo}</Texto><View style={local.cifra}><Texto style={local.valor}>{valor}</Texto>{!!unidad && <Texto style={local.unidad}>{unidad}</Texto>}</View><Texto style={estilos.nota}>{detalle}</Texto>
   </Pressable>;
 }
 
@@ -132,7 +132,9 @@ const local = crearEstilos(() => ({
   control: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   bento: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   dato: { flexGrow: 1, flexBasis: "46%", minWidth: 120, padding: 14, gap: 6, borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
+  cifra: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 4 },
   valor: { fontSize: 24, lineHeight: 29, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  unidad: { fontSize: 13, color: tonos.secundario },
   // «Te toca»: una barra fina en el color de Recordatorios marca la siguiente acción.
   siguiente: { padding: 16, paddingLeft: 18, gap: 10, borderRadius: 12, borderWidth: 1, borderColor: tonos.linea,
     borderLeftWidth: 3, borderLeftColor: tonos.universos.recordatorios.color },
