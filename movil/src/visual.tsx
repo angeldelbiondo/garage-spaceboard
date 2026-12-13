@@ -1,5 +1,6 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { Appearance, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorSchemeName, type ImageStyle, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { Bell, CarFront, MessageCircle, Route, type LucideIcon } from "lucide-react-native";
+import { Appearance, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ColorSchemeName, type ImageStyle, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { paletas, universoDe, type NombreUniverso, type Tonos } from "./tema";
@@ -49,26 +50,22 @@ export function Boton({ titulo, alPulsar, secundario, compacto, bloqueado }: {
   );
 }
 
-/** Encabezado de color de un universo (Garaje, Rutas, Recordatorios, IA): dice dónde estás. */
-const ilustraciones = {
-  garaje: require("../assets/ilustraciones/garaje.png"),
-  rutas: require("../assets/ilustraciones/rutas.png"),
-  recordatorios: require("../assets/ilustraciones/recordatorios.png"),
-  ia: require("../assets/ilustraciones/ia.png"),
-};
+/**
+ * Encabezado de un universo (Garaje, Rutas, Recordatorios, IA): dice dónde estás con un icono chico en su color.
+ * Look adulto (DISENO.md): sin banner de color ni ilustración; el color vive solo en el icono.
+ */
+const iconos: Record<NombreUniverso, LucideIcon> = { garaje: CarFront, rutas: Route, recordatorios: Bell, ia: MessageCircle };
 
 export function Universo({ nombre, titulo, bajada, children }: PropsWithChildren<{ nombre: NombreUniverso; titulo: string; bajada?: string }>) {
-  const u = tonos.universos[nombre];
+  const Icono = iconos[nombre];
   const { width } = useWindowDimensions();
-  const estrecho = width < 360;
   return (
-    <View testID={`universo-${nombre}`} style={[estilos.universo, { backgroundColor: u.color }]}>
+    <View testID={`universo-${nombre}`} style={estilos.universo}>
       <View style={estilos.encabezadoUniverso}>
-        <Texto accessibilityRole="header" style={[estilos.titulo, estilos.tituloUniverso, estrecho && estilos.tituloEstrecho, { color: u.sobre }]}>{titulo}</Texto>
-        <Image testID={`ilustracion-${nombre}`} source={ilustraciones[nombre]} accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          resizeMode="contain" style={estrecho ? estilos.ilustracionEstrecha : estilos.ilustracion} />
+        <Icono color={tonos.universos[nombre].tinta} size={width < 360 ? 22 : 26} strokeWidth={1.8} aria-hidden />
+        <Texto accessibilityRole="header" style={[estilos.titulo, estilos.tituloUniverso, width < 360 && estilos.tituloEstrecho]}>{titulo}</Texto>
       </View>
-      {!!bajada && <Texto style={[estilos.bajada, { color: u.sobre }]}>{bajada}</Texto>}
+      {!!bajada && <Texto style={estilos.bajada}>{bajada}</Texto>}
       {children}
     </View>
   );
@@ -94,29 +91,28 @@ export const estilos = crearEstilos(() => ({
   fondo: { flex: 1, backgroundColor: tonos.fondo },
   contenido: { width: "100%", maxWidth: 520, alignSelf: "center", padding: 20, paddingBottom: 24, gap: 16 },
   pie: { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
-  texto: { color: tonos.texto, fontFamily: "Nunito", fontSize: 16 },
-  titulo: { fontSize: 34, fontWeight: "900", letterSpacing: -1, lineHeight: 39 },
-  bajada: { color: tonos.secundario, fontSize: 16, lineHeight: 23 },
-  subtitulo: { fontSize: 21, fontWeight: "800" },
+  // Letra del sistema (San Francisco en iPhone, Roboto en Android): regular para texto, semibold para títulos.
+  texto: { color: tonos.texto, fontSize: 16 },
+  titulo: { fontSize: 30, fontWeight: "600", letterSpacing: -0.4, lineHeight: 36 },
+  bajada: { color: tonos.secundario, fontSize: 15, lineHeight: 21 },
+  subtitulo: { fontSize: 19, fontWeight: "600" },
   nota: { color: tonos.secundario, fontSize: 14, lineHeight: 20 },
   aviso: { color: tonos.error, fontSize: 15, lineHeight: 22 },
-  correcto: { color: tonos.verde, fontWeight: "800" },
-  universo: { padding: 20, borderRadius: 24, gap: 10 },
+  correcto: { color: tonos.verde, fontWeight: "600" },
+  universo: { gap: 8, paddingTop: 4 },
   encabezadoUniverso: { flexDirection: "row", alignItems: "center", gap: 10 },
   tituloUniverso: { flex: 1, minWidth: 0 },
-  tituloEstrecho: { fontSize: 26, lineHeight: 32 },
-  ilustracion: { width: 64, height: 64 },
-  ilustracionEstrecha: { width: 44, height: 44 },
-  tarjeta: { padding: 16, borderRadius: 20, borderWidth: 2, borderColor: tonos.linea, gap: 8 },
+  tituloEstrecho: { fontSize: 26, lineHeight: 31 },
+  tarjeta: { padding: 16, borderRadius: 12, borderWidth: 1, borderColor: tonos.linea, gap: 8 },
+  // Botón plano de radio 12, grafito; sin borde de relieve.
   boton: {
-    minHeight: 52, alignItems: "center", justifyContent: "center", borderRadius: 16,
-    borderWidth: 1, borderBottomWidth: 5, borderColor: tonos.relieve, backgroundColor: tonos.accion,
-    paddingVertical: 10, paddingHorizontal: 18,
+    minHeight: 50, alignItems: "center", justifyContent: "center", borderRadius: 12,
+    backgroundColor: tonos.accion, paddingVertical: 12, paddingHorizontal: 18,
   },
-  compacto: { alignSelf: "flex-end", minHeight: 56, minWidth: 148 },
-  botonSecundario: { backgroundColor: tonos.fondo, borderColor: tonos.linea, borderBottomWidth: 3 },
-  etiqueta: { color: tonos.sobreAccion, fontWeight: "900", textAlign: "center", fontSize: 16 },
-  etiquetaSecundaria: { color: tonos.enlace },
-  presionado: { opacity: 0.82 },
-  bloqueado: { opacity: 0.58 },
+  compacto: { alignSelf: "flex-end", minHeight: 48, minWidth: 148 },
+  botonSecundario: { backgroundColor: "transparent", borderWidth: 1, borderColor: tonos.linea },
+  etiqueta: { color: tonos.sobreAccion, fontWeight: "500", textAlign: "center", fontSize: 16 },
+  etiquetaSecundaria: { color: tonos.texto },
+  presionado: { opacity: 0.7 },
+  bloqueado: { opacity: 0.5 },
 }));

@@ -8,9 +8,9 @@ export default function Pestanas() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false, tabBarActiveTintColor: tonos.enlace, tabBarInactiveTintColor: tonos.secundario,
+        headerShown: false, tabBarActiveTintColor: tonos.texto, tabBarInactiveTintColor: tonos.secundario,
         tabBarActiveBackgroundColor: tonos.suave, tabBarStyle: { minHeight: 64, backgroundColor: tonos.fondo },
-        tabBarLabelStyle: { fontFamily: "Nunito", fontWeight: "800", fontSize: 12 },
+        tabBarLabelStyle: { fontWeight: "500", fontSize: 12 },
       }}
       tabBar={(props) => (
         <View style={{ backgroundColor: tonos.fondo }}>

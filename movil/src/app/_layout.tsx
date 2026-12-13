@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { useFonts } from "expo-font";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
@@ -32,8 +31,6 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 export default function Layout() {
   const modo = useColorScheme();
   fijarEsquema(modo);
-  const [fuenteLista, errorFuente] = useFonts({ Nunito: require("../../assets/nunito.ttf") });
-  if (!fuenteLista && !errorFuente) return <Carga />;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><Suspense fallback={<Carga />}>
