@@ -87,7 +87,7 @@ function NuevoAviso({ carro, km }: { carro: Carro; km: number | null }) {
         valor={vence} cambiar={cambiarVence} rapidas={false} />}
 
       {usaTiempo && <>
-        <Texto style={{ fontWeight: "800" }}>¿Cada cuánto tiempo?</Texto>
+        <Texto style={{ fontWeight: "600" }}>¿Cada cuánto tiempo?</Texto>
         <Opciones>
           {periodos.map(([valor, rotulo]) => <Opcion key={valor} rotulo={rotulo} activa={diasPropios === null && dias === valor}
             cambiar={() => { cambiarDias(valor); escribirDias(null); }} />)}
@@ -97,7 +97,7 @@ function NuevoAviso({ carro, km }: { carro: Carro; km: number | null }) {
       </>}
 
       {usaKm && <>
-        <Texto style={{ fontWeight: "800" }}>¿Cada cuántos km?</Texto>
+        <Texto style={{ fontWeight: "600" }}>¿Cada cuántos km?</Texto>
         <Opciones>
           {distancias.map((valor) => <Opcion key={valor} rotulo={`${numero.format(valor)} km`} activa={kmPropios === null && cadaKm === valor}
             cambiar={() => { cambiarCadaKm(valor); escribirKm(null); }} />)}

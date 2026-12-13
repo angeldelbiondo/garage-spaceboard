@@ -51,7 +51,7 @@ export function Opcion({ rotulo, activa, cambiar, bloqueada, universo }: {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: activa, disabled: bloqueada }} disabled={bloqueada} onPress={cambiar}
       style={[local.opcion, activa && { borderColor: u.tinta, backgroundColor: u.suave }]}>
-      <Texto style={[local.rotulo, activa && { color: u.tinta }]}>{activa ? "✓ " : ""}{rotulo}</Texto>
+      <Texto style={[local.rotuloOpcion, activa && { color: u.tinta, fontWeight: "600" }]}>{activa ? "✓ " : ""}{rotulo}</Texto>
     </Pressable>
   );
 }
@@ -230,9 +230,10 @@ const local = crearEstilos(() => ({
   grupo: { gap: 8 },
   opciones: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   campo: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tonos.borde, padding: 10 },
-  grande: { fontSize: 28, fontWeight: "800", minHeight: 60 },
-  rotulo: { fontWeight: "800" },
-  opcion: { padding: 10, minHeight: 44, justifyContent: "center", borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
-  fila: { minHeight: 56, padding: 12, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: 1, borderBottomColor: tonos.linea },
+  grande: { fontSize: 28, fontWeight: "600", minHeight: 60, fontVariant: ["tabular-nums"] },
+  rotulo: { fontWeight: "600" },
+  rotuloOpcion: { fontWeight: "500" },
+  opcion: { paddingVertical: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: tonos.linea },
+  fila: { minHeight: 56, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: tonos.linea },
   exito: { width: 62, height: 62, borderRadius: 20, backgroundColor: tonos.verdeSuave, alignItems: "center", justifyContent: "center" },
 }));

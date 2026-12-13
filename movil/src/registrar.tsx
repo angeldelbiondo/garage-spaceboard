@@ -51,7 +51,9 @@ function useMovimientoReducido() {
   return reducido;
 }
 
-export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = false }: { fondoVidrio?: BlurViewProps["blurTarget"]; carro?: Carro; ancho?: boolean; sobrio?: boolean }) {
+// Look adulto en toda la app (2026-12-13): el estilo sobrio de la Ficha es el de siempre.
+// ponytail: la rama no sobria (vidrio, relieve) queda sin uso; borrarla cuando Angel apruebe el look.
+export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = true }: { fondoVidrio?: BlurViewProps["blurTarget"]; carro?: Carro; ancho?: boolean; sobrio?: boolean }) {
   const router = useRouter();
   const origen = usePathname();
   const garaje = useGaraje();
@@ -185,21 +187,21 @@ const local = crearEstilos(() => ({
     borderRadius: 18, borderWidth: 1, borderBottomWidth: 5, borderColor: tonos.relieve, backgroundColor: tonos.accion, paddingHorizontal: 18,
   },
   presionado: { transform: [{ translateY: 2 }], borderBottomWidth: 3 },
-  etiqueta: { color: tonos.sobreAccion, fontFamily: "Nunito", fontWeight: "900", fontSize: 16, textAlign: "center" },
+  etiqueta: { color: tonos.sobreAccion, fontWeight: "600", fontSize: 16, textAlign: "center" },
   cerrar: { backgroundColor: undefined, borderColor: tonos.vidrio.borde, borderBottomWidth: 1 },
   cerrarTexto: { color: tonos.texto },
   clon: { position: "absolute", borderRadius: 18 },
   columna: { position: "absolute", left: 0, top: 0, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
   velo: { backgroundColor: tonos.velo },
   contexto: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: paletas.claro.texto, maxWidth: 240 },
-  contextoTexto: { color: paletas.claro.fondo, fontWeight: "800", fontSize: 14 },
+  contextoTexto: { color: paletas.claro.fondo, fontWeight: "600", fontSize: 14 },
   opcion: {
     width: 210, minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 8, paddingRight: 18,
     borderRadius: 999, borderWidth: 1, borderColor: tonos.vidrio.borde,
     boxShadow: `0 6px 18px ${tonos.sombra}`,
   },
   icono: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: tonos.suave },
-  opcionTexto: { fontWeight: "900", fontSize: 16 },
+  opcionTexto: { fontWeight: "600", fontSize: 16 },
 }));
 const adulto = crearEstilos(() => ({
   boton: { ...ficha.boton, flexDirection: "row", gap: 8 },

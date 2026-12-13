@@ -132,7 +132,7 @@ const local = crearEstilos(() => ({
   metrica: { flexGrow: 1, flexBasis: 87, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 16, backgroundColor: tonos.suave },
   semanal: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 3, borderRadius: 16, backgroundColor: tonos.suave },
   motivo: { gap: 8 },
-  cifra: { fontSize: 22, fontWeight: "900", fontVariant: ["tabular-nums"] },
+  cifra: { fontSize: 22, fontWeight: "600", fontVariant: ["tabular-nums"] },
   sinCifra: { fontSize: 17, fontWeight: "700", color: tonos.secundario },
   enlace: { textDecorationLine: "underline", paddingVertical: 10 },
   costo: { backgroundColor: tonos.suave, borderColor: tonos.suave },

@@ -295,7 +295,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
 }
 
 const local = crearEstilos(() => ({
-  rotulo: { fontWeight: "800" },
+  rotulo: { fontWeight: "600" },
   repetida: { flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 12, backgroundColor: tonos.universos.recordatorios.suave },
   repetidaTexto: { flex: 1, fontWeight: "600", color: tonos.texto },
   fila: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },

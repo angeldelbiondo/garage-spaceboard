@@ -423,7 +423,7 @@ const local = crearEstilos(() => ({
   atras: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -10 },
   progreso: { flex: 1, height: 14, borderRadius: 7, backgroundColor: tonos.linea, overflow: "hidden" },
   relleno: { height: "100%", borderRadius: 7, backgroundColor: tonos.universos.garaje.color },
-  rotulo: { fontWeight: "800" },
+  rotulo: { fontWeight: "600" },
   motorReal: { minHeight: 64, padding: 16, borderWidth: 2, borderColor: tonos.linea, borderRadius: 18, gap: 4 },
   fuente: { minHeight: 44, justifyContent: "center" },
   rejilla: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
