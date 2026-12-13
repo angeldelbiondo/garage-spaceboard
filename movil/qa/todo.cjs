@@ -5,11 +5,11 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
 const tema = process.argv[2] || 'light';
-// consumo, fotos y pinturas no reciben tema (su primer argumento es otra cosa).
+// copias, consumo, fotos y pinturas no reciben tema: su primer argumento es la carpeta de salida.
 const recorridos = ['recorrido', 'carga-rapida', 'rutas-semanal', 'rutas', 'historial', 'servicio-estimado', 'copias', 'consumo', 'fotos', 'pinturas'];
 const inicio = Date.now();
 for (const nombre of recorridos) {
-  const args = [path.join(__dirname, `${nombre}.cjs`), ...(['consumo', 'fotos', 'pinturas'].includes(nombre) ? [] : [tema])];
+  const args = [path.join(__dirname, `${nombre}.cjs`), ...(['copias', 'consumo', 'fotos', 'pinturas'].includes(nombre) ? [] : [tema])];
   const r = spawnSync(process.execPath, args, { encoding: 'utf8', env: process.env });
   const ultima = (r.stdout || '').trim().split('\n').pop();
   if (r.status !== 0) {
