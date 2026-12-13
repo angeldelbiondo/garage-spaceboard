@@ -51,7 +51,8 @@
     "web": "expo start --web",
     "tipos": "tsc --noEmit",
     "lint": "eslint . --quiet --max-warnings 47",
-    "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.mts"
+    "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.mts",
+    "qa": "node qa/todo.cjs"
   },
   "private": true
 }

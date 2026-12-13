@@ -141,6 +141,8 @@ La alarma de Android es inexacta (ventana de una hora), así que el reloj se pon
 - Si el emulador se desconecta, se pierde `adb reverse tcp:8770 tcp:8770`: vuelve a ejecutarlo.
 - En Expo Go 58, Android rechazó el canal propio con un NullPointerException nativo. Por eso la app usa el canal por defecto cuando no puede crear el suyo.
 
+**Regresión completa.** Con Metro activo, `$env:QA_BASE_URL = 'http://localhost:8770'; npm run qa` corre los 10 recorridos en orden y para en el primero que falla (`npm run qa -- dark` usa el tema oscuro donde aplica). Se corre entera antes de cada commit que cambie la interfaz: dos veces un QA viejo se rompió por correr solo una parte.
+
 ### Guardarraíles de código
 
 `tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, un solo job en cada push a `main` y cada pull request, sin costo), el pre-commit y tu terminal.
