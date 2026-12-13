@@ -2,7 +2,19 @@
 
 Reglas de trabajo para el prototipo y la futura app móvil. La bienvenida actual es la primera referencia aprobada como dirección. Sus valores visuales son un punto de partida y se ajustan con evidencia de uso. La [auditoría del producto](auditoria-producto.md) registra los escenarios de la próxima revisión y la [auditoría de fuentes](auditoria-fuentes-diseno-2026.md) enlaza las demostraciones.
 
-**Look adulto (Angel, 15 de noviembre de 2026).** Quien compra es una persona adulta aficionada a los carros que paga US$3.99 al mes; la app se lee como un instrumento, no como un juego. Duolingo guía **solo el comportamiento**: una próxima acción clara, respuesta inmediata, una pregunta por pantalla y avisos amables. Su estética no se usa. Esta regla reemplaza las partes visuales de las secciones de abajo que dicen lo contrario (Nunito, relieve, pastillas, tarjetas pastel, íconos 3D, mascota). Referencias del look: Tesla, My Porsche, Flighty y Copilot Money (fichas del App Store): fondo neutro, el carro como protagonista, letra del sistema en regular y medium, números grandes con unidad chica, filas con línea fina, botones planos de radio ~12 y el color de cada universo solo en íconos chicos, barras finas y la pestaña activa. La Ficha del carro es la pantalla patrón: ninguna otra pantalla cambia de look hasta que Angel la apruebe en su iPhone.
+**Look adulto (Angel, 15 de noviembre de 2026).** Quien compra es una persona adulta aficionada a los carros que paga US$3.99 al mes; la app se lee como un instrumento, no como un juego. Duolingo guía **solo el comportamiento**: una próxima acción clara, respuesta inmediata, una pregunta por pantalla y avisos amables. Su estética no se usa. Esta regla reemplaza las partes visuales de las secciones de abajo que dicen lo contrario (Nunito, relieve, pastillas, tarjetas pastel, íconos 3D, mascota). Referencias del look: Tesla, My Porsche, Flighty y Copilot Money (fichas del App Store): fondo neutro, el carro como protagonista, letra del sistema en regular y medium, números grandes con unidad chica, filas con línea fina, botones planos de radio ~12 y el color de cada universo solo en íconos chicos, barras finas y la pestaña activa. La Ficha del carro es la pantalla patrón.
+
+**Look adulto en toda la app (2026-12-13).** Angel pidió el desarrollo de punta a punta, con su revisión solo al final, el miércoles 16 de diciembre. Por eso se levantó la compuerta de la Ficha y su lenguaje pasó a todas las pantallas desde las piezas compartidas, así que se revierte desde un solo lugar:
+- `tema.ts`: los tonos base son los de la Ficha (#FAFAFA / #101112) y `superficie` es la superficie elevada.
+- `visual.tsx`:
+  - la letra es la del sistema;
+  - `Boton` es plano, de radio 12, y tiene la variante `peligro` para eliminar;
+  - la tarjeta tiene línea fina;
+  - `Universo` lleva un icono chico en el color del universo, sin banner ni ilustración.
+- `garaje-ui.tsx` y `registrar.tsx`: los controles y Registrar usan el mismo lenguaje.
+- Cifras: grandes, con la unidad chica al lado.
+- Lo que no tiene foto muestra el contorno grafito (`SiluetaCarro`).
+- El color marca estado (vencido, carga repetida), nunca decoración.
 
 **Regla para cada desarrollo.** Antes de especificar, mirar cómo lo resolvieron otras apps y replicar el patrón probado; anotar qué apps se examinaron. Consultar también «¿Cómo lo hizo o lo haría Duolingo?» para el comportamiento. Anotar la referencia, el comportamiento observado o la hipótesis (distinguiendo lo documentado de lo supuesto), cómo se aplica al carro y cómo se verificará. Los [casos y pruebas de Duolingo](investigacion-duolingo.md#casos-en-profundidad) explican el origen de estas decisiones.
 

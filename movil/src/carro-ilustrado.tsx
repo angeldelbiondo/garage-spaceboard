@@ -37,7 +37,7 @@ export function CarroIlustrado({ carroceria, color, tamano = 320, marca, modelo,
     </View>
     {/* Crédito en una sola línea chica: la licencia lo pide, pero no debe competir con el carro. */}
     {credito && <View style={local.credito}><Texto style={local.creditoTexto}>Foto de referencia del modelo</Texto>
-      <Texto style={local.creditoTexto}>· {imagen.rotulo} ·</Texto>
+      <Texto style={local.creditoTexto}>·</Texto><Texto style={local.creditoTexto}>{imagen.rotulo}</Texto><Texto style={local.creditoTexto}>·</Texto>
       <Texto style={local.creditoTexto}>Foto: {foto.autor} · {foto.licencia}</Texto></View>}
   </View>;
   const forma = formas[carroceria ?? "sedan"];
