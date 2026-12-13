@@ -6,10 +6,19 @@ import { useRouter } from "expo-router";
 import { CarroIlustrado } from "./carro-ilustrado";
 import { carrocerias, coloresCarro } from "./datos/apariencia";
 import { fotoModelo } from "./datos/foto-modelo";
+import { contornosFicha } from "./datos/siluetas-ficha";
 import type { Carro } from "./datos/bitacora";
 import { VistaFoto } from "./fotos-ui";
 import { useGaraje } from "./garaje-contexto";
 import { crearEstilos, tonos } from "./visual";
+
+/** Contorno grafito de la Ficha: lo que se ve cuando no hay foto (look adulto, sin dibujos). */
+export function SiluetaCarro({ carroceria, ancho }: { carroceria: Carro["carroceria"]; ancho: number }) {
+  return <Svg width={ancho} height={ancho * 226 / 390} viewBox="0 0 390 226" aria-hidden>
+    <Path d={contornosFicha[carroceria ?? "sedan"]} fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+    {[91, 299].map((x) => <Circle key={x} cx={x} cy={149} r={16} fill="none" stroke={tonos.ficha.silueta} strokeWidth={2} />)}
+  </Svg>;
+}
 
 export function EscenaCarro({ carro }: { carro: Carro }) {
   const router = useRouter();
@@ -54,7 +63,9 @@ export function EscenaCarro({ carro }: { carro: Carro }) {
       {carro.foto ? <VistaFoto archivo={carro.foto} etiqueta={`Foto de ${carro.apodo}`} altura={220} /> :
         <Animated.View testID="carro-en-escena" accessibilityLabel={referencia ? `Referencia de ${carro.marca} ${carro.modelo}` : `Ilustración ${carro.carroceria ? carrocerias[carro.carroceria] : "de referencia"}, ${coloresCarro[carro.color]}`}
           style={{ alignItems: "center", transform: [{ translateY: rebote }] }}>
-          <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
+          {referencia ? <CarroIlustrado marca={carro.marca} modelo={carro.modelo} carroceria={carro.carroceria} color={carro.color} tamano={ancho} />
+            // Sin foto del modelo: el contorno grafito de la Ficha, no un dibujo (look adulto).
+            : <SiluetaCarro carroceria={carro.carroceria} ancho={ancho} />}
         </Animated.View>}
     </Animated.View>
   </Pressable>;

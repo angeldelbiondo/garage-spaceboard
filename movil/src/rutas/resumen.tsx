@@ -129,8 +129,8 @@ export function Costo({ metros, kmLitro, precioLitro, contexto, parcial, ejemplo
 
 const local = crearEstilos(() => ({
   lecturas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  metrica: { flexGrow: 1, flexBasis: 87, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 16, backgroundColor: tonos.suave },
-  semanal: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 3, borderRadius: 16, backgroundColor: tonos.suave },
+  metrica: { flexGrow: 1, flexBasis: 87, paddingVertical: 12, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
+  semanal: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 3, borderRadius: 12, borderWidth: 1, borderColor: tonos.linea },
   motivo: { gap: 8 },
   cifra: { fontSize: 22, fontWeight: "600", fontVariant: ["tabular-nums"] },
   sinCifra: { fontSize: 17, fontWeight: "700", color: tonos.secundario },
