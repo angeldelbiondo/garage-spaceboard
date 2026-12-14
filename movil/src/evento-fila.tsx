@@ -16,18 +16,18 @@ export function EventoFila({ evento, sobrio = false }: { evento: Evento; sobrio?
   const u = tonos.universos[universoDe[evento.tipo]];
   const abrir = () => router.push({ pathname: "/evento", params: { id: evento.id, carroId: evento.carroId } });
   if (sobrio) return <FilaFicha titulo={evento.titulo ?? tiposEvento[evento.tipo]}
-    detalle={[evento.titulo ? tiposEvento[evento.tipo] : null, fechaLegible(evento.fecha), evento.odometro === null ? null : `${numero.format(evento.odometro)} km`].filter(Boolean).join(" · ")}
+    detalle={[evento.titulo ? tiposEvento[evento.tipo] : null, fechaLegible(evento.fecha), evento.odometro === null ? null : `${numero.format(evento.odometro)}\u00a0km`].filter(Boolean).join(" · ")}
     valor={evento.costo === null ? undefined : dinero(evento.costo)} abrir={abrir}
     icono={<IconoFicha nombre={simbolos[evento.tipo]}
       respaldo={Icono} color={u.tinta} size={18} />} />;
   return <View style={local.fila}>
-    <View style={[local.icono, { backgroundColor: u.suave }]}><Icono color={u.tinta} size={23} /></View>
+    <View style={[local.icono, { borderColor: tonos.linea }]}><Icono color={u.tinta} size={23} /></View>
     <View style={{ flex: 1 }}><Fila titulo={evento.titulo ?? tiposEvento[evento.tipo]}
-      detalle={[evento.titulo ? tiposEvento[evento.tipo] : null, fechaLegible(evento.fecha), evento.odometro === null ? null : numero.format(evento.odometro) + " km", evento.costo === null ? null : dinero(evento.costo)].filter(Boolean).join(" · ")}
+      detalle={[evento.titulo ? tiposEvento[evento.tipo] : null, fechaLegible(evento.fecha), evento.odometro === null ? null : numero.format(evento.odometro) + "\u00a0km", evento.costo === null ? null : dinero(evento.costo)].filter(Boolean).join(" · ")}
       abrir={abrir} /></View>
   </View>;
 }
 const local = crearEstilos(() => ({
   fila: { flexDirection: "row", alignItems: "center", gap: 10 },
-  icono: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  icono: { width: 44, height: 44, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
 }));

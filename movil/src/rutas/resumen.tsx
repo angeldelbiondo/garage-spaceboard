@@ -77,7 +77,7 @@ export function TotalesSemanal({ viajes, anotarCarga, actual }: {
   </>;
 }
 
-const precio = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const precio = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function Costo({ metros, kmLitro, precioLitro, contexto, parcial, ejemplo, manualHoy }: {
   metros: number | null;
@@ -116,7 +116,7 @@ export function Costo({ metros, kmLitro, precioLitro, contexto, parcial, ejemplo
       {contexto === undefined && !ejemplo && <Texto style={estilos.nota}>{kmLitro !== null || precioLitro !== null
         ? "Datos del viaje original, guardados sin fuente registrada." : "El viaje original quedó guardado sin datos de combustible."}</Texto>}
       {contexto && !electrico && <>
-        {(metros === null || !Number.isFinite(metros)) && <Texto style={estilos.nota}>Falta la distancia del viaje.</Texto>}
+        {(metros === null || !Number.isFinite(metros)) && <Texto style={estilos.nota}>Sin la distancia no podemos calcular el costo.</Texto>}
         {kmLitro === null && <Texto style={estilos.nota}>Falta un tramo medido o una referencia confirmada en Garaje.</Texto>}
         {precioLitro === null && <Texto style={estilos.nota}>{manualHoy
           ? "Falta una carga de este carro con litros y monto disponible al abrir el registro manual."

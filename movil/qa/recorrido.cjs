@@ -129,6 +129,17 @@ const indice = [];
     await b('+ Filtro de aceite').click();
     assert.equal(await page.getByLabel(/^Costo de .* en dólares/).count(), 2, 'con dos trabajos vuelve el costo de cada uno');
     await page.getByText('¿Cuánto pagaste en total?', { exact: true }).waitFor();
+    // El total del servicio anterior se dice una vez, no en cada fila.
+    assert.equal(await page.getByText(/servicio completo: \$57\.00/).count(), 1, '«servicio completo» una sola vez');
+    // Suma en vivo entre los trabajos y el total, y aviso si el total escrito no coincide.
+    await page.getByLabel('Costo de Cambio de aceite en dólares (opcional)').fill('45');
+    await page.getByLabel('Costo de Filtro de aceite en dólares (opcional)').fill('12');
+    await page.getByText('Suma de los trabajos: $57.00', { exact: true }).waitFor();
+    await page.getByText('Si lo dejas vacío, usamos la suma de arriba: $57.00.', { exact: true }).waitFor();
+    await page.getByLabel('¿Cuánto pagaste en total?').fill('60');
+    await page.getByText('No coincide con la suma de los trabajos ($57.00). Guardamos el total que escribiste.', { exact: true }).waitFor();
+    await page.getByLabel('¿Cuánto pagaste en total?').fill('57');
+    await page.getByText('Coincide con la suma de los trabajos.', { exact: true }).waitFor();
     await foto('mantenimiento-dos-trabajos', 'Toca también «+ Filtro de aceite»: costo de cada uno y total');
     await page.goto(base + '/ficha?carroId=uno');
     await foto('ficha', 'Toca el carro en Mi garaje: la Ficha');

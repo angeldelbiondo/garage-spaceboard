@@ -1,9 +1,18 @@
-import { Linking, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Boton, Pantalla, Texto, estilos } from "../visual";
+import { Boton, Pantalla, Texto, estilos, tonos } from "../visual";
 import { fotosModelos } from "../datos/fotos-modelos";
 import { tienePintura } from "../datos/foto-modelo";
+
+// «File:2024 Mazda CX-30 (front).jpg» → «2024 Mazda CX-30 (front)»: el título de Commons sin el ruido de archivo.
+const tituloFoto = (titulo: string) => titulo.replace(/^File:/, "").replace(/\.(jpe?g|png|webp)$/i, "");
+
+function Enlace({ rotulo, nombre, alPulsar }: { rotulo: string; nombre: string; alPulsar: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={nombre} onPress={alPulsar} style={{ minHeight: 44, justifyContent: "center" }}>
+    <Texto style={{ color: tonos.texto, textDecorationLine: "underline", fontWeight: "500" }}>{rotulo}</Texto>
+  </Pressable>;
+}
 
 export default function AcercaDatos() {
   const router = useRouter();
@@ -15,7 +24,7 @@ export default function AcercaDatos() {
   if (seleccion) return <Pantalla completa pie={<Boton titulo="Volver a la ficha" alPulsar={() => router.back()} />}>
     <Texto accessibilityRole="header" style={estilos.titulo}>Acerca de los datos</Texto>
     <Texto accessibilityRole="header" style={estilos.subtitulo}>Foto de {seleccion.marca} {seleccion.modelo}</Texto>
-    <Texto>{seleccion.titulo}</Texto>
+    <Texto>{tituloFoto(seleccion.titulo)}</Texto>
     <Texto>Foto: {seleccion.autor} · {seleccion.licencia}</Texto>
     <Texto style={estilos.bajada}>Referencia del modelo: puede mostrar otro año, versión o color. Garage Spaceboard eliminó el fondo; la imagen conserva su licencia.</Texto>
     {tienePintura(seleccion.archivo) && <Texto style={estilos.nota}>Garage Spaceboard simula la pintura sobre la carrocería. Las versiones con color conservan la misma licencia.</Texto>}
@@ -41,14 +50,16 @@ export default function AcercaDatos() {
     <Texto style={estilos.nota}>Los autores figuran en el historial de cada artículo enlazado desde la ficha.</Texto>
     <Texto accessibilityRole="header" style={estilos.subtitulo}>Fotos de referencia</Texto>
     <Texto style={estilos.bajada}>Fotos de Wikimedia Commons. Pueden mostrar otro año, versión o color. Cada una fue recortada (fondo eliminado) por Garage Spaceboard. Las derivadas CC BY-SA conservan esa licencia y su versión.</Texto>
-    {fotosModelos.map((foto) => <View key={foto.archivo} style={{ gap: 8 }}>
+    {fotosModelos.map((foto) => <View key={foto.archivo} style={{ gap: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: tonos.linea }}>
       <Texto style={estilos.subtitulo}>{foto.marca} {foto.modelo}</Texto>
-      <Texto style={estilos.nota}>{foto.titulo}</Texto>
+      <Texto style={estilos.nota}>{tituloFoto(foto.titulo)}</Texto>
       <Texto>Foto: {foto.autor} · {foto.licencia}</Texto>
       {tienePintura(foto.archivo) && <Texto style={estilos.nota}>Incluye variantes con pintura simulada por Garage Spaceboard.</Texto>}
       {"placaAnonimizada" in foto && <Texto style={estilos.nota}>Placa anonimizada por Garage Spaceboard.</Texto>}
-      <Boton titulo={`Ver ficha de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.ficha)} />
-      <Boton titulo={`Licencia ${foto.licencia} de ${foto.marca} ${foto.modelo}`} secundario alPulsar={() => abrir(foto.licenciaUrl)} />
+      <View style={{ flexDirection: "row", gap: 20 }}>
+        <Enlace rotulo="Ver en Commons" nombre={`Ver ficha de ${foto.marca} ${foto.modelo}`} alPulsar={() => abrir(foto.ficha)} />
+        <Enlace rotulo={`Licencia ${foto.licencia}`} nombre={`Licencia ${foto.licencia} de ${foto.marca} ${foto.modelo}`} alPulsar={() => abrir(foto.licenciaUrl)} />
+      </View>
     </View>)}
   </Pantalla>;
 }

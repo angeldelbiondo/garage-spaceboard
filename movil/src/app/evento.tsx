@@ -102,6 +102,16 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
   const unSolo = esTaller && trabajos.length === 1 && !(itemViejo && itemViejo.costo !== null && itemViejo.costo !== evento?.costo);
   const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: unSolo ? centavos(costo) : centavos(trabajo.costo) }));
   const calculado = totalItems(items);
+  const totalEscrito = centavos(costo);
+  // El total del servicio anterior se dice una sola vez: en la primera fila que lo trae, no en cada una.
+  const completoUnaVez = (indice: number, anterior: { fecha: string; costo: number; total: number | null }) => {
+    if (anterior.total === null || anterior.total === anterior.costo) return "";
+    const primera = trabajos.findIndex((t) => {
+      const otro = precios?.get(claveTrabajo(t.descripcion));
+      return otro?.fecha === anterior.fecha && otro.total === anterior.total;
+    });
+    return primera === indice ? ` (servicio completo: ${dinero(anterior.total)})` : "";
+  };
   const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
   const confirmacion = (limpiar?: () => Promise<void>) => {
     celebrar(carro.id);
@@ -212,7 +222,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
           </Opciones>
         </>}
         {trabajos.length > 0 && !unSolo && <Texto style={estilos.nota}>Costo de cada uno en dólares, si lo sabes.</Texto>}
-        {trabajos.map((trabajo) => {
+        {trabajos.map((trabajo, indice) => {
           const nombre = trabajo.descripcion || (tipo === "mantenimiento" ? "este trabajo" : "esta pieza");
           const anterior = esTaller ? precios?.get(claveTrabajo(trabajo.descripcion)) : undefined;
           return <View key={trabajo.clave} style={local.trabajo}>
@@ -223,7 +233,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
                   onChangeText={(valor) => actualizarTrabajo(trabajo.clave, "descripcion", valor)}
                   style={[estilos.texto, local.entrada]} />
                 : <Texto style={local.rotulo}>{trabajo.descripcion}</Texto>}
-              {anterior && <Texto style={estilos.nota}>La última vez: {dinero(anterior.costo)} el {fechaLegible(anterior.fecha)}{anterior.total !== null && anterior.total !== anterior.costo ? ` (servicio completo: ${dinero(anterior.total)})` : ""}</Texto>}
+              {anterior && <Texto style={estilos.nota}>La última vez: {dinero(anterior.costo)} el {fechaLegible(anterior.fecha)}{completoUnaVez(indice, anterior)}</Texto>}
             </View>
             {!unSolo && (
               <View style={local.monto}>
@@ -239,14 +249,17 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
             </Pressable>
           </View>;
         })}
+        {!unSolo && calculado !== null && <Texto style={local.rotulo}>Suma de los trabajos: {dinero(calculado)}</Texto>}
         <Boton titulo={tipo === "mantenimiento" ? "Agregar otro trabajo" : "Agregar pieza o trabajo"} secundario
           alPulsar={() => agregarTrabajo("", true)} />
         <Cuando etiqueta="¿Cuándo fue?" valor={fecha} cambiar={con(cambiarFecha)} />
         {km}
         <Campo etiqueta={unSolo ? "¿Cuánto pagaste?" : "¿Cuánto pagaste en total?"} modo="decimal" valor={costo} cambiar={con(cambiarCosto)}
           ayuda={unSolo ? "En dólares, si lo sabes."
-            : calculado !== null && Number.isFinite(calculado)
-            ? `Si lo dejas vacío, usamos la suma de arriba: ${dinero(calculado)}.` : "En dólares, si lo sabes."} />
+            : calculado === null ? "En dólares, si lo sabes."
+            : totalEscrito === null ? `Si lo dejas vacío, usamos la suma de arriba: ${dinero(calculado)}.`
+            : totalEscrito === calculado ? "Coincide con la suma de los trabajos."
+            : `No coincide con la suma de los trabajos (${dinero(calculado)}). Guardamos el total que escribiste.`} />
       </>}
 
       {tipo === "mantenimiento" && avisos.length > 0 && <>

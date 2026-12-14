@@ -50,8 +50,9 @@ export function Opcion({ rotulo, activa, cambiar, bloqueada, universo }: {
   const u = tonos.universos[universo ?? contexto];
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: activa, disabled: bloqueada }} disabled={bloqueada} onPress={cambiar}
-      style={[local.opcion, activa && { borderColor: u.tinta, backgroundColor: u.suave }]}>
-      <Texto style={[local.rotuloOpcion, activa && { color: u.tinta, fontWeight: "600" }]}>{activa ? "✓ " : ""}{rotulo}</Texto>
+      style={[local.opcion, activa && { borderColor: tonos.texto, backgroundColor: tonos.suave }]}>
+      {/* Look adulto: la elegida se marca en grafito; el color del universo queda solo en la palomita. */}
+      <Texto style={[local.rotuloOpcion, activa && { color: tonos.texto, fontWeight: "600" }]}>{activa && <Texto style={{ color: u.tinta, fontWeight: "600" }}>✓ </Texto>}{rotulo}</Texto>
     </Pressable>
   );
 }

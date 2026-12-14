@@ -56,7 +56,7 @@ export default function DetallePanel() {
           {gasto?.parcial && <Texto style={estilos.bajada}>Resultado parcial: hay cargas o trabajos sin monto. Ábrelos en tu línea de tiempo para completarlos.</Texto>}
           {gasto?.eventos.map((e) => <Fila key={e.id} titulo={`${e.titulo ?? tiposEvento[e.tipo]} · ${dinero(e.costo!)}`} detalle={fechaLegible(e.fecha)}
             abrir={() => router.push({ pathname: "/evento", params: { carroId, id: e.id } })} />)}
-          <Boton titulo="Registrar gasto de servicio" alPulsar={() => registrar("mantenimiento")} />
+          <Boton titulo="Registrar mantenimiento" alPulsar={() => registrar("mantenimiento")} />
           {carro.combustible !== "electrico" && <Boton titulo="Registrar carga" secundario alPulsar={() => registrar("combustible")} />}
         </>}
         {dato === "servicio" && <>
