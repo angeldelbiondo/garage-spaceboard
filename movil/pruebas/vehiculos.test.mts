@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { aniosPara, crearCatalogo, leerMotor, motorTexto, nombreSugerido, normalizar } from "../src/datos/vehiculos.ts";
+import { aniosPara, crearCatalogo, crearSiglas, leerMotor, motorTexto, nombreSugerido, normalizar } from "../src/datos/vehiculos.ts";
 import { dinero, fechaDMA, fechaLegible, leerFechaDMA, resumirTrabajos } from "../src/datos/bitacora.ts";
 import { combinar } from "../scripts/vehiculos/combinar.mts";
 import { carrocerias } from "../src/datos/apariencia.ts";
@@ -81,4 +81,16 @@ test("años, motor, nombre y fechas legibles", () => {
   assert.equal(resumirTrabajos([]), null);
   assert.equal(dinero(5700), "$57.00");
   assert.equal(dinero(125000), "$1,250.00");
+});
+
+test("las siglas de las marcas populares no se repiten y distinguen las parecidas", () => {
+  const vistas = catalogo.populares.map((m) => catalogo.sigla(m));
+  assert.equal(new Set(vistas).size, vistas.length, vistas.join(","));
+  assert.equal(catalogo.sigla("Chevrolet"), "CH");
+  assert.equal(catalogo.sigla("Changan"), "CN");
+  assert.equal(catalogo.sigla("Chery"), "CR");
+  assert.equal(catalogo.sigla("Mercedes-Benz"), "MB");
+  assert.equal(catalogo.sigla("Great Wall"), "GW");
+  assert.equal(crearSiglas(["Marca Propia"]).get("Marca Propia"), "MP");
+  assert.equal(crearSiglas(["X"]).get("X"), "X");
 });

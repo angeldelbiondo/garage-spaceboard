@@ -33,9 +33,33 @@ function coincide(busqueda: string, ...textos: string[]) {
   return mejor;
 }
 
+/** Sigla de dos letras para la insignia. Las populares nunca se repiten entre sí. */
+export function crearSiglas(ordenadas: string[]) {
+  const usadas = new Set<string>();
+  const siglas = new Map<string, string>();
+  for (const marca of ordenadas) {
+    const limpia = normalizar(marca).toUpperCase();
+    const palabras = limpia.split(" ").filter(Boolean);
+    const [primera = "?", ...resto] = (palabras[0] ?? "?").split("");
+    const consonantes = resto.filter((l) => !"AEIOU".includes(l));
+    const vocales = resto.filter((l) => "AEIOU".includes(l));
+    const candidatas = [
+      ...(palabras.length > 1 ? [palabras[0][0] + palabras[1][0]] : []),
+      ...[...consonantes, ...vocales].map((l) => primera + l),
+      primera,
+    ];
+    const sigla = candidatas.find((c) => !usadas.has(c)) ?? candidatas[0];
+    usadas.add(sigla);
+    siglas.set(marca, sigla);
+  }
+  return siglas;
+}
+
 export function crearCatalogo(datos: DatosVehiculos) {
   const marcas = new Map(datos.marcas.map(([marca, modelos]) => [marca, modelos]));
   const populares = marcasPopulares.filter((marca) => marcas.has(marca));
+  const siglas = crearSiglas([...populares, ...[...marcas.keys()].filter((m) => !populares.includes(m))]);
+  const sigla = (marca: string) => siglas.get(marca) ?? crearSiglas([marca]).get(marca)!;
 
   function buscarMarcas(busqueda: string, limite = 40) {
     if (!normalizar(busqueda)) return populares;
@@ -64,7 +88,7 @@ export function crearCatalogo(datos: DatosVehiculos) {
       .map(([modelo]) => modelo);
   }
 
-  return { total: marcas.size, populares, existe: (marca: string) => marcas.has(marca), buscarMarcas, modelosDe, buscarModelos };
+  return { total: marcas.size, populares, existe: (marca: string) => marcas.has(marca), sigla, buscarMarcas, modelosDe, buscarModelos };
 }
 
 /** Años que se ofrecen, del más nuevo al más viejo. Usa los años del modelo cuando Wikidata los tiene. */
