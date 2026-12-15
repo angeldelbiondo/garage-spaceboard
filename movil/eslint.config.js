@@ -5,6 +5,8 @@
 // Límite conocido: no-restricted-imports solo ve import y export ... from; no ve require() ni import() dinámico.
 const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
+// Expo aplica parser y reglas de TypeScript solo a .ts y .tsx. El servidor MCP y su prueba son .mts: se reutiliza ese mismo bloque.
+const bloqueTypescript = require("eslint-config-expo/flat/utils/typescript.js").find((bloque) => bloque.files?.includes("**/*.ts"));
 
 const pantallas = ["**/app", "**/app/**"];
 const mensajePantallas =
@@ -46,6 +48,7 @@ module.exports = defineConfig([
       "no-restricted-imports": ["error", { patterns: [{ group: pantallas, message: mensajePantallas }] }],
     },
   },
+  { ...bloqueTypescript, files: ["mcp/**/*.mts", "pruebas/mcp.test.mts"] },
   { files: ["src/datos/**/*.ts"], rules: puro("^\\.\\./rutas/(resumen|seguimiento)(\\.tsx?)?$") },
   { files: ["src/rutas/datos.ts", "src/rutas/medicion.ts"], rules: puro("^\\./(resumen|seguimiento)(\\.tsx?)?$") },
 ]);

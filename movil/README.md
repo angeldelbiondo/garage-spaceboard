@@ -108,6 +108,10 @@ npx eas-cli@latest update --branch preview --environment preview --message "qué
 
 Se abre en Expo Go con el QR de la actualización en expo.dev, desde cualquier red y sin la PC prendida. La exportación queda en `dist/`, que git y TypeScript ignoran.
 
+## Consultar el garaje desde tu asistente (MCP)
+
+`npm --silent run mcp -- "ruta\a\Garage Spaceboard AAAA-MM-DD.zip"` abre una copia de la app como servidor MCP de solo lectura. Con eso, Claude Desktop o Claude Code responden con tus cifras: kilometraje, gasto, consumo, historial y la hoja para el mecánico. Especificación, herramientas y registro en el cliente: [MCP.md](MCP.md).
+
 ## Verificación
 
 ```powershell
