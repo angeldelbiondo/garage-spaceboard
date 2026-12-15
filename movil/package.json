@@ -39,6 +39,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@modelcontextprotocol/server": "^2.5.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -50,9 +52,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "tipos": "tsc --noEmit",
-    "lint": "eslint . --quiet --max-warnings 47",
+    "lint": "eslint . --quiet --max-warnings 41",
     "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.mts",
-    "qa": "node qa/todo.cjs"
+    "qa": "node qa/todo.cjs",
+    "mcp": "node --disable-warning=ExperimentalWarning mcp/garaje-mcp.mts"
   },
   "private": true
 }
