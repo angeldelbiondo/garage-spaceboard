@@ -61,6 +61,7 @@ export default function Rutas() {
     <Pantalla flotante>
       <Universo nombre="rutas" titulo="Rutas" bajada="Guarda cuánto recorriste y mira cuánto pudo costarte en combustible.">
         <Boton titulo="Registrar con GPS" alPulsar={() => router.push("/viaje?modo=gps")} />
+        <Boton titulo="Ver mi semana en el mapa" secundario alPulsar={() => router.push("/mapa")} />
         <Boton titulo="Ver un ejemplo" secundario alPulsar={() => router.push("/viaje?modo=ejemplo")} />
       </Universo>
       {lectura === "cargando" && <Texto accessibilityLiveRegion="polite">Abriendo tu historial…</Texto>}
