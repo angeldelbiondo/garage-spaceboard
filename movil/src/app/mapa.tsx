@@ -70,12 +70,27 @@ export default function Mapa() {
       {listo ? <>
         <Texto style={estilos.subtitulo}>{total.viajes} recorridos · {numero.format(Math.round(total.km))} km</Texto>
         <Texto style={estilos.bajada}>Tu ruta más repetida: {total.repetida}, {total.veces} veces.</Texto>
+        <View style={local.cifras}>
+          {([["Al volante", `${Math.floor(total.minutos / 60)} h ${total.minutos % 60} min`], ["Promedio", `${Math.round(total.kmh)} km/h`], ["Combustible", `≈ $${total.costo.toFixed(2)}`]] as const).map(([rotulo, valor]) => (
+            <View key={rotulo} style={local.cifra}><Texto style={estilos.nota}>{rotulo}</Texto><Texto style={local.valor}>{valor}</Texto></View>
+          ))}
+        </View>
+        <Texto style={estilos.nota}>Minutos al volante por día</Texto>
+        <View style={local.barras} accessibilityLabel={semana.map((r) => `${r.dia}: ${r.minutos} minutos`).join(", ")}>
+          {semana.map((r) => (
+            <View key={r.dia} style={local.columna}>
+              <Texto style={estilos.nota}>{r.minutos}</Texto>
+              <View style={{ width: "100%", height: r.minutos * 2, borderRadius: 6, backgroundColor: color }} />
+              <Texto style={estilos.nota}>{r.dia}</Texto>
+            </View>
+          ))}
+        </View>
       </> : <Texto style={estilos.subtitulo}>{semana[actual].dia} · {semana[actual].nombre}</Texto>}
       {semana.map((r, i) => (i < avance ? (
         <View key={r.dia} style={local.fila}>
           <Texto style={local.dia}>{r.dia}</Texto>
           <Texto style={{ flex: 1 }}>{r.nombre}</Texto>
-          <Texto style={estilos.nota}>{numero.format(Math.round(kmDe(r.puntos) * 10) / 10)} km</Texto>
+          <Texto style={estilos.nota}>{numero.format(Math.round(kmDe(r.puntos) * 10) / 10)} km · {r.minutos} min</Texto>
         </View>
       ) : null))}
       {listo && !sinMovimiento && <Boton titulo="Ver de nuevo" alPulsar={() => { mover(0); repetir(vuelta + 1); }} />}
@@ -87,4 +102,9 @@ const local = crearEstilos(() => ({
   mapa: { borderWidth: 1, borderColor: tonos.linea, borderRadius: 12, overflow: "hidden" },
   fila: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 36, borderBottomWidth: 1, borderBottomColor: tonos.linea },
   dia: { width: 36, fontWeight: "600" },
+  cifras: { flexDirection: "row", gap: 8 },
+  cifra: { flex: 1, borderWidth: 1, borderColor: tonos.linea, borderRadius: 12, padding: 10, gap: 2 },
+  valor: { fontSize: 18, fontWeight: "600" },
+  barras: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
+  columna: { flex: 1, alignItems: "center", gap: 4 },
 }));

@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Garage Spaceboard — demo</title><style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:radial-gradient(900px 700px at 75% 40%,#1f4a3a55,transparent 70%),radial-gradient(800px 600px at 15% 90%,#23365e55,transparent 70%),#121315;font-family:"Segoe UI",system-ui,sans-serif;color:#F1F2F3}
+#escena{display:flex;align-items:center;justify-content:center;gap:70px;height:100%;padding:0 30px}
+#info{width:430px}#info h1{font-size:30px;font-weight:600;line-height:1.2}#info .sub{color:#A3A6AC;margin:6px 0 28px;font-size:15px}
+#paso{color:#A3A6AC;font-size:14px;text-transform:uppercase;letter-spacing:.08em}#titulo{font-size:26px;font-weight:600;margin:8px 0 10px}#texto{font-size:19px;line-height:1.45;color:#DADCE0;min-height:110px}
+#barra{height:6px;background:#3a3c41;border-radius:3px;margin-top:18px;overflow:hidden}#barra i{display:block;height:100%;width:0;background:#F1F2F3;transition:width 1s linear}
+#reloj{margin-top:10px;font-size:14px;color:#A3A6AC}
+#compartido{display:none;margin-top:16px;background:#fff;color:#202124;border-radius:12px;padding:14px;font:12.5px/1.45 Consolas,monospace;white-space:pre-wrap;max-height:330px;overflow:hidden}
+#cont{width:418px;height:872px;display:flex;align-items:center;justify-content:center}
+#tel{width:418px;height:872px;position:relative;background:#0b0b0c;border-radius:64px;padding:14px;flex:none;box-shadow:0 0 0 2px #55575c,0 0 0 6px #232427,0 40px 80px rgba(0,0,0,.55);transform-origin:center}
+.boton{position:absolute;background:#3a3c41;border-radius:3px}.b1{left:-9px;top:150px;width:4px;height:34px}.b2{left:-9px;top:215px;width:4px;height:64px}.b3{left:-9px;top:295px;width:4px;height:64px}.b4{right:-9px;top:250px;width:4px;height:100px}
+#pantalla{width:390px;height:844px;border-radius:50px;overflow:hidden;background:#101112;position:relative}
+#estado{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;color:#F1F2F3;font-weight:600;font-size:15px}
+#isla{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:112px;height:32px;background:#000;border-radius:20px}
+iframe{width:390px;height:778px;border:0;display:block}
+#casa{height:19px;display:flex;justify-content:center;align-items:center}#casa i{width:130px;height:5px;background:#F1F2F3;border-radius:3px}
+#cursor{position:fixed;left:-80px;top:-80px;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(41,43,47,.30);border:2px solid #fff;box-shadow:0 0 0 2px #292B2F;pointer-events:none;z-index:9;transition:left .7s ease,top .7s ease,transform .15s}
+#cursor.toca{transform:scale(.55)}
+.pulso{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid #292B2F;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:8;animation:p .7s ease-out forwards}
+@keyframes p{from{opacity:1;transform:scale(.25)}to{opacity:0;transform:scale(1.3)}}
+#portada{pointer-events:none;position:absolute;inset:0;z-index:6;background:#101112;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s;font-size:24px;font-weight:600}
+#portada small{font-size:14px;font-weight:400;color:#A3A6AC}
+#aviso{position:absolute;left:10px;right:10px;top:8px;z-index:7;background:rgba(58,60,65,.97);border-radius:22px;padding:14px 16px;display:flex;gap:12px;color:#F1F2F3;box-shadow:0 14px 34px rgba(0,0,0,.55);transform:translateY(-190px);transition:transform .6s cubic-bezier(.2,1.5,.4,1)}
+#aviso.visible{transform:translateY(0)}#aviso .ico{width:40px;height:40px;border-radius:10px;background:#4FD39B;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+#aviso b{display:block;font-size:15px}#aviso span{font-size:13.5px;line-height:1.35;color:#DADCE0}#aviso em{font-style:normal;font-size:11px;color:#A3A6AC}
+#chat{position:absolute;inset:47px 0 19px;z-index:5;background:#101112;display:none;flex-direction:column;padding:16px;gap:10px}
+#chat h2{font-size:22px;color:#F1F2F3}#chat .nota{font-size:12.5px;color:#E8C468;border:1px solid #6b5a2b;border-radius:10px;padding:8px 10px}
+.msg{max-width:82%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.4;animation:sube .35s ease-out}.yo{align-self:flex-end;background:#4FD39B;color:#0B1A14}.app{align-self:flex-start;background:#26282c;color:#F1F2F3}
+@keyframes sube{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style></head><body><div id="escena">
+<div id="info"><h1>Garage Spaceboard</h1><div class="sub">La bitácora privada de tu carro · Proyecto final UTP</div>
+<div id="paso"></div><div id="titulo"></div><div id="texto"></div><pre id="compartido"></pre><div id="barra"><i></i></div><div id="reloj"></div></div>
+<div id="cont"><div id="tel"><i class="boton b1"></i><i class="boton b2"></i><i class="boton b3"></i><i class="boton b4"></i>
+<div id="pantalla"><div id="estado"><span id="hora">9:41</span><span>●●● ▮</span></div><div id="isla"></div><div id="portada">Garage Spaceboard<small>Preparando tu garaje…</small></div><div id="aviso"><div class="ico">⛽</div><div><b>¿Ya echaste combustible? <em>ahora</em></b><span>Llevas ≈ 540 km desde tu último tanque lleno y sueles llegar a 600. Anótalo en un toque.</span></div></div><div id="chat"></div><iframe name="app" src="/" allow="cross-origin-isolated"></iframe><div id="casa"><i></i></div></div></div></div>
+</div><div id="cursor"></div><script>
+const $=id=>document.getElementById(id);
+function ajustar(){const k=Math.min(1,(innerHeight-24)/884);$('tel').style.transform='scale('+k+')';$('cont').style.width=418*k+'px';$('cont').style.height=872*k+'px';}
+addEventListener('resize',ajustar);ajustar();
+</script></body></html>

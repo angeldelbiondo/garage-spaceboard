@@ -17,4 +17,6 @@ test("resumen: cuenta viajes, km y la ruta más repetida", () => {
   assert.equal(r.repetida, "Casa → Costa del Este");
   assert.equal(r.veces, 3);
   assert.ok(r.km > 30 && r.km < 80, String(r.km));
+  assert.equal(r.minutos, 148);
+  assert.ok(Math.abs(r.costo - r.km * 0.0748) < 0.001);
 });
