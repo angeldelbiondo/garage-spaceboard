@@ -6,7 +6,7 @@ const { spawn } = require('node:child_process');
 const { chromium } = require(path.join(__dirname, '..', '..', 'movil', 'qa', 'node_modules', 'playwright'));
 
 const PUERTO = 8796;
-const { unzipSync, strFromU8 } = require(path.join(__dirname, '..', '..', 'movil', 'qa', 'node_modules', 'fflate'));
+const { unzipSync, strFromU8 } = require(path.join(__dirname, '..', '..', 'movil', 'node_modules', 'fflate'));
 // Gasto por mes (cargas y servicios) calculado de la misma copia que se restaura.
 const gastoPorMes = () => {
   const { tablas } = JSON.parse(strFromU8(unzipSync(fs.readFileSync(path.join(__dirname, 'copia-demo.zip')))['datos.json']));
@@ -104,13 +104,14 @@ const TOTAL = Object.values(ESCENAS).reduce((a, b) => a + b, 0);
           setTimeout(() => { barra.style.height = Math.round(170 * valor / tope) + 'px'; }, 80);
         }
         document.getElementById('texto').style.minHeight = '0';
-        document.getElementById('texto').after(caja);
+        const titulo = document.createElement('div'); titulo.textContent = 'Gasto por mes (cargas y servicios)'; titulo.style.cssText = 'margin-top:18px;font-size:14px;color:#A3A6AC';
+        document.getElementById('texto').after(titulo, caja); titulo.id = 'grafica-titulo';
       }, gastoPorMes());
       await tocar(b(/^Consumo/), 3500);
       await bajar(220, 3);
     });
     await escena('ficha', async () => {
-      await page.evaluate(() => document.getElementById('grafica')?.remove());
+      await page.evaluate(() => { document.getElementById('grafica')?.remove(); document.getElementById('grafica-titulo')?.remove(); });
       await decir('La Ficha del carro', 'Foto de referencia, kilometraje, servicio y gasto en una sola pantalla.');
       await ir('/ficha?carroId=corolla'); await espera(4500);
       await decir('Datos y especificaciones', 'Motor, transmisión, color y consumo medido. La foto se puede pintar o cambiar por la tuya.');
