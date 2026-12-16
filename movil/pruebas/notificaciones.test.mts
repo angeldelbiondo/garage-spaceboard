@@ -6,6 +6,7 @@ import {
   type Notificacion, type OperacionesAvisos, type Programado,
 } from "../src/datos/notificaciones.ts";
 import { proximoVencimiento, vencimientos } from "../src/datos/panel.ts";
+import { enSerie } from "../src/datos/serie.ts";
 
 const hoy = "2026-11-15";
 const ahora = new Date(2026, 10, 15, 8, 0);
@@ -187,6 +188,14 @@ test("R3 horario: 21:00:30 sale a las 9:00 de mañana", () => {
   assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 21, 0, 30)), { dia: "2026-11-16", cuando: new Date(2026, 10, 16, 9) });
 });
 
+test("R4 borde 09:00:30: el hecho de hoy ya pasó la hora de envío y sale en un minuto, dentro de la ventana", () => {
+  assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 9, 0, 30)), { dia: hoy, cuando: new Date(2026, 10, 15, 9, 1, 30) });
+});
+
+test("R4 borde 21:00:00 exacto: ya está fuera de la ventana y sale a las 9:00 de mañana", () => {
+  assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 21, 0, 0)), { dia: "2026-11-16", cuando: new Date(2026, 10, 16, 9) });
+});
+
 const deseado = (id: string): Notificacion => ({ id, carroId: "ficticio", avisoId: id, dia: hoy, titulo: `${id} · Mi carro`, cuerpo: `Texto de ${id}` });
 
 /** Teléfono y registro en memoria. `fallaEn` y `fallaCancelarEn` simulan un error de expo para ese id. */
@@ -245,4 +254,26 @@ test("R3 sincronización: un error al cancelar un id no detiene los demás; ese 
   tel.fallaCancelarEn = null;
   await ejecutarSincronizacion(ops, [], ahora);
   assert.deepEqual([...tel.pendientes], []);
+});
+
+test("R4 vigencia: una sincronización lenta y vencida no guarda el registro; la siguiente sí", { timeout: 2000 }, async () => {
+  const { tel, ops } = telefonoFalso();
+  let liberar = () => {};
+  const atascado = new Promise<void>((resolver) => { liberar = resolver; });
+  // La primera se queda colgada al programar: vence y la segunda corre con el mismo teléfono y el mismo registro.
+  const lenta: OperacionesAvisos = { ...ops, programar: async (aviso) => { await atascado; await ops.programar(aviso); } };
+  const ejecuciones: Promise<void>[] = [];
+  const sincronizar = enSerie(async (vigente: () => boolean, operaciones: OperacionesAvisos, deseados: Notificacion[]) => {
+    const ejecucion = ejecutarSincronizacion(operaciones, deseados, ahora, vigente);
+    ejecuciones.push(ejecucion);
+    await ejecucion;
+  }, 20);
+  const vencida = sincronizar(lenta, [deseado("uno")]);
+  const siguiente = sincronizar(ops, [deseado("dos")]);
+  await assert.rejects(vencida, /tardó más de 20 ms/);
+  await siguiente;
+  assert.deepEqual([...tel.registro.keys()], ["dos"]);
+  liberar();
+  await ejecuciones[0];
+  assert.deepEqual([...tel.registro.keys()], ["dos"], "la vencida no guarda encima del registro de la siguiente");
 });

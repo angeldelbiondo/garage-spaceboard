@@ -57,13 +57,13 @@ export async function notificacionesDelGaraje(db: SQLiteDatabase, ahora = new Da
 }
 
 /** Deja programados los avisos que tienen un hecho detrás y quita los que ya no lo tienen. Cada hecho se avisa una sola vez. */
-async function sincronizarAhora(db: SQLiteDatabase) {
+async function sincronizarAhora(vigente: () => boolean, db: SQLiteDatabase) {
   if (await estadoAvisos() !== "activos") return;
   await crearCanal();
   // Un solo instante para todo el cálculo: horario, día del texto y registro salen de la misma lectura del reloj.
   const ahora = new Date();
   const deseadas = await notificacionesDelGaraje(db, ahora);
-  await ejecutarSincronizacion(operacionesDelTelefono(ahora), deseadas, ahora);
+  await ejecutarSincronizacion(operacionesDelTelefono(ahora), deseadas, ahora, vigente);
 }
 
 /** Lo que expo y el almacén de la app hacen por la sincronización. La lógica vive en src/datos/notificaciones.ts. */

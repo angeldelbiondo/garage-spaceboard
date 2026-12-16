@@ -42,18 +42,23 @@ const respaldo = zipSync({ 'datos.json': strToU8(JSON.stringify({
     await b(/^Consumo[ :]/).click();
     await comprobarPanel();
   }
-  async function cerrarEditor() {
+  // H10: una lectura del tablero menor que otra del mismo día no se guarda sin confirmar. El aviso sale en línea y se confirma con «Sí, guardar».
+  async function cerrarEditor({ lecturaMenor = false } = {}) {
     await b('Guardar').click();
+    if (lecturaMenor) {
+      await texto(/^Esta lectura es menor que la del .+ \(\d[\d,]* km\)\. ¿Es correcta\?$/).waitFor();
+      await b('Sí, guardar').click();
+    }
     await b('Listo').click();
   }
-  async function registrarCarga({ km, litros, lleno }) {
+  async function registrarCarga({ km, litros, lleno, lecturaMenor = false }) {
     await b('Registrar carga').click();
     await page.getByLabel('¿Cuánto pagaste?').fill('30');
     await b(/Litros y kilometraje/).click();
     if (litros !== undefined) await page.getByLabel('¿Cuántos litros cargaste?').fill(String(litros));
     if (km !== undefined) await page.getByLabel('¿Cuántos km marcaba el tablero?').fill(String(km));
     if (lleno) await page.getByRole('switch', { name: '¿Llenaste el tanque?' }).click();
-    await cerrarEditor();
+    await cerrarEditor({ lecturaMenor });
     await abrirConsumo();
   }
   try {
@@ -82,7 +87,7 @@ const respaldo = zipSync({ 'datos.json': strToU8(JSON.stringify({
     await captura('2-estimado-persistente');
 
     await registrarCarga({ km: 10500, litros: 30, lleno: true });
-    await registrarCarga({ km: 10000, litros: 40, lleno: true });
+    await registrarCarga({ km: 10000, litros: 40, lleno: true, lecturaMenor: true });
     await registrarCarga({ lleno: false });
     await texto(/km\/L · Estimado de la versión$/).waitFor();
     await b(/Faltan litros/).click();
@@ -93,7 +98,7 @@ const respaldo = zipSync({ 'datos.json': strToU8(JSON.stringify({
     await texto(/km\/L · Estimado de la versión$/).waitFor();
     await b(/Faltan kilómetros/).click();
     await page.getByLabel('¿Cuántos km marcaba el tablero?').fill('10200');
-    await cerrarEditor();
+    await cerrarEditor({ lecturaMenor: true });
     await abrirConsumo();
     await texto('10 L/100 km').waitFor();
     await texto('10 km/L · Medido en tus cargas').waitFor();

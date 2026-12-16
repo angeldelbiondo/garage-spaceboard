@@ -30,12 +30,15 @@ const colores = ['Blanco', 'Negro', 'Plata', 'Gris', 'Rojo', 'Azul', 'Verde', 'A
     await page.getByRole('heading', { name: '¿De qué color es tu carro?', exact: true }).waitFor();
   }
 
+  // Metro sirve el asset con su nombre; el export estático le agrega un hash al contenido (mazda-cx-5-blanco.<hash>.webp).
+  // Por eso el nombre se compara aceptando un hash opcional antes de la extensión, no el nombre exacto.
   async function confirmarFoto(archivo, rotulo) {
     await texto(rotulo).waitFor();
-    await imagen.evaluate(async (img, nombre) => {
+    const patron = new RegExp('(^|/)' + archivo.replace(/\.webp$/, '') + '(\\.[0-9a-f]+)?\\.webp(\\?|$)').source;
+    await imagen.evaluate(async (img, { patron: fuente, nombre }) => {
       await img.decode();
-      if (!img.currentSrc.includes(nombre)) throw new Error('La foto visible no coincide con ' + nombre);
-    }, archivo);
+      if (!new RegExp(fuente).test(img.currentSrc)) throw new Error('La foto visible no coincide con ' + nombre);
+    }, { patron, nombre: archivo });
   }
 
   async function editarColor(color) {
@@ -103,7 +106,8 @@ const colores = ['Blanco', 'Negro', 'Plata', 'Gris', 'Rojo', 'Azul', 'Verde', 'A
     assert.deepEqual(await personal.screenshot(), capturaPersonal);
     await captura('3-foto-personal');
 
-    await page.route(/kia-rio-amarillo\.webp(?:\?|$)/, (ruta) => ruta.abort());
+    // Metro no pone hash al nombre del asset y el export estático sí: la regex acepta el hash opcional.
+    await page.route(/kia-rio-amarillo(?:\.[0-9a-f]+)?\.webp(?:\?|$)/, (ruta) => ruta.abort());
     await elegir('Kia', 'Rio');
     await b('Amarillo').click();
     await confirmarFoto('kia-rio.webp', 'Pintura original de la foto');

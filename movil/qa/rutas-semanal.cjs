@@ -103,6 +103,8 @@ fs.writeFileSync(path.join(out, 'rutas-semanal.zip'), respaldo);
     await ver(/Última lectura: 45,000 km el 25 dic 2026\. Sumamos 30 km de 2 viajes de Rutas confirmados para este carro después de ese día\. Es un estimado/);
     await page.screenshot({ path: path.join(out, '00-km-estimado.png') });
     await b('Volver al garaje').click();
+    // «Volver al garaje» navega dentro de la app: el goto solo va después de ver el destino (si no, la carga se aborta).
+    await ver('Mi garaje');
     await page.goto(base + '/rutas');
     await ver('28 dic 2026 al 3 ene 2027');
     await metrica('Distancia registrada', '43 km', '4 de 5 viajes · 1 parcial');

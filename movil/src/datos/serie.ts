@@ -2,11 +2,19 @@
  * Encadena las llamadas: cada una espera a que termine la anterior, falle o no (sin librerías).
  * Así dos sincronizaciones de avisos no se pisan el registro ni programan el mismo aviso dos veces.
  * Cada tarea tiene un tiempo máximo: si se vence, se reporta como error y la cola sigue con la siguiente.
+ * La tarea recibe `vigente()`: es falso desde que empieza la siguiente. Una tarea vencida sigue en segundo plano
+ * y no debe guardar encima de lo que ya guardó la siguiente.
  */
-export function enSerie<A extends unknown[]>(tarea: (...args: A) => Promise<void>, maximoMs = 30_000): (...args: A) => Promise<void> {
+export function enSerie<A extends unknown[]>(
+  tarea: (vigente: () => boolean, ...args: A) => Promise<void>, maximoMs = 30_000,
+): (...args: A) => Promise<void> {
   let cola: Promise<void> = Promise.resolve();
+  let generacion = 0;
   return (...args) => {
-    const turno = cola.then(() => conTiempoMaximo(tarea(...args), maximoMs));
+    const turno = cola.then(() => {
+      const mia = ++generacion;
+      return conTiempoMaximo(tarea(() => mia === generacion, ...args), maximoMs);
+    });
     cola = turno.catch(() => undefined);
     return turno;
   };

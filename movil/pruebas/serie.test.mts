@@ -6,7 +6,7 @@ const pausa = (ms: number) => new Promise<void>((resolver) => setTimeout(resolve
 
 test("dos sincronizaciones no se solapan: la segunda espera a que termine la primera", async () => {
   const bitacora: string[] = [];
-  const tarea = enSerie(async (nombre: string, ms: number) => {
+  const tarea = enSerie(async (_vigente, nombre: string, ms: number) => {
     bitacora.push(`inicio ${nombre}`);
     await pausa(ms);
     bitacora.push(`fin ${nombre}`);
@@ -17,7 +17,7 @@ test("dos sincronizaciones no se solapan: la segunda espera a que termine la pri
 
 test("un fallo no detiene la cola: la llamada siguiente corre igual", async () => {
   const bitacora: string[] = [];
-  const tarea = enSerie(async (fallar: boolean) => {
+  const tarea = enSerie(async (_vigente, fallar: boolean) => {
     bitacora.push(fallar ? "falla" : "corre");
     if (fallar) throw new Error("falla");
   });
@@ -30,7 +30,7 @@ test("un fallo no detiene la cola: la llamada siguiente corre igual", async () =
 
 test("una tarea que nunca resuelve vence a su tiempo máximo y la siguiente corre", { timeout: 2000 }, async () => {
   const bitacora: string[] = [];
-  const tarea = enSerie(async (nombre: string, colgar: boolean) => {
+  const tarea = enSerie(async (_vigente, nombre: string, colgar: boolean) => {
     bitacora.push(`inicio ${nombre}`);
     if (colgar) await new Promise<void>(() => {});
     bitacora.push(`fin ${nombre}`);
@@ -40,4 +40,17 @@ test("una tarea que nunca resuelve vence a su tiempo máximo y la siguiente corr
   await assert.rejects(colgada, /tardó más de 20 ms/);
   await siguiente;
   assert.deepEqual(bitacora, ["inicio colgada", "inicio siguiente", "fin siguiente"]);
+});
+
+test("R4 vigencia: una tarea vencida ve su señal en falso cuando empieza la siguiente; la última sigue vigente", { timeout: 2000 }, async () => {
+  const vigencias: Array<() => boolean> = [];
+  const tarea = enSerie(async (vigente: () => boolean, colgar: boolean) => {
+    vigencias.push(vigente);
+    if (colgar) await new Promise<void>(() => {});
+  }, 20);
+  const vencida = tarea(true);
+  const siguiente = tarea(false);
+  await assert.rejects(vencida, /tardó más de 20 ms/);
+  await siguiente;
+  assert.deepEqual(vigencias.map((vigente) => vigente()), [false, true]);
 });

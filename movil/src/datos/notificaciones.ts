@@ -159,8 +159,11 @@ export type OperacionesAvisos = {
  * lo ya programado queda registrado y no se reprograma en la siguiente sincronización.
  * Un error al cancelar un id no detiene los demás: ese id sigue pendiente y la siguiente sincronización lo vuelve a cancelar.
  * Un error al programar detiene la sincronización: lo que falta sale en la siguiente.
+ * `vigente` dice si esta sincronización sigue siendo la última que empezó: una vencida (la siguiente ya corre) no guarda el registro (R4).
  */
-export async function ejecutarSincronizacion(ops: OperacionesAvisos, deseados: Notificacion[], ahora: Date): Promise<void> {
+export async function ejecutarSincronizacion(
+  ops: OperacionesAvisos, deseados: Notificacion[], ahora: Date, vigente: () => boolean = () => true,
+): Promise<void> {
   const pendientes = await ops.pendientes();
   const plan = sincronizar(await ops.leerRegistro(), deseados, ahora, pendientes);
   const ids = new Set(deseados.map((n) => n.id));
@@ -177,10 +180,10 @@ export async function ejecutarSincronizacion(ops: OperacionesAvisos, deseados: N
   // Un aviso que se va a programar entra al registro solo cuando el teléfono lo confirma.
   const registro = new Map(plan.programadosNuevos);
   for (const aviso of plan.programar) registro.delete(aviso.id);
-  await ops.guardarRegistro(new Map(registro));
+  if (vigente()) await ops.guardarRegistro(new Map(registro));
   for (const aviso of plan.programar) {
     await ops.programar(aviso);
     registro.set(aviso.id, { cuerpo: aviso.cuerpo, cuando: aviso.cuando.getTime() });
-    await ops.guardarRegistro(new Map(registro));
+    if (vigente()) await ops.guardarRegistro(new Map(registro));
   }
 }
