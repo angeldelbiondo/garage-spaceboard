@@ -8,10 +8,10 @@ Garage Spaceboard es la bitácora privada de un carro (mantenimiento, combustibl
 
 | La guía pide | Dónde está | Estado |
 |---|---|---|
-| Repositorio Git con uso de branch | Este repo; ramas `feat/mcp-garaje` (merge `--no-ff` 4e45acb) y `docs/entrega-curso` | Hecho en local; el push lo corre Angel ([publicar.ps1](github/publicar.ps1)) |
+| Repositorio Git con uso de branch | Este repo; ramas `feat/mcp-garaje`, `docs/entrega-curso` y `fix/auditoria` (merges `--no-ff` 4e45acb y 4733e86) | Hecho en local; el push lo corre Angel ([publicar.ps1](github/publicar.ps1)) |
 | Issues | [github/issues.json](github/issues.json): 13 hechos (con sus commits) y 8 abiertos | Listos; se crean con `publicar.ps1` |
 | Commits identificables (humano, agente) | Tabla de autoría en [AI-DEVELOPMENT-LOG.md](../../docs/AI-DEVELOPMENT-LOG.md), generada con [autoria-commits.py](autoria-commits.py) | Hecho. Los commits no llevan firma de IA por regla del director; la autoría se documenta en el log |
-| PRs / equivalente | PR `docs/entrega-curso → main` ([cuerpo](github/pr-entrega.md)); Angel lo revisa y hace merge en GitHub | Listo; se abre con `publicar.ps1` |
+| PRs / equivalente | Merges `--no-ff` revisados: `feat/mcp-garaje` (4e45acb) y `docs/entrega-curso` + `fix/auditoria` (4733e86); descripción en [pr-entrega.md](github/pr-entrega.md) | Hecho en local; las ramas se suben con `publicar.ps1` |
 | Pruebas automatizadas | `npm run qa`: 10 recorridos de Playwright contra la app web ([movil/qa](../../movil/qa)) | Hecho |
 | Pruebas unitarias | `npm test`: 158 pruebas con `node --test` ([movil/pruebas](../../movil/pruebas)) | Hecho |
 | Historial de cambios | [CHANGELOG.md](../../CHANGELOG.md) | Hecho |
@@ -40,7 +40,6 @@ Garage Spaceboard es la bitácora privada de un carro (mantenimiento, combustibl
 
 ## Antes del 16 de diciembre, 5:30 p. m. (lo hace Angel)
 
-1. Correr `pwsh entregables/universidad/github/publicar.ps1`: push, issues y PR.
+1. Correr `pwsh entregables/universidad/github/publicar.ps1`: push de main y ramas, e issues.
 2. Dar acceso al profesor: el repo es privado (invitarlo como colaborador o cambiar la visibilidad).
-3. Revisar el PR en GitHub y hacer merge.
-4. Subir a Teams el enlace del repo y el PDF de la presentación.
+3. Subir a Teams el enlace del repo y el PDF de la presentación.

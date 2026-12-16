@@ -6,9 +6,8 @@ $raiz = (git rev-parse --show-toplevel)
 Set-Location $raiz
 gh auth status | Out-Null
 
-Write-Host "1/3 Push de main y de la rama de la entrega"
-git push origin main
-git push -u origin docs/entrega-curso
+Write-Host "1/3 Push de main y de las ramas de trabajo (sus merges --no-ff son el equivalente de PR)"
+git push origin main feat/mcp-garaje docs/entrega-curso fix/auditoria
 
 Write-Host "2/3 Issues"
 $existentes = gh issue list --state all --limit 200 --json title | ConvertFrom-Json | ForEach-Object { $_.title }
@@ -23,7 +22,4 @@ foreach ($i in $issues) {
   Write-Host "  $($i.estado): $url"
 }
 
-Write-Host "3/3 Pull request de la entrega (revísalo y haz merge tú en GitHub)"
-$pr = gh pr list --head docs/entrega-curso --state all --json url | ConvertFrom-Json
-if ($pr.Count) { Write-Host "  ya existe: $($pr[0].url)" }
-else { gh pr create --base main --head docs/entrega-curso --title "docs: entrega del proyecto final del curso" --body-file "$PSScriptRoot/pr-entrega.md" }
+Write-Host "3/3 PR: las ramas ya estan integradas con merge --no-ff (4e45acb y 4733e86); se ven en GitHub en el historial de main."
