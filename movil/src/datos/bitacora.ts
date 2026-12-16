@@ -47,9 +47,9 @@ export function sumarDias(fecha: string, dias: number) {
 }
 
 const cifra = new Intl.NumberFormat("es-PA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-/** Dólares como se escriben en Panamá: 5700 → "$57.00"; 125000 → "$1,250.00". */
+/** Dólares como se escriben en Panamá: 5700 → "$57.00"; 125000 → "$1,250.00". Un valor no finito → "—", nunca "$NaN". */
 export function dinero(centavos: number) {
-  return `$${cifra.format(centavos / 100)}`;
+  return Number.isFinite(centavos) ? `$${cifra.format(centavos / 100)}` : "—";
 }
 
 const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
@@ -82,11 +82,35 @@ export function resumirTrabajos(items: Item[]) {
   return texto.length <= 80 ? texto : `${nombres[0].slice(0, 60)} y más`;
 }
 
+export const MENSAJE_MONTO = "Revisa los montos: usa números como 45.50.";
+
+/**
+ * Lo que la persona escribe en un campo numérico: null si está vacío; lanza MENSAJE_MONTO si no es un número válido.
+ * Acepta miles con coma, formato de Panamá («1,250.00», «1,250»). Con 3 decimales (litros) la coma sigue siendo decimal: «3,125» = 3.125.
+ */
 export function cantidad(valor: string, decimales = 0): number | null {
-  const limpio = valor.trim().replace(",", ".");
-  if (!limpio) return null;
+  const texto = valor.trim();
+  if (!texto) return null;
+  const miles = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(texto) && (texto.includes(".") || decimales < 3);
+  const limpio = miles ? texto.replace(/,/g, "") : texto.replace(",", ".");
   const patron = decimales ? new RegExp(`^\\d+(?:\\.\\d{1,${decimales}})?$`) : /^\d+$/;
-  return patron.test(limpio) && Number.isFinite(Number(limpio)) ? Number(limpio) : NaN;
+  if (!patron.test(limpio)) throw new Error(MENSAJE_MONTO);
+  return Number(limpio);
+}
+
+/** true si el texto está vacío o es una cantidad válida. No lanza. */
+export function montoValido(valor: string, decimales = 0) {
+  try {
+    cantidad(valor, decimales);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Para pantallas que muestran su propio aviso: null si está vacío o no es válido, sin lanzar. */
+export function cantidadSegura(valor: string, decimales = 0) {
+  return montoValido(valor, decimales) ? cantidad(valor, decimales) : null;
 }
 
 export function centavos(valor: string) {
@@ -94,8 +118,28 @@ export function centavos(valor: string) {
   return numero === null ? null : Math.round(numero * 100);
 }
 
+/** Centavos para pantallas: null si está vacío o no es válido, sin lanzar. */
+export function centavosSeguros(valor: string) {
+  return montoValido(valor, 2) ? centavos(valor) : null;
+}
+
 export function totalItems(items: Item[]) {
   return items.some((item) => item.costo !== null) ? items.reduce((suma, item) => suma + (item.costo ?? 0), 0) : null;
+}
+
+/**
+ * Al quitar un trabajo y quedar uno solo con monto, su casilla de monto se oculta y su monto pasa al total para no perderlo.
+ * Si el total estaba vacío o era la suma de los trabajos anteriores, pasa sin aviso. Si era otro valor escrito a mano,
+ * también pasa y `ajustado` es true para avisarlo, salvo que ya fuera el monto que queda (el total no cambia de valor).
+ * Sin monto en el trabajo que queda, o si quedan varios, el total no se toca.
+ */
+export function totalTrasQuitar(total: string, anteriores: { costo: string }[], restantes: { costo: string }[]) {
+  const [unico] = restantes;
+  if (restantes.length !== 1 || centavosSeguros(unico.costo) === null) return { total, ajustado: false };
+  const suma = totalItems(anteriores.map(({ costo }) => ({ descripcion: "", costo: centavosSeguros(costo) })));
+  const vacio = total.trim() === "";
+  const escrito = centavosSeguros(total);
+  return { total: unico.costo, ajustado: !vacio && escrito !== suma && escrito !== centavosSeguros(unico.costo) };
 }
 
 export function leerCarros(db: SQLiteDatabase) {
@@ -142,9 +186,10 @@ export async function leerEvento(db: SQLiteDatabase, id: string, carroId: string
   return { ...evento, items, fotos: fotos.map((foto) => foto.archivo) };
 }
 
-export async function odometroActual(db: SQLiteDatabase, carroId: string) {
+/** Lectura más alta del tablero hasta hoy: las de fecha posterior no cuentan, igual que en `kmActual`. */
+export async function odometroActual(db: SQLiteDatabase, carroId: string, hoy = hoyLocal()) {
   const fila = await db.getFirstAsync<{ km: number | null }>(
-    "SELECT MAX(odometro_km) AS km FROM eventos WHERE carro_id = ?", carroId
+    "SELECT MAX(odometro_km) AS km FROM eventos WHERE carro_id = ? AND fecha <= ?", carroId, hoy
   );
   return fila?.km ?? null;
 }
@@ -198,9 +243,10 @@ export async function guardarFotoCarro(db: SQLiteDatabase, id: string, anterior:
   if (cambio.changes !== 1) throw new Error("El carro o su foto cambió. Vuelve a abrir la ficha.");
 }
 
-export async function guardarEvento(db: SQLiteDatabase, evento: DetalleEvento, editar = false) {
+export async function guardarEvento(db: SQLiteDatabase, evento: DetalleEvento, editar = false, hoy = hoyLocal()) {
   const { id, carroId, fecha, tipo, odometro, costo, titulo, notas, litros, lleno, recordatorioId, items, fotos } = evento;
   if (!fechaValida.safeParse(fecha).success) throw new Error("Elige una fecha válida.");
+  if (fecha > hoy) throw new Error("La fecha no puede ser después de hoy.");
   if (!Object.hasOwn(tiposEvento, tipo)) throw new Error("El tipo de registro no está disponible.");
   if (!entero.nullable().safeParse(odometro).success || (tipo === "odometro" && odometro === null)) {
     throw new Error("Escribe los km que marca el tablero, solo con números.");
@@ -308,9 +354,9 @@ export async function guardarAviso(db: SQLiteDatabase, aviso: Aviso) {
 
 /** `km`: el que muestra la pantalla (puede ser estimado con viajes). Sin él, la lectura más alta del tablero. */
 export async function avisosVisibles(db: SQLiteDatabase, carroId: string, hoy = hoyLocal(), km?: number | null): Promise<AvisoVisible[]> {
-  const [avisos, kmActual] = await Promise.all([leerAvisos(db, carroId), km !== undefined ? km : odometroActual(db, carroId)]);
+  const [avisos, kmActual] = await Promise.all([leerAvisos(db, carroId), km !== undefined ? km : odometroActual(db, carroId, hoy)]);
   const lista = await Promise.all(avisos.map(async (aviso) => {
-    const vence = proximoAviso(aviso, await ultimoCumplimiento(db, aviso.id));
+    const vence = proximoAviso(aviso, await ultimoCumplimiento(db, aviso.id, hoy));
     const fecha = vence?.fecha;
     const km = vence?.km;
     const faltanKm = km == null || kmActual === null ? null : km - kmActual;

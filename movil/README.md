@@ -82,7 +82,7 @@ La prueba del paso 1 usa dos carros ficticios. Registra un servicio a 25,000 km 
 
 Verificado en Chrome con Expo web: ese recorrido completo, una carga de US$20 sin litros, conservar la edición al cancelar la salida y eliminar fotos del navegador al borrar un evento o un carro. En iPhone queda comprobar el selector de fotos, la eliminación de archivos y el movimiento y cierre de la cortina con Expo Go.
 
-La app usa las tablas SQLite v5. Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
+La app usa SQLite con el esquema versión 7 (detalle en [docs/specs/data-model.md](../docs/specs/data-model.md)). Las fotos quedan en el directorio de la app en el teléfono y en archivos locales del navegador en la vista web. Al eliminar el registro se limpian sus fotos. Los registros de muestra de Rutas son independientes de los carros. Al reiniciar, Garaje abre el primer carro disponible.
 
 Las [especificaciones por generación](ESPECIFICACIONES.md) provienen de Wikipedia en inglés (CC BY-SA 4.0), con revisión exacta y selector manual cuando falta el dato. Incluyen motores, transmisiones y tracción globales, sin asegurar versiones vendidas en Panamá. El informe de cobertura y los comandos de regeneración y pruebas están en ese documento.
 
@@ -147,9 +147,11 @@ La alarma de Android es inexacta (ventana de una hora), así que el reloj se pon
 
 **Regresión completa.** Con Metro activo, `$env:QA_BASE_URL = 'http://localhost:8770'; npm run qa` corre los 10 recorridos en orden y para en el primero que falla (`npm run qa -- dark` usa el tema oscuro donde aplica). Se corre entera antes de cada commit que cambie la interfaz: dos veces un QA viejo se rompió por correr solo una parte.
 
+**Regresión sin Metro (CI).** `npm run qa:estatico` exporta la web (`expo export --platform web`, salida en `dist/`), la sirve en `127.0.0.1:8790` con `qa/servidor-estatico.cjs` (mismas cabeceras que `metro.config.js`, y las rutas sin extensión caen en `index.html`) y corre los 10 recorridos contra ese servidor. `PORT` cambia el puerto. No necesita Metro y termina solo. El job `qa` del CI lo corre con el Chromium que instala Playwright (`QA_CHROMIUM_CHANNEL=chromium`); si falla, sube `test-results/` como artefacto.
+
 ### Guardarraíles de código
 
-`tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, un solo job en cada push a `main` y cada pull request, sin costo), el pre-commit y tu terminal.
+`tipos`, `lint` y `test` se repiten solos en tres lugares: el CI (`.github/workflows/ci.yml`, dos jobs en cada push a `main` y cada pull request, sin costo: `verificar` con tipos, lint y pruebas, y `qa` con la regresión visual), el pre-commit y tu terminal.
 
 - **Lint.** `eslint.config.js` parte de la configuración oficial de Expo (`eslint-config-expo`, SDK 58) y agrega los límites entre capas. Cada regla dice qué hacer. `src/datos` y los módulos puros (`src/rutas/datos.ts`, `src/rutas/medicion.ts`) no importan pantallas, componentes ni React, porque las pruebas los corren con `node --test` sin Metro. Las pantallas (`src/app`) no se importan desde otros módulos. `pruebas/limites-lint.test.mts` comprueba que esas reglas siguen mordiendo.
 - **Avisos.** Tres reglas del React Compiler (`react-hooks/refs`, `react-hooks/set-state-in-effect`, `react-hooks/immutability`) están en aviso porque la app no activa el compilador y marcaban 33 usos existentes. `npm run lint` muestra solo errores y aplica el tope de avisos (`--max-warnings`), que solo baja: si falla por el tope, corrige los avisos nuevos, no subas el número. La lista completa de avisos sale con `npx eslint .` (o `npx eslint <archivo>`). Cuando se limpien, esas reglas pasan a `error`.

@@ -47,7 +47,7 @@ Grupo nuevo tonos.ficha: nueve tokens por tema. Los colores de universo se reuti
 
 ## Persistencia y recuperación
 
-No cambia SQLite v5 ni los datos de especificaciones. La selección sigue temporal hasta Guardar; Cancelar conserva lo anterior y no escribe archivos. Guardar conserva la foto completa, copia la nueva antes de cambiar la referencia y limpia la anterior después. Los errores de copia y limpieza conservan sus salidas de recuperación. Gestos existentes de Gesture Handler/Reanimated y siete botones para ajustar sin gestos.
+No agrega migraciones a SQLite (entonces en la versión 5) ni los datos de especificaciones. La selección sigue temporal hasta Guardar; Cancelar conserva lo anterior y no escribe archivos. Guardar conserva la foto completa, copia la nueva antes de cambiar la referencia y limpia la anterior después. Los errores de copia y limpieza conservan sus salidas de recuperación. Gestos existentes de Gesture Handler/Reanimated y siete botones para ajustar sin gestos.
 
 ## Archivos alcanzados
 

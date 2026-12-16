@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { iniciarDatos } from "../src/datos/garaje.ts";
 import {
-  avisosVisibles, borrarCarro, borrarEvento, cantidad, centavos, claveTrabajo, guardarAviso, guardarCarro,
-  guardarEvento, leerCarros, leerEvento, leerEventos, leerUltimaCarga, odometroActual, preciosAnteriores, type Carro, type DetalleEvento,
+  avisosVisibles, borrarCarro, borrarEvento, cantidad, cantidadSegura, centavos, centavosSeguros, claveTrabajo, dinero, guardarAviso, guardarCarro,
+  guardarEvento, leerCarros, leerEvento, leerEventos, leerUltimaCarga, montoValido, odometroActual, preciosAnteriores, totalItems, totalTrasQuitar,
+  type Carro, type DetalleEvento,
 } from "../src/datos/bitacora.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
@@ -86,7 +87,7 @@ test("monto parcial, fechas reales y recordatorios por fecha, km, ambos y único
     await iniciarDatos(db);
     await guardarCarro(db, carro("A"));
     assert.equal(centavos("20,05"), 2005);
-    assert.equal(centavos("10.005").toString(), "NaN");
+    assert.throws(() => centavos("10.005"), /Revisa los montos/);
     assert.equal(cantidad("3,125", 3), 3.125);
     const carga = {
       ...servicio, id: "g", tipo: "combustible" as const, titulo: null, odometro: null,
@@ -167,13 +168,112 @@ test("preciosAnteriores da el último costo de cada trabajo del mismo carro, sin
   } finally { sqlite.close(); }
 });
 
+test("H14: «1,250.00» y «1,250» son 125000 centavos, y lo vacío es null", () => {
+  assert.equal(centavos("1,250.00"), 125000);
+  assert.equal(centavos("1,250"), 125000);
+  assert.equal(centavos(""), null);
+});
+
+test("H14: «45.678» es inválido y se marca; nunca queda como NaN", () => {
+  assert.throws(() => centavos("45.678"), /Revisa los montos/);
+  assert.throws(() => centavos("10.005"), /Revisa los montos/);
+});
+
+test("H14: km y litros con miles, y las versiones que no lanzan dan null o aceptan válido", () => {
+  assert.equal(cantidad("1,250"), 1250);
+  assert.equal(cantidad("1,250.5", 1), 1250.5);
+  assert.equal(cantidad("3,125", 3), 3.125);
+  assert.throws(() => cantidad("1.5"), /Revisa los montos/);
+  assert.equal(montoValido("45.678", 2), false);
+  assert.equal(montoValido("", 2), true);
+  assert.equal(cantidadSegura("45.678", 2), null);
+  assert.equal(cantidadSegura("1,250.00", 2), 1250);
+  assert.equal(centavosSeguros("45.678"), null);
+  assert.equal(centavosSeguros("1,250.00"), 125000);
+});
+
+test("H14: totalItems no produce NaN con montos de Panamá", () => {
+  assert.equal(totalItems([{ descripcion: "Aceite", costo: centavos("1,250.00") }, { descripcion: "Filtro", costo: null }]), 125000);
+});
+
+test("H09: al quedar un solo trabajo con monto, su monto pasa al total; avisa solo si el total era otro valor escrito a mano", () => {
+  const anteriores = [{ costo: "20" }, { costo: "10" }];
+  const queda = [{ costo: "20" }];
+  // Total vacío o igual a la suma anterior: pasa sin aviso.
+  assert.deepEqual(totalTrasQuitar("", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("  ", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("30", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("30.00", anteriores, queda), { total: "20", ajustado: false });
+  // Otro valor escrito a mano: pasa y se avisa.
+  assert.deepEqual(totalTrasQuitar("60", anteriores, queda), { total: "20", ajustado: true });
+  // Sin monto en el trabajo que queda, o con más de uno: el total no se toca.
+  assert.deepEqual(totalTrasQuitar("60", anteriores, [{ costo: "" }]), { total: "60", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("", [{ costo: "" }, { costo: "" }], [{ costo: "" }]), { total: "", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("", [{ costo: "20" }, { costo: "10" }, { costo: "5" }], [{ costo: "20" }, { costo: "10" }]),
+    { total: "", ajustado: false });
+});
+
+test("R3: si el total ya es el monto que queda, no cambia de valor y no avisa de ajuste", () => {
+  const anteriores = [{ costo: "20" }, { costo: "10" }];
+  const queda = [{ costo: "20" }];
+  assert.deepEqual(totalTrasQuitar("20", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("20.00", anteriores, queda), { total: "20", ajustado: false });
+});
+
+test("R2: odometroActual ignora lecturas con fecha posterior a hoy, como kmActual", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    const lectura = (id: string, fecha: string, odometro: number): DetalleEvento => ({
+      id, carroId: "A", tipo: "odometro", fecha, odometro, costo: null, titulo: null, notas: null, litros: null, lleno: null,
+      recordatorioId: null, items: [], fotos: [],
+    });
+    await guardarEvento(db, lectura("pasada", "2026-12-10", 15500), false, "2026-12-10");
+    await guardarEvento(db, lectura("futura", "2026-12-20", 99999), false, "2026-12-20");
+    assert.equal(await odometroActual(db, "A", "2026-12-15"), 15500);
+    assert.equal(await odometroActual(db, "A", "2026-12-20"), 99999);
+  } finally { sqlite.close(); }
+});
+
+test("H14: dinero de un valor no finito no imprime $NaN", () => {
+  assert.equal(dinero(5700), "$57.00");
+  assert.equal(dinero(Number.NaN), "—");
+});
+
 test("preciosAnteriores trae el total del servicio para dar contexto al precio de un trabajo", async () => {
   const { db, sqlite } = abrirMemoria();
   try {
     await iniciarDatos(db);
     await guardarCarro(db, carro("A"));
     await guardarEvento(db, { ...servicio, id: "completo", fecha: "2026-12-20", odometro: 26000, costo: 6000, fotos: [],
-      items: [{ descripcion: "Cambio de aceite", costo: 4500 }, { descripcion: "Filtro de aceite", costo: 1200 }] });
+      items: [{ descripcion: "Cambio de aceite", costo: 4500 }, { descripcion: "Filtro de aceite", costo: 1200 }] }, false, "2026-12-20");
     assert.deepEqual((await preciosAnteriores(db, "A")).get("cambio de aceite"), { costo: 4500, fecha: "2026-12-20", total: 6000 });
+  } finally { sqlite.close(); }
+});
+
+test("H03: un registro con fecha posterior a hoy se rechaza; el de hoy se guarda", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    const base = { ...servicio, carroId: "A", fotos: [], recordatorioId: null };
+    await assert.rejects(guardarEvento(db, { ...base, id: "futuro", fecha: "2026-12-16" }, false, "2026-12-15"), /La fecha no puede ser después de hoy\./);
+    await guardarEvento(db, { ...base, id: "hoy", fecha: "2026-12-15" }, false, "2026-12-15");
+    assert.deepEqual((await leerEventos(db, "A")).map((e) => e.id), ["hoy"]);
+  } finally { sqlite.close(); }
+});
+
+test("H11: un cumplimiento con fecha futura no mueve el próximo aviso de Recordatorios", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    await guardarAviso(db, { id: "aceite-A", carroId: "A", titulo: "Aceite", fecha: "2026-11-01", cadaDias: 90, cadaKm: null, desdeKm: null });
+    // Un registro con fecha futura pudo quedar guardado antes de la validación: no debe contar.
+    sqlite.exec(`INSERT INTO eventos (id, carro_id, tipo, fecha, costo_centavos, recordatorio_id, creado_ms) VALUES
+      ('pasado', 'A', 'mantenimiento', '2026-12-01', 4500, 'aceite-A', 1),
+      ('futuro', 'A', 'mantenimiento', '2026-12-20', 4500, 'aceite-A', 2)`);
+    assert.equal((await avisosVisibles(db, "A", "2026-12-15"))[0].vence?.fecha, "2027-03-01");
   } finally { sqlite.close(); }
 });

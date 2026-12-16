@@ -69,6 +69,9 @@ function archivo(datos) {
   async function guardar() {
     await b('Guardar viaje').click();
     await b('Ver mis rutas').click();
+    // «Ver mis rutas» navega dentro de la app: se espera a que Rutas cargue su lista antes de cualquier goto que venga después.
+    // El botón cambia de rótulo según la vista guardada (historial completo o semana), así que se aceptan los dos.
+    await b(/^(Ver todo el historial|Ver viajes de la semana)$/).waitFor();
   }
   const abrir = nombre => b(new RegExp('^' + nombre)).click();
   const km = () => page.getByLabel('¿Cuántos km recorriste?');
@@ -88,6 +91,8 @@ function archivo(datos) {
     await ver('$1.00');
     await b('Volver').click();
     await b('Registrar con GPS').click();
+    // Navega dentro de la app: se espera el destino antes de elegir el carro (carrera vista bajo carga).
+    await ver('Registra tu recorrido');
     await b(/Sentra de prueba/).click();
     await b('Registrar a mano').click();
     await ver(/cargas disponibles al abrir el registro manual/);
@@ -113,6 +118,8 @@ function archivo(datos) {
     await ver('$4.40');
     await guardar();
     await b('Registrar con GPS').click();
+    // Navega dentro de la app: se espera el destino antes de elegir el carro (carrera vista bajo carga).
+    await ver('Registra tu recorrido');
     await b(/Sentra de prueba/).click();
     await b('Registrar a mano').click();
     await b('Otra fecha').click();
@@ -194,6 +201,8 @@ function archivo(datos) {
       };
     });
     await b('Registrar con GPS').click();
+    // Navega dentro de la app: se espera el destino antes de elegir el carro (carrera vista bajo carga).
+    await ver('Registra tu recorrido');
     await b(/Apodo nuevo de prueba/).click();
     await b('Iniciar viaje').click();
     await ver('Registrando la ruta');

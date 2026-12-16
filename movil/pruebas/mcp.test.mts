@@ -379,6 +379,20 @@ test("copia de versión nueva: da el mensaje «nueva»", async () => {
   });
 });
 
+test("copia con foto: carga bien, la foto no estorba y las herramientas responden", async () => {
+  const foto = "d9704334-9c58-4e59-a35a-713dcabb85d9.jpg";
+  const datos = await datosDePrueba({ extra: `UPDATE carros SET foto = '${foto}' WHERE id = 'uno';` });
+  const garaje = await cargarGaraje(zipSync({ "datos.json": strToU8(JSON.stringify(datos)), [`fotos/${foto}`]: strToU8("foto ficticia de prueba") }));
+  await conCliente(garaje, async (cliente) => {
+    contieneLinea(textoDe(await llamar(cliente, "listar_carros")), "2 carros en la copia:");
+    for (const [name, args] of LLAMADAS) {
+      const r = await llamar(cliente, name, args);
+      assert.notEqual(r.isError, true, `${name} devolvió error: ${textoDe(r)}`);
+      assert.match(textoDe(r), PIE, `${name} no termina con la fecha de referencia`);
+    }
+  });
+});
+
 test("proceso real: StdioClientTransport arranca el servidor con un ZIP y lista las 6 herramientas", async () => {
   const carpeta = await mkdtemp(join(tmpdir(), "garaje-mcp-"));
   let cliente: Client | undefined;

@@ -1,6 +1,4 @@
 import type { SQLiteDatabase } from "expo-sqlite";
-import { carrocerias, coloresCarro } from "./apariencia.ts";
-import { transmisionesValidas, tracciones } from "./vehiculos.ts";
 
 /*
  * Modelo de datos de la versión 1 (decidido el 14 de noviembre de 2026, PLAN-INICIO.md).
@@ -111,16 +109,23 @@ const migraciones = [
      resumen TEXT NOT NULL
    );`,
   version2,
+  // Listas congeladas: una migración aplicada no cambia aunque cambien las listas vivas.
+  // Para ampliarlas, agrega una migración que recree la tabla (lo exige la prueba H05 de pruebas/garaje.test.mts).
   `ALTER TABLE carros ADD COLUMN color TEXT NOT NULL DEFAULT 'plata'
-     CHECK (color IN (${Object.keys(coloresCarro).map((c) => `'${c}'`).join(",")}));
+     CHECK (color IN ('blanco','negro','plata','gris','rojo','azul','verde','amarillo','naranja','vino','beige'));
    ALTER TABLE carros ADD COLUMN carroceria TEXT
-     CHECK (carroceria IS NULL OR carroceria IN (${Object.keys(carrocerias).map((c) => `'${c}'`).join(",")}));`,
+     CHECK (carroceria IS NULL OR carroceria IN ('sedan','suv','hatchback','pickup','coupe','convertible','mpv','familiar'));`,
   `ALTER TABLE carros ADD COLUMN foto_encuadre TEXT
      CHECK (foto_encuadre IS NULL OR json_valid(foto_encuadre));`,
   `ALTER TABLE carros ADD COLUMN transmision TEXT
-     CHECK (transmision IS NULL OR transmision IN (${transmisionesValidas.map((v) => `'${v}'`).join(",")}));
+     CHECK (transmision IS NULL OR transmision IN (
+       'manual','manual-1','manual-2','manual-3','manual-4','manual-5','manual-6','manual-7','manual-8','manual-9','manual-10','manual-11','manual-12',
+       'automatica','automatica-1','automatica-2','automatica-3','automatica-4','automatica-5','automatica-6','automatica-7','automatica-8','automatica-9','automatica-10','automatica-11','automatica-12',
+       'cvt','cvt-1','cvt-2','cvt-3','cvt-4','cvt-5','cvt-6','cvt-7','cvt-8','cvt-9','cvt-10','cvt-11','cvt-12',
+       'dct','dct-1','dct-2','dct-3','dct-4','dct-5','dct-6','dct-7','dct-8','dct-9','dct-10','dct-11','dct-12',
+       'e-cvt','e-cvt-1','e-cvt-2','e-cvt-3','e-cvt-4','e-cvt-5','e-cvt-6','e-cvt-7','e-cvt-8','e-cvt-9','e-cvt-10','e-cvt-11','e-cvt-12'));
    ALTER TABLE carros ADD COLUMN traccion TEXT
-     CHECK (traccion IS NULL OR traccion IN (${Object.keys(tracciones).map((v) => `'${v}'`).join(",")}));`,
+     CHECK (traccion IS NULL OR traccion IN ('delantera','trasera','4x4','awd'));`,
   `CREATE TABLE ajustes (clave TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL);`,
   `ALTER TABLE carros ADD COLUMN referencia_consumo_id TEXT
      CHECK (referencia_consumo_id IS NULL OR length(trim(referencia_consumo_id)) BETWEEN 1 AND 120);`,
@@ -162,10 +167,11 @@ export function proximoAviso(r: Recordatorio, ultimo: Cumplimiento | null) {
   };
 }
 
-export async function ultimoCumplimiento(db: SQLiteDatabase, recordatorioId: string) {
+/** Último registro que cumplió el recordatorio hasta `hoy`: uno con fecha futura todavía no cuenta. */
+export async function ultimoCumplimiento(db: SQLiteDatabase, recordatorioId: string, hoy: string) {
   return db.getFirstAsync<Cumplimiento>(
     `SELECT fecha, odometro_km AS odometroKm FROM eventos
-     WHERE recordatorio_id = ? ORDER BY fecha DESC, creado_ms DESC LIMIT 1`,
-    recordatorioId
+     WHERE recordatorio_id = ? AND fecha <= ? ORDER BY fecha DESC, creado_ms DESC LIMIT 1`,
+    recordatorioId, hoy
   );
 }

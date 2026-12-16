@@ -56,7 +56,8 @@ test("copia ida y vuelta: todas las tablas, foto compartida una sola vez y sus b
         carga: { id: "carga-borrada-despues", fecha: "1970-01-01" } } };
     e.sqlite.prepare("UPDATE viajes SET resumen = ?").run(JSON.stringify(viaje));
     const incoherente = await datosParaCopia(e.db);
-    incoherente.tablas.viajes[0].carro_id = null;
+    // Copia.tablas es Partial, así que viajes es opcional en el tipo; esta copia sí trae el viaje sembrado arriba.
+    incoherente.tablas.viajes![0].carro_id = null;
     await assert.rejects(prepararCopia(fuente(zipDatos(incoherente)), e.recursos));
     const copia = await guardarCopia(e.db, e.recursos);
     assert.deepEqual({ ...inicial }, { carros: 1, registros: 1, items: 1, avisos: 1, viajes: 1, fotos: 1 });

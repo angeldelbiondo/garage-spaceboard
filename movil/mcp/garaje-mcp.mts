@@ -1,7 +1,7 @@
-// Servidor MCP del garaje (movil/MCP.md). Solo lectura: carga una copia ZIP en memoria y responde por stdio.
+// Servidor MCP del garaje (movil/MCP.md). Solo lectura: lee una copia ZIP por partes desde el disco, la carga en una base en memoria y responde por stdio.
 // stdout es el canal JSON-RPC: todo log va a stderr.
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { open, type FileHandle } from "node:fs/promises";
 import { McpServer, type CallToolResult, type ToolAnnotations } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
@@ -48,11 +48,13 @@ function almacenEnMemoria(): Almacen {
     },
     crear: async (ruta) => {
       if (archivos.has(ruta)) throw errorDeArchivo("EEXIST", ruta);
+      // ponytail: las fotos no se guardan. prepararCopia solo compara sus nombres y el servidor no las muestra; así una copia con cientos de MB no ocupa RAM.
+      const descartar = ruta.includes("/fotos/");
       const partes: Uint8Array[] = [];
       archivos.set(ruta, new Uint8Array());
       return {
-        escribir: async (trozo) => { partes.push(trozo.slice()); },
-        cerrar: async () => { archivos.set(ruta, new Uint8Array(Buffer.concat(partes))); },
+        escribir: async (trozo) => { if (!descartar) partes.push(trozo.slice()); },
+        cerrar: async () => { archivos.set(ruta, descartar ? new Uint8Array() : new Uint8Array(Buffer.concat(partes))); },
         abortar: async () => { archivos.delete(ruta); },
       };
     },
@@ -64,16 +66,32 @@ function almacenEnMemoria(): Almacen {
   };
 }
 
-/** Valida el ZIP con prepararCopia (mismas reglas que «Restaurar copia») y deja la base en memoria lista. */
-export async function cargarGaraje(bytes: Uint8Array): Promise<Garaje> {
+/** Fuente que lee rangos del ZIP desde el disco con un handle abierto: el archivo nunca entra entero en RAM. */
+async function fuenteDeArchivo(archivo: FileHandle): Promise<Fuente> {
+  const { size } = await archivo.stat();
+  return {
+    tamano: size,
+    leer: async (inicio, cantidad) => {
+      const buffer = new Uint8Array(cantidad);
+      const { bytesRead } = await archivo.read(buffer, 0, cantidad, inicio);
+      return new Uint8Array(buffer.subarray(0, bytesRead));
+    },
+    cerrar: () => { void archivo.close(); },
+  };
+}
+
+/** Valida el ZIP con prepararCopia (mismas reglas que «Restaurar copia») y deja la base en memoria lista. Acepta los bytes o una Fuente que lee del disco. */
+export async function cargarGaraje(fuente: Fuente | Uint8Array): Promise<Garaje> {
   const base = abrirMemoria();
-  const fuente: Fuente = { tamano: bytes.length, leer: async (inicio, cantidad) => bytes.slice(inicio, inicio + cantidad), cerrar: () => {} };
+  const origen: Fuente = fuente instanceof Uint8Array
+    ? { tamano: fuente.length, leer: async (inicio, cantidad) => fuente.slice(inicio, inicio + cantidad), cerrar: () => {} }
+    : fuente;
   const recursos: RecursosCopia = {
     almacen: almacenEnMemoria(),
     id: randomUUID,
     temporal: async () => ({ db: base.db, cerrar: async () => {} }),
   };
-  const preparada = await prepararCopia(fuente, recursos);
+  const preparada = await prepararCopia(origen, recursos);
   // La copia ya está validada: desde aquí la base solo se lee. El motor rechaza cualquier escritura.
   await base.db.execAsync("PRAGMA query_only = ON");
   return { db: base.db, creada: preparada.datos.creada };
@@ -302,11 +320,15 @@ async function principal() {
     process.exit(1);
   }
   let garaje: Garaje;
+  let archivo: FileHandle | undefined;
   try {
-    garaje = await cargarGaraje(await readFile(ruta));
+    archivo = await open(ruta, "r");
+    garaje = await cargarGaraje(await fuenteDeArchivo(archivo));
   } catch (error) {
     console.error(`No pude abrir la copia: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
+  } finally {
+    await archivo?.close();
   }
   await crearServidor(garaje).connect(new StdioServerTransport());
 }

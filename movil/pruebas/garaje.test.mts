@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { iniciarDatos, proximoAviso, ultimoCumplimiento } from "../src/datos/garaje.ts";
+import { carrocerias, coloresCarro } from "../src/datos/apariencia.ts";
+import { tracciones, transmisionesValidas } from "../src/datos/vehiculos.ts";
 import { abrirMemoria } from "./sqlite.mts";
 
 test("la versión 2 conserva los viajes de la versión 1 y borra en cascada", async () => {
@@ -23,7 +25,7 @@ test("la versión 2 conserva los viajes de la versión 1 y borra en cascada", as
     run(`INSERT INTO fotos (id, evento_id, archivo, creado_ms) VALUES ('f1', 'e1', 'e1-1.jpg', 1)`);
     run(`UPDATE viajes SET carro_id = 'c1' WHERE id = 'v1'`);
 
-    assert.deepEqual({ ...(await ultimoCumplimiento(db, "r1")) }, { fecha: "2026-11-10", odometroKm: 25000 });
+    assert.deepEqual({ ...(await ultimoCumplimiento(db, "r1", "2026-12-15")) }, { fecha: "2026-11-10", odometroKm: 25000 });
 
     assert.throws(() => run(`INSERT INTO eventos (id, carro_id, tipo, fecha, litros, creado_ms)
                              VALUES ('e2', 'c1', 'reparacion', '2026-11-10', 30, 1)`), /CHECK/);
@@ -76,4 +78,76 @@ test("el próximo aviso parte del último cumplimiento y respeta fecha, km y avi
   const placa = { cadaDias: null, cadaKm: null, fecha: "2027-03-01", desdeKm: null };
   assert.deepEqual(proximoAviso(placa, null), { fecha: "2027-03-01", km: null });
   assert.equal(proximoAviso(placa, { fecha: "2027-02-20", odometroKm: null }), null);
+});
+
+test("H03/H11: el último cumplimiento ignora los registros con fecha posterior a hoy", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    sqlite.exec(`INSERT INTO carros (id, apodo, creado_ms) VALUES ('c2', 'Carro ficticio', 1);
+      INSERT INTO recordatorios (id, carro_id, titulo, cada_km, fecha, desde_km, creado_ms)
+        VALUES ('r2', 'c2', 'Cambio de aceite', 5000, '2026-06-01', 20000, 1);
+      INSERT INTO eventos (id, carro_id, tipo, fecha, odometro_km, recordatorio_id, creado_ms) VALUES
+        ('pasado', 'c2', 'mantenimiento', '2026-11-10', 25000, 'r2', 1),
+        ('futuro', 'c2', 'mantenimiento', '2027-11-12', 99000, 'r2', 2)`);
+    assert.deepEqual({ ...(await ultimoCumplimiento(db, "r2", "2026-12-15")) }, { fecha: "2026-11-10", odometroKm: 25000 });
+    assert.equal(await ultimoCumplimiento(db, "r2", "2026-11-09"), null);
+  } finally {
+    sqlite.close();
+  }
+});
+
+function valoresDelCheck(sql: string, columna: string) {
+  const coincidencia = new RegExp(`\\b${columna} IN \\(([^)]*)\\)`).exec(sql);
+  return coincidencia ? [...coincidencia[1].matchAll(/'([^']*)'/g)].map((valor) => valor[1]) : [];
+}
+
+test("H05: los CHECK de carros igualan las listas vivas (agrega una migración para ampliarlas)", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    const sql = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'carros'").get()!.sql as string;
+    const vivas: Record<string, readonly string[]> = {
+      color: Object.keys(coloresCarro),
+      carroceria: Object.keys(carrocerias),
+      transmision: transmisionesValidas,
+      traccion: Object.keys(tracciones),
+    };
+    for (const [columna, lista] of Object.entries(vivas)) {
+      assert.deepEqual([...valoresDelCheck(sql, columna)].sort(), [...lista].sort(),
+        `Agrega una migración que amplíe el CHECK de ${columna}: una base ya migrada no cambia`);
+    }
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("H05: una base nueva usa las listas de su migración, no las listas vivas que cambian después", async () => {
+  // Simula un cambio de lista en el código: la migración ya escrita no debe recogerlo.
+  const futuro = "zz-futuro";
+  const colores: Record<string, string> = coloresCarro;
+  const carrosImpl: Record<string, string> = carrocerias;
+  const traccionesImpl: Record<string, string> = tracciones;
+  colores[futuro] = "Futuro";
+  carrosImpl[futuro] = "Futuro";
+  traccionesImpl[futuro] = "Futuro";
+  transmisionesValidas.push(futuro);
+  try {
+    const { db, sqlite } = abrirMemoria();
+    try {
+      // Node carga otra copia del módulo usando el query como llave de caché; tsc no resuelve ese specifier, así que el tipo viene de la ruta sin query.
+      const rutaViva = "../src/datos/garaje.ts?listas-vivas=1";
+      const garajeNuevo: typeof import("../src/datos/garaje.ts") = await import(rutaViva);
+      await garajeNuevo.iniciarDatos(db);
+      const todo = sqlite.prepare("SELECT group_concat(sql, ' ') AS todo FROM sqlite_master").get()!.todo as string;
+      assert.equal(todo.includes(futuro), false, "La migración sigue la lista viva en vez de su literal");
+    } finally {
+      sqlite.close();
+    }
+  } finally {
+    delete colores[futuro];
+    delete carrosImpl[futuro];
+    delete traccionesImpl[futuro];
+    transmisionesValidas.splice(transmisionesValidas.indexOf(futuro), 1);
+  }
 });

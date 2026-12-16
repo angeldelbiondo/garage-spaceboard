@@ -4,7 +4,7 @@ Permite consultar el garaje desde tu asistente de IA (Claude Desktop, Claude Cod
 
 ## Resultado
 
-La persona pregunta en lenguaje natural («¿cuándo le cambié el aceite al Corolla y cuánto pagué?») y su asistente responde con las cifras de su propia bitácora, con los mismos cálculos de la app. Mientras la IA dentro de la app espera la fase 6 (suscripción y DeepSeek, ver RUTA en el vault), este camino es gratis: la persona usa el asistente que ya tiene.
+La persona pregunta en lenguaje natural («¿cuándo le cambié el aceite al Corolla y cuánto pagué?») y su asistente responde con las cifras de su propia bitácora, con los mismos cálculos de la app. Mientras la IA dentro de la app espera la fase 6 del plan (IA por voz; la suscripción y la función en la nube con DeepSeek van en la fase 5, ver `PLAN-INICIO.md`), este camino es gratis: la persona usa el asistente que ya tiene.
 
 ## Arquitectura
 
@@ -55,7 +55,7 @@ SQLite en memoria (node:sqlite) ── src/datos/* y src/rutas/*: la misma lógi
      ```
      Cierra y vuelve a abrir Claude Desktop.
 
-Requiere Node 22.18 o más nuevo (corre TypeScript sin compilar; probado en Node 24.11). El servidor carga el ZIP completo en memoria, fotos incluidas, aunque no las usa: con copias de cientos de MB conviene más RAM (pendiente: descartar las fotos al leer). SDK: `@modelcontextprotocol/server` 2.5 (licencia MIT), en devDependencies para que no entre en la app.
+Requiere Node 22.18 o más nuevo (corre TypeScript sin compilar; probado en Node 24.11). Lee el ZIP por partes desde el disco y descarta las fotos al cargar: no las necesita para responder. SDK: `@modelcontextprotocol/server` 2.5 (licencia MIT), en devDependencies para que no entre en la app.
 
 ## Criterios de aceptación
 

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["pruebas/**/*.mts", "mcp/**/*.mts"],
+  "exclude": ["scripts", "dist"]
+}

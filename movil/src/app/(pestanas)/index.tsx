@@ -1,4 +1,4 @@
-﻿import { useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState, type ReactNode } from "react";
@@ -14,7 +14,7 @@ import { nombreSugerido } from "../../datos/vehiculos";
 import { Anillo, EscenaCarro, SiluetaCarro } from "../../garaje-graficos";
 import { useGaraje } from "../../garaje-contexto";
 import { EstadoLectura, Fila, SelectorCarro, useLectura } from "../../garaje-ui";
-import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos, type NombreUniverso } from "../../visual";
+import { Boton, Pantalla, Texto, Universo, crearEstilos, estilos, tonos } from "../../visual";
 
 const numero = new Intl.NumberFormat("es-PA", { maximumFractionDigits: 1 });
 
@@ -31,7 +31,7 @@ export default function Garaje() {
       <Texto style={estilos.bajada}>Elige tu carro y su color. Cada carga y servicio que registres tendrá su lugar aquí.</Texto>
       <Boton titulo="Agregar primer carro" alPulsar={() => router.push("/carro")} />
     </>}
-    {!cargando && !fallo && <Fila titulo="Tus datos" detalle="Guardar y restaurar una copia del garaje" abrir={() => router.push("/tus-datos")} />}
+    <Fila titulo="Tus datos" detalle="Guardar y restaurar una copia del garaje" abrir={() => router.push("/tus-datos")} />
   </Pantalla>;
 }
 
@@ -80,12 +80,12 @@ function Historial({ carro }: { carro: Carro }) {
     {!carro.carroceria && !carro.foto && !fotoModelo(carro.marca, carro.modelo) && <Texto style={estilos.nota}>Ilustración de referencia. Elige su forma en Editar carro.</Texto>}
     {datos === undefined ? <EstadoLectura fallo={fallo} reintentar={reintentar} /> : <>
       <View testID="panel-garaje" style={local.bento}>
-        <Dato universo="rutas" titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)}` : "—"} unidad={km !== null ? "km" : undefined} detalle={odometro?.estimado && odometro.lectura ? `Tablero ${numero.format(odometro.lectura.km)} + ${numero.format(odometro.extraKm)} km de viajes` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={20} strokeWidth={1.8} />} />
-        <Dato universo="recordatorios" titulo="Próximo servicio" valor={servicio ? servicio.estado ?? (plazo || "—") : "—"}
+        <Dato titulo="Kilometraje actual" valor={km !== null ? `${aprox}${numero.format(km)}` : "—"} unidad={km !== null ? "km" : undefined} detalle={odometro?.estimado && odometro.lectura ? `Tablero ${numero.format(odometro.lectura.km)} + ${numero.format(odometro.extraKm)} km de viajes` : km !== null ? "Lectura del tablero" : "Anota los km"} abrir={() => panel("km")} icono={<Gauge color={tonos.odometro} size={20} strokeWidth={1.8} />} />
+        <Dato titulo="Próximo servicio" valor={servicio ? servicio.estado ?? (plazo || "—") : "—"}
           detalle={proximo?.aviso.titulo ?? "Crea un aviso"} abrir={() => panel("servicio")} icono={<Anillo progreso={proximo?.progreso ?? null} />} />
-        <Dato universo="garaje" titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
+        <Dato titulo="Gasto del mes" valor={gasto?.centavos != null ? dinero(gasto.centavos) : "—"}
           detalle={gasto?.centavos == null ? "Anota un gasto" : gasto?.parcial ? "Parcial · faltan montos" : "Cargas y trabajos"} abrir={() => panel("gasto")} icono={<CircleDollarSign color={tonos.universos.garaje.tinta} size={20} strokeWidth={1.8} />} />
-        <Dato universo="rutas" titulo="Consumo" valor={consumo ? numero.format(100 / consumo.valor) : "—"} unidad={consumo ? "L/100 km" : undefined}
+        <Dato titulo="Consumo" valor={consumo ? numero.format(100 / consumo.valor) : "—"} unidad={consumo ? "L/100 km" : undefined}
           detalle={costoKm ? `≈ $${(costoKm.centavosKm / 100).toFixed(2)} por km · ${costoKm.etiqueta === "medido" ? "medido" : "estimado"}` : consumo?.etiqueta === "medido" ? "Medido en tus cargas" : consumo ? "Estimado de la versión" : carro.combustible === "electrico" ? "Carro eléctrico" : "Ver cómo medirlo"} abrir={() => panel("consumo")} icono={<Fuel color={tonos.combustible} size={20} strokeWidth={1.8} />} />
       </View>
       <View testID="te-toca" style={local.siguiente}>
@@ -116,7 +116,7 @@ function Historial({ carro }: { carro: Carro }) {
 }
 
 // Cifra grande con la unidad chica al lado, como la Ficha.
-function Dato({ titulo, valor, unidad, detalle, icono, abrir }: { titulo: string; valor: string; unidad?: string; detalle: string; icono: ReactNode; abrir: () => void; universo: NombreUniverso }) {
+function Dato({ titulo, valor, unidad, detalle, icono, abrir }: { titulo: string; valor: string; unidad?: string; detalle: string; icono: ReactNode; abrir: () => void }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={`${titulo}: ${valor}${unidad ? ` ${unidad}` : ""}. ${detalle}`} onPress={abrir} style={local.dato}>
     <View style={local.fila}>{icono}<ChevronRight color={tonos.secundario} size={17} /></View>
     <Texto style={estilos.nota}>{titulo}</Texto><View style={local.cifra}><Texto style={local.valor}>{valor}</Texto>{!!unidad && <Texto style={local.unidad}>{unidad}</Texto>}</View><Texto style={estilos.nota}>{detalle}</Texto>

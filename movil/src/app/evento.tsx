@@ -5,9 +5,11 @@ import { useCallback, useState } from "react";
 import { CircleAlert, X } from "lucide-react-native";
 import { Pressable, Switch, TextInput, View } from "react-native";
 import {
-  borrarEvento, cantidad, centavos, claveTrabajo, dinero, fechaLegible, guardarEvento, hoyLocal, leerAvisos, leerEvento, leerUltimaCarga, preciosAnteriores, resumirTrabajos,
-  sumarDias, tiposEvento, totalItems, type Aviso, type Carro, type DetalleEvento, type TipoEvento,
+  borrarEvento, cantidad, cantidadSegura, centavos, centavosSeguros, claveTrabajo, dinero, fechaLegible, guardarEvento, hoyLocal, leerAvisos, leerEvento,
+  leerEventos, leerUltimaCarga, MENSAJE_MONTO, montoValido, preciosAnteriores, resumirTrabajos,
+  sumarDias, tiposEvento, totalItems, totalTrasQuitar, type Aviso, type Carro, type DetalleEvento, type Evento, type TipoEvento,
 } from "../datos/bitacora";
+import { decidirGuardado, revisarLectura, type RevisionLectura } from "../datos/panel";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, Opcionales, useLectura } from "../garaje-ui";
@@ -15,6 +17,14 @@ import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos, universoDe } from
 
 const dineroTexto = (costo: number | null | undefined) => costo == null ? "" : (costo / 100).toFixed(2);
 type UltimaCarga = NonNullable<Awaited<ReturnType<typeof leerUltimaCarga>>>;
+
+const numero = new Intl.NumberFormat("es-PA");
+/** Aviso de una lectura del tablero que no cuadra con otra. Las fechas van con año: «5 dic 2026». */
+const textoLectura = (revision: NonNullable<RevisionLectura>, km: number) => {
+  if (revision.tipo === "baja") return `Esta lectura es menor que la del ${fechaLegible(revision.anterior.fecha)} (${numero.format(revision.anterior.km)} km). ¿Es correcta?`;
+  if (revision.tipo === "posterior") return `Esta lectura es mayor que la del ${fechaLegible(revision.siguiente.fecha)} (${numero.format(revision.siguiente.km)} km). ¿Es correcta?`;
+  return `Esta lectura sube ${numero.format(km - revision.anterior.km)} km en ${revision.dias === 1 ? "1 día" : `${revision.dias} días`}. ¿Es correcta?`;
+};
 
 /*
  * Cada tipo pregunta solo lo que tiene sentido para él. Regla: si alguien sin contexto lee un campo,
@@ -45,14 +55,15 @@ export default function RutaEvento() {
     const evento = id ? await leerEvento(db, id, carroId) : null;
     const avisos = evento?.tipo === "mantenimiento" || tipo === "mantenimiento" ? await leerAvisos(db, carroId) : [];
     const ultimaCarga = !id && tipo === "combustible" && combustible && combustible !== "electrico" ? await leerUltimaCarga(db, carroId) : null;
-    return { evento, avisos, ultimaCarga };
+    const eventos = await leerEventos(db, carroId);
+    return { evento, avisos, ultimaCarga, eventos };
   }, [carroId, combustible, db, id, tipo]);
   const lectura = useLectura(leer);
   if (cargando || fallo || !lectura.datos) return <Pantalla completa>
     <EstadoLectura fallo={fallo || lectura.fallo} reintentar={fallo ? () => void recargar() : lectura.reintentar} />
   </Pantalla>;
 
-  const { evento, avisos, ultimaCarga } = lectura.datos;
+  const { evento, avisos, ultimaCarga, eventos } = lectura.datos;
   const categoria = evento?.tipo ?? tipo;
   const destino: Href = origen === "/rutas" || origen === "/recordatorios" || origen === "/ia" ? origen
     : origen === "/ficha" ? { pathname: "/ficha", params: { carroId } } : "/";
@@ -62,16 +73,17 @@ export default function RutaEvento() {
   </Pantalla>;
   if (!carro || (id && !evento) || !categoria || !Object.hasOwn(tiposEvento, categoria)) return <Pantalla completa>
     <Texto style={estilos.aviso}>Este registro ya no está en tu garaje.</Texto>
+    <Boton titulo="Volver al garaje" alPulsar={() => router.dismissTo("/")} />
   </Pantalla>;
 
-  return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} avisos={avisos}
+  return <FormularioEvento key={id ?? `${carroId}-${categoria}`} carro={carro} tipo={categoria} evento={evento} eventos={eventos} avisos={avisos}
     avisoId={avisoId} ultimaCarga={ultimaCarga} destino={destino} />;
 }
 
 type Trabajo = { clave: string; descripcion: string; costo: string; propio: boolean };
 
-function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, destino }: {
-  carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; avisos: Aviso[]; avisoId?: string; ultimaCarga: UltimaCarga | null;
+function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultimaCarga, destino }: {
+  carro: Carro; tipo: TipoEvento; evento: DetalleEvento | null; eventos: Evento[]; avisos: Aviso[]; avisoId?: string; ultimaCarga: UltimaCarga | null;
   destino: Href;
 }) {
   const db = useSQLiteContext();
@@ -90,7 +102,11 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
   const [costoInicial] = useState(() => evento?.items.length === 1 ? dineroTexto(evento.costo)
     : evento?.costo === totalItems(evento?.items ?? []) && evento?.items.length ? "" : dineroTexto(evento?.costo));
   const [costo, cambiarCosto] = useState(costoInicial);
+  // Se enciende al quitar un trabajo si el total era otro valor escrito a mano; se apaga al editar el total.
+  const [totalAjustado, ponerTotalAjustado] = useState(false);
   const [tocados, tocar] = useState(false);
+  // Clave («km|fecha») de la lectura que ya se advirtió al guardar; si cambia el km o la fecha, el aviso deja de aplicar.
+  const [lecturaEnRevision, ponerLecturaEnRevision] = useState<string | null>(null);
   const [diaAtajo, cambiarDiaAtajo] = useState<"hoy" | "ayer">("hoy");
   const fotos = useFotos(evento?.fotos ?? []);
   const esTaller = tipo === "mantenimiento" || tipo === "reparacion";
@@ -100,9 +116,11 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
   // Si un registro viejo guardó un costo distinto para ese trabajo, se muestran las dos para no perder el dato.
   const itemViejo = evento?.items.length === 1 ? evento.items[0] : null;
   const unSolo = esTaller && trabajos.length === 1 && !(itemViejo && itemViejo.costo !== null && itemViejo.costo !== evento?.costo);
-  const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: unSolo ? centavos(costo) : centavos(trabajo.costo) }));
+  // Un monto que no es válido (p. ej. «45.678») no se guarda ni se suma: se avisa y se bloquea el guardado.
+  const costosOk = montoValido(costo, 2) && (unSolo || trabajos.every((trabajo) => montoValido(trabajo.costo, 2)));
+  const items = trabajos.map((trabajo) => ({ descripcion: trabajo.descripcion, costo: unSolo ? centavosSeguros(costo) : centavosSeguros(trabajo.costo) }));
   const calculado = totalItems(items);
-  const totalEscrito = centavos(costo);
+  const totalEscrito = centavosSeguros(costo);
   // El total del servicio anterior se dice una sola vez: en la primera fila que lo trae, no en cada una.
   const completoUnaVez = (indice: number, anterior: { fecha: string; costo: number; total: number | null }) => {
     if (anterior.total === null || anterior.total === anterior.costo) return "";
@@ -113,6 +131,7 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
     return primera === indice ? ` (servicio completo: ${dinero(anterior.total)})` : "";
   };
   const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
+  const cambiarTotal = con((valor: string) => { cambiarCosto(valor); ponerTotalAjustado(false); });
   const confirmacion = (limpiar?: () => Promise<void>) => {
     celebrar(carro.id);
     return { titulo: evento ? "Cambios guardados" : "¡Registro guardado!",
@@ -123,6 +142,11 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
   const fechaAtajo = diaAtajo === "hoy" ? hoy : sumarDias(hoy, -1);
   // ponytail: solo compara con la última carga; si hubo dos cargas distintas ese día, la otra no se mira.
   const repetida = sugerencia !== null && sugerencia.fecha === fechaAtajo;
+  // Una lectura de km que baja o sube demasiado no se guarda sin confirmar: el aviso va en línea, en el atajo, como la carga repetida.
+  const kmNuevo = cantidadSegura(odometro);
+  const revision = kmNuevo === null ? null : revisarLectura(eventos, kmNuevo, fecha, evento?.id);
+  const avisoLectura = revision && kmNuevo !== null && lecturaEnRevision === `${odometro}|${fecha}` ? textoLectura(revision, kmNuevo) : null;
+  const cambiarKm = con((valor: string) => { cambiarOdometro(valor); ponerLecturaEnRevision(null); });
 
   function actualizarTrabajo(clave: string, campo: "descripcion" | "costo", valor: string) {
     tocar(true);
@@ -137,8 +161,25 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
     ayuda={tipo === "odometro" ? "Es el número del odómetro, detrás del volante."
       : tipo === "mantenimiento" ? "Con esto calculamos cuándo te toca el próximo."
       : "Lo ves en el odómetro, detrás del volante."}
-    valor={odometro} modo="numeric" maximo={7} grande={tipo === "odometro"} cambiar={con(cambiarOdometro)} />;
+    valor={odometro} modo="numeric" maximo={7} grande={tipo === "odometro"} cambiar={cambiarKm} />;
   const fotosCampo = (que: string) => <Adjuntos editor={fotos} que={que} />;
+
+  // Con `revisada` en false, una lectura sospechosa no se guarda: el aviso queda en línea hasta que la persona confirme.
+  const guardarRegistro = async (revisada: boolean) => {
+    if (!costosOk) throw new Error(MENSAJE_MONTO);
+    if (!montoValido(odometro)) throw new Error("Escribe los km que marca el tablero, solo con números.");
+    if (!montoValido(litros, 3)) throw new Error("Escribe una cantidad válida de litros.");
+    if (decidirGuardado(revision, revisada) === "revisar") {
+      ponerLecturaEnRevision(`${odometro}|${fecha}`);
+      return null;
+    }
+    const limpiar = await fotos.persistir((archivos) => guardarEvento(db, {
+      id, carroId: carro.id, fecha, tipo, notas: notas.trim() || null,
+      titulo: tipo === "mantenimiento" ? resumirTrabajos(items) : titulo.trim() || null,
+      odometro: cantidad(odometro), costo: centavos(costo), litros: cantidad(litros, 3), lleno, recordatorioId, items, fotos: archivos,
+    }, Boolean(evento)));
+    return confirmacion(limpiar);
+  };
 
   return (
     <Editor universo={universoDe[tipo]} titulo={evento ? `Editar ${tiposEvento[tipo].toLowerCase()}` : tiposEvento[tipo]} subtitulo={`${carro.apodo}. ${explicacion[tipo]}`}
@@ -169,15 +210,15 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
             odometro: null, lleno: null, titulo: null, notas: null, recordatorioId: null, fotos: [], items: [] });
           return confirmacion();
         },
+      } : avisoLectura ? {
+        titulo: "Sí, guardar",
+        detalle: <View style={local.repetida} testID="lectura-por-revisar">
+          <CircleAlert color={tonos.universos.recordatorios.tinta} size={20} />
+          <Texto style={local.repetidaTexto} accessibilityLiveRegion="polite">{avisoLectura}</Texto>
+        </View>,
+        guardar: () => guardarRegistro(true),
       } : undefined}
-      guardar={async () => {
-        const limpiar = await fotos.persistir((archivos) => guardarEvento(db, {
-          id, carroId: carro.id, fecha, tipo, notas: notas.trim() || null,
-          titulo: tipo === "mantenimiento" ? resumirTrabajos(items) : titulo.trim() || null,
-          odometro: cantidad(odometro), costo: centavos(costo), litros: cantidad(litros, 3), lleno, recordatorioId, items, fotos: archivos,
-        }, Boolean(evento)));
-        return confirmacion(limpiar);
-      }}
+      guardar={() => guardarRegistro(false)}
       advertencia="¿Eliminar este registro y sus fotos? No se puede deshacer."
       borrar={evento ? async () => {
         const archivos = await borrarEvento(db, evento.id, carro.id);
@@ -194,7 +235,8 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
         <Campo etiqueta="¿Cuánto pagaste?" ayuda="En dólares." valor={costo} modo="decimal" grande cambiar={con(cambiarCosto)} />
         <Cuando etiqueta="¿Cuándo cargaste?" valor={fecha} cambiar={con(cambiarFecha)} />
         <Opcionales titulo="Litros y kilometraje, para calcular tu consumo" abierto={Boolean(evento?.litros || evento?.lleno || evento?.odometro != null)}>
-          <Campo etiqueta="¿Cuántos litros cargaste?" ayuda="Lo dice la bomba o el recibo." valor={litros} modo="decimal" cambiar={con(cambiarLitros)} />
+          <Campo etiqueta="¿Cuántos litros cargaste?" ayuda="Lo dice la bomba o el recibo. Usa punto para los decimales, por ejemplo 32.5."
+            valor={litros} modo="decimal" cambiar={con(cambiarLitros)} />
           <View style={local.fila}>
             <View style={{ flex: 1, gap: 4 }}>
               <Texto style={local.rotulo}>¿Llenaste el tanque?</Texto>
@@ -244,18 +286,25 @@ function FormularioEvento({ carro, tipo, evento, avisos, avisoId, ultimaCarga, d
               </View>
             )}
             <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${nombre}`} hitSlop={6} style={local.quitar}
-              onPress={() => { cambiarTrabajos((lista) => lista.filter((item) => item.clave !== trabajo.clave)); tocar(true); }}>
+              onPress={() => {
+                const restantes = trabajos.filter((item) => item.clave !== trabajo.clave);
+                const ajuste = totalTrasQuitar(costo, trabajos, restantes);
+                cambiarCosto(ajuste.total); ponerTotalAjustado(ajuste.ajustado); cambiarTrabajos(restantes); tocar(true);
+              }}>
               <X color={tonos.secundario} size={20} />
             </Pressable>
           </View>;
         })}
-        {!unSolo && calculado !== null && <Texto style={local.rotulo}>Suma de los trabajos: {dinero(calculado)}</Texto>}
+        {!unSolo && (costosOk
+          ? calculado !== null && <Texto style={local.rotulo}>Suma de los trabajos: {dinero(calculado)}</Texto>
+          : <Texto style={local.rotulo}>{MENSAJE_MONTO}</Texto>)}
         <Boton titulo={tipo === "mantenimiento" ? "Agregar otro trabajo" : "Agregar pieza o trabajo"} secundario
           alPulsar={() => agregarTrabajo("", true)} />
         <Cuando etiqueta="¿Cuándo fue?" valor={fecha} cambiar={con(cambiarFecha)} />
         {km}
-        <Campo etiqueta={unSolo ? "¿Cuánto pagaste?" : "¿Cuánto pagaste en total?"} modo="decimal" valor={costo} cambiar={con(cambiarCosto)}
-          ayuda={unSolo ? "En dólares, si lo sabes."
+        <Campo etiqueta={unSolo ? "¿Cuánto pagaste?" : "¿Cuánto pagaste en total?"} modo="decimal" valor={costo} cambiar={cambiarTotal}
+          ayuda={!montoValido(costo, 2) ? MENSAJE_MONTO
+            : unSolo ? (totalAjustado ? `Ajustamos el total a ${dinero(centavosSeguros(costo) ?? 0)}, el monto del trabajo que queda.` : "En dólares, si lo sabes.")
             : calculado === null ? "En dólares, si lo sabes."
             : totalEscrito === null ? `Si lo dejas vacío, usamos la suma de arriba: ${dinero(calculado)}.`
             : totalEscrito === calculado ? "Coincide con la suma de los trabajos."

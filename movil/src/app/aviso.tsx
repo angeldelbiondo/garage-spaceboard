@@ -1,12 +1,12 @@
 import { randomUUID } from "expo-crypto";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { cantidad, fechaLegible, guardarAviso, hoyLocal, odometroActual, type Carro } from "../datos/bitacora";
+import { cantidadSegura, fechaLegible, guardarAviso, hoyLocal, odometroActual, type Carro } from "../datos/bitacora";
 import { proximoAviso } from "../datos/garaje";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, useLectura } from "../garaje-ui";
-import { Pantalla, Texto, estilos } from "../visual";
+import { Boton, Pantalla, Texto, estilos } from "../visual";
 
 /*
  * Un recordatorio se piensa en meses y km, no en días. Los intervalos no se sugieren: dependen del
@@ -21,6 +21,7 @@ const numero = new Intl.NumberFormat("es-PA");
 
 export default function RutaAviso() {
   const { carroId } = useLocalSearchParams<{ carroId: string }>();
+  const router = useRouter();
   const db = useSQLiteContext();
   const { carros, cargando, fallo, recargar } = useGaraje();
   const carro = carros.find((item) => item.id === carroId);
@@ -29,7 +30,10 @@ export default function RutaAviso() {
   if (cargando || fallo || lectura.datos === undefined) return <Pantalla completa>
     <EstadoLectura fallo={fallo || lectura.fallo} reintentar={fallo ? () => void recargar() : lectura.reintentar} />
   </Pantalla>;
-  if (!carro) return <Pantalla completa><Texto style={estilos.aviso}>Este carro ya no está en tu garaje.</Texto></Pantalla>;
+  if (!carro) return <Pantalla completa>
+    <Texto style={estilos.aviso}>Este carro ya no está en tu garaje.</Texto>
+    <Boton titulo="Volver al garaje" alPulsar={() => router.dismissTo("/")} />
+  </Pantalla>;
   return <NuevoAviso key={carro.id} carro={carro} km={lectura.datos} />;
 }
 
@@ -47,12 +51,12 @@ function NuevoAviso({ carro, km }: { carro: Carro; km: number | null }) {
   const [desdeKm, cambiarDesdeKm] = useState(km?.toString() ?? "");
   const usaTiempo = modo === "tiempo" || modo === "ambos";
   const usaKm = modo === "km" || modo === "ambos";
-  const cadaDias = diasPropios !== null ? cantidad(diasPropios) : dias;
-  const intervaloKm = kmPropios !== null ? cantidad(kmPropios) : cadaKm;
+  const cadaDias = diasPropios !== null ? cantidadSegura(diasPropios) : dias;
+  const intervaloKm = kmPropios !== null ? cantidadSegura(kmPropios) : cadaKm;
 
   const borrador = {
     cadaDias: usaTiempo ? cadaDias : null, cadaKm: usaKm ? intervaloKm : null,
-    fecha: modo === "unico" ? vence : desde, desdeKm: usaKm ? cantidad(desdeKm) : null,
+    fecha: modo === "unico" ? vence : desde, desdeKm: usaKm ? cantidadSegura(desdeKm) : null,
   };
   const listo = modo && borrador.fecha && (!usaTiempo || (cadaDias && cadaDias > 0)) && (!usaKm || (intervaloKm && intervaloKm > 0 && borrador.desdeKm !== null));
   const previa = listo ? proximoAviso(borrador, null) : null;

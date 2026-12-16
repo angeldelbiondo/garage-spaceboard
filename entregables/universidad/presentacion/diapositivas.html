@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Garage Spaceboard · Presentación del proyecto final</title>
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #FAFAFA; }
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: #202124;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+section {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #FAFAFA;
+  page-break-after: always;
+  break-after: page;
+}
+section:last-of-type { page-break-after: auto; break-after: auto; }
+
+.abs { position: absolute; }
+.kicker {
+  position: absolute; left: 120px; top: 80px;
+  font-size: 28px; font-weight: 500; color: #626469;
+  letter-spacing: 0.08em; text-transform: uppercase; margin: 0;
+}
+h1 { font-size: 64px; font-weight: 600; line-height: 1.16; margin: 0; letter-spacing: -0.01em; }
+h2 {
+  position: absolute; left: 120px; top: 124px; width: 1680px;
+  font-size: 60px; font-weight: 600; line-height: 1.16; margin: 0; letter-spacing: -0.01em;
+}
+p { margin: 0; font-size: 28px; line-height: 1.36; }
+.rotulo { font-size: 28px; font-weight: 500; color: #626469; margin: 0 0 14px; }
+.card {
+  position: absolute;
+  background: #FFFFFF;
+  border: 1px solid #DDDEE0;
+  border-radius: 12px;
+  padding: 28px 36px;
+}
+.num { font-size: 120px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.unidad { font-size: 28px; font-weight: 500; color: #626469; margin-left: 14px; }
+.pie {
+  position: absolute; left: 120px; right: 120px; bottom: 26px;
+  font-size: 28px; line-height: 1.2; color: #626469; margin: 0;
+}
+
+/* Lámina 1 */
+.s1 .bloque { position: absolute; left: 120px; width: 800px; }
+.s1 .bloque p { font-size: 34px; line-height: 1.34; }
+.s1 .recorte {
+  position: absolute; border: 1px solid #DDDEE0; border-radius: 12px; background: #FFFFFF;
+}
+
+/* Lámina 2 */
+.s2 .col { top: 250px; width: 544px; height: 600px; padding: 28px 36px; }
+.s2 .col h3 { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.2; }
+.s2 .col > p { position: absolute; left: 36px; right: 36px; top: 372px; font-size: 28px; line-height: 1.32; }
+.s2 .mini {
+  position: absolute; left: 36px; right: 36px; top: 84px; height: 250px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+}
+.s2 .caja {
+  flex: none; display: flex; align-items: center; justify-content: center; text-align: center;
+  height: 56px; padding: 0 12px; font-size: 28px; line-height: 1.2;
+  background: #FFFFFF; border: 1px solid #DDDEE0; border-radius: 12px;
+}
+.s2 .caja.alta { height: 72px; }
+.s2 .caja.punteada { border: 1.5px dashed #626469; }
+.s2 .caja.grafito { background: #292B2F; border-color: #292B2F; color: #FFFFFF; font-weight: 600; }
+.s2 .flecha { flex: none; text-align: center; font-size: 28px; line-height: 20px; color: #626469; }
+.s2 .etq { flex: none; text-align: center; font-size: 28px; font-weight: 500; color: #626469; line-height: 1.2; }
+.s2 .barra {
+  flex: none; height: 84px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; font-size: 28px; background: #FFFFFF; border: 1px solid #DDDEE0; border-radius: 12px;
+}
+.s2 .fab {
+  flex: none; align-self: flex-end; height: 56px; padding: 0 26px; border-radius: 28px;
+  background: #292B2F; color: #FFFFFF; font-size: 28px; font-weight: 600; line-height: 56px;
+}
+
+/* Lámina 3 */
+.s3 .fila { display: flex; gap: 24px; align-items: baseline; padding: 8px 0; border-top: 1px solid #DDDEE0; }
+.s3 .fila:first-child { border-top: none; }
+.s3 .fila .rol { width: 330px; flex: none; font-size: 28px; font-weight: 600; line-height: 1.25; }
+.s3 .fila .rol span { display: block; font-size: 28px; font-weight: 400; color: #626469; }
+.s3 .fila .hace { font-size: 28px; line-height: 1.25; }
+.s3 .paso {
+  position: absolute; top: 766px; width: 300px; height: 150px;
+  background: #FFFFFF; border: 1px solid #DDDEE0; border-radius: 12px;
+  padding: 18px 20px; font-size: 28px; line-height: 1.26;
+  display: block;
+}
+.s3 .paso b { font-weight: 600; }
+.s3 .flecha { position: absolute; top: 820px; font-size: 40px; color: #626469; line-height: 1; width: 40px; text-align: center; }
+.s3 .conteo { position: absolute; width: 250px; }
+.s3 .conteo .num { font-size: 120px; }
+.s3 .conteo p { font-size: 28px; color: #626469; line-height: 1.3; margin-top: 8px; }
+
+/* Lámina 4 */
+.s4 .tarjeta { position: absolute; top: 206px; width: 536px; height: 380px; padding: 24px 32px; }
+.s4 .tarjeta p { font-size: 28px; line-height: 1.34; margin-top: 10px; }
+.s4 .modelo { position: absolute; left: 120px; top: 610px; width: 1680px; height: 400px; padding: 24px 36px; }
+.s4 .modelo .texto { position: absolute; left: 36px; top: 24px; width: 420px; }
+.s4 .modelo .texto p { font-size: 28px; line-height: 1.34; margin-top: 18px; }
+.s4 .modelo svg { position: absolute; left: 500px; top: 16px; }
+
+/* Lámina 5 */
+.s5 .pregunta {
+  position: absolute; left: 120px; top: 230px; width: 880px; height: 160px;
+  background: #292B2F; color: #FFFFFF; border-radius: 12px; border: 1px solid #292B2F;
+  padding: 0 40px; display: flex; align-items: center;
+  font-size: 38px; font-weight: 500; line-height: 1.3;
+}
+.s5 .rotulo-r { position: absolute; left: 120px; top: 418px; font-size: 28px; font-weight: 500; color: #626469; margin: 0; }
+.s5 .respuesta {
+  position: absolute; left: 120px; top: 468px; width: 880px; height: 512px;
+  padding: 28px 36px; font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 28px; line-height: 1.42; white-space: pre-wrap; margin: 0;
+}
+.s5 .lecciones { position: absolute; left: 1040px; top: 230px; width: 760px; height: 540px; padding: 28px 36px; }
+.s5 .lecciones ol { margin: 14px 0 0; padding: 0; list-style: none; }
+.s5 .lecciones li { display: flex; gap: 20px; font-size: 30px; line-height: 1.35; padding: 14px 0; border-top: 1px solid #DDDEE0; }
+.s5 .lecciones li:first-child { border-top: none; }
+.s5 .lecciones li b { flex: none; font-weight: 600; width: 28px; }
+.s5 .siguiente { position: absolute; left: 1040px; top: 800px; width: 760px; height: 150px; padding: 26px 36px; }
+.s5 .siguiente p { font-size: 30px; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<!-- Lámina 1 · Problema y solución -->
+<section class="s1">
+  <p class="kicker">Tópicos Especiales II · UTP · entrega 16 dic 2026</p>
+  <h1 class="abs" style="left:120px; top:170px; width:800px;">Garage Spaceboard: la bitácora de tu carro, hecha por un equipo de agentes</h1>
+  <p class="abs" style="left:120px; top:424px; width:800px; font-size:28px; line-height:1.34; color:#626469;">Pregunta del curso: ¿cómo usar agentes de IA en equipo para acelerar el desarrollo sin sacrificar calidad?</p>
+
+  <div class="bloque abs" style="top:580px;">
+    <p class="rotulo" style="font-size:28px; font-weight:500; color:#626469; margin:0 0 14px;">Problema · hipótesis, falta validarla con personas</p>
+    <p>El historial del carro está repartido entre recibos, fotos, mensajes y recuerdos.</p>
+  </div>
+  <div class="bloque abs" style="top:790px;">
+    <p class="rotulo" style="font-size:28px; font-weight:500; color:#626469; margin:0 0 14px;">Solución</p>
+    <p>Una bitácora privada en el teléfono: SQLite local, sin cuenta ni servidor propio.</p>
+  </div>
+
+  <p class="rotulo abs" style="left:972px; top:118px; margin:0;">Mi garaje · recorrido QA</p>
+  <img class="recorte" src="img/garaje-cifras.png" alt="Mi garaje: kilometraje actual y próximo servicio" style="left:972px; top:168px; width:780px; height:400px;">
+  <p class="rotulo abs" style="left:972px; top:606px; margin:0;">Ficha del carro · recorrido QA</p>
+  <img class="recorte" src="img/ficha-cifras.png" alt="Ficha del carro: kilometraje, servicio y gasto del mes" style="left:972px; top:656px; width:780px; height:266px;">
+
+  <p class="pie">Capturas QA con datos ficticios, distintos de la copia demo de la lámina 5. Foto del modelo: S5A-0043, CC BY 4.0.</p>
+</section>
+
+<!-- Lámina 2 · Arquitectura original y final -->
+<section class="s2">
+  <p class="kicker">Arquitectura</p>
+  <h2>De la arquitectura original al corte final</h2>
+
+  <p class="rotulo abs" style="left:120px; top:200px; margin:0;">Original · 3 dic</p>
+  <img class="recorte" src="img/arquitectura-original.png" alt="Diagrama de arquitectura original del 3 de diciembre" style="position:absolute; left:120px; top:240px; width:800px; height:500px;">
+  <p class="rotulo abs" style="left:1000px; top:200px; margin:0;">Final · 14 dic (corte actual)</p>
+  <img class="recorte" src="img/arquitectura-final.png" alt="Diagrama de arquitectura final del corte actual" style="position:absolute; left:1000px; top:240px; width:800px; height:500px;">
+
+  <div class="col card" style="left:120px; top:768px; width:520px; height:200px;">
+    <h3>Navegación</h3>
+    <p style="top:80px;">Registrar pasó de pestaña a botón flotante; el viaje manual vive en Rutas.</p>
+  </div>
+  <div class="col card" style="left:700px; top:768px; width:520px; height:200px;">
+    <h3>Asistente de IA</h3>
+    <p style="top:80px;">Sigue sin conectar: la llave no puede ir en la app. La suscripción y la nube van en la fase 5.</p>
+  </div>
+  <div class="col card" style="left:1280px; top:768px; width:520px; height:200px;">
+    <h3>Servidor MCP</h3>
+    <p style="top:80px;">Nuevo: 6 herramientas de solo lectura sobre una copia ZIP. Sin red y sin cuenta.</p>
+  </div>
+
+  <p class="pie">Fuente: docs/specs/architecture.md, §2 y §3. Diagramas completos: entregables/universidad/arquitectura-final.png.</p>
+</section>
+
+<!-- Lámina 3 · Equipo de agentes y ciclo -->
+<section class="s3">
+  <p class="kicker">Proceso</p>
+  <h2>Un equipo de agentes con un director humano</h2>
+
+  <div class="card" style="left:120px; top:220px; width:1040px; height:480px; padding:20px 36px;">
+    <div class="fila"><div class="rol">Director humano<span>Angel</span></div><div class="hace">Decide el producto y aprueba cada bloque.</div></div>
+    <div class="fila"><div class="rol">Tech Lead<span>Claude Code</span></div><div class="hace">Especifica, revisa cada diff y hace los commits locales.</div></div>
+    <div class="fila"><div class="rol">Developer, etapa 1<span>Codex</span></div><div class="hace">Commits registrados del 13 nov al 3 dic.</div></div>
+    <div class="fila"><div class="rol">Mano de obra<span>Subagentes Haiku</span></div><div class="hace">Tareas acotadas, con el código exacto en el brief.</div></div>
+    <div class="fila"><div class="rol">Críticos<span>Haiku, solo lectura</span></div><div class="hace">Califican con rúbrica y prueban mutaciones.</div></div>
+  </div>
+
+  <div class="card" style="left:1200px; top:220px; width:600px; height:480px; padding:24px 36px;">
+    <p class="rotulo">Commits por autor probable · tabla del log, 14 dic</p>
+    <div class="conteo" style="left:36px; top:130px;">
+      <div class="num">56</div>
+      <p>commits de Claude</p>
+    </div>
+    <div class="conteo" style="left:316px; top:130px;">
+      <div class="num">12</div>
+      <p>commits de Codex</p>
+    </div>
+    <p class="abs" style="left:36px; top:334px; width:528px; font-size:28px; color:#626469; line-height:1.34;">68 en la tabla del log (14 dic); hoy son más de 75. Autoría probable por sesión: no prueba quién escribió cada línea.</p>
+  </div>
+
+  <p class="rotulo abs" style="left:120px; top:724px; margin:0;">El ciclo · si la señal falla, vuelve a construir</p>
+  <div class="paso" style="left:120px;"><b>1 · Construir</b></div>
+  <div class="flecha" style="left:422px;">→</div>
+  <div class="paso" style="left:465px;"><b>2 · Señal determinista</b>: tipos, lint, test, qa</div>
+  <div class="flecha" style="left:767px;">→</div>
+  <div class="paso" style="left:810px;"><b>3 · Crítico</b> de solo lectura</div>
+  <div class="flecha" style="left:1112px;">→</div>
+  <div class="paso" style="left:1155px;"><b>4 · Corregir</b>: aceptar o descartar con razón</div>
+  <div class="flecha" style="left:1457px;">→</div>
+  <div class="paso" style="left:1500px;"><b>5 · Commit local</b> y <span style="white-space:nowrap;">merge --no-ff</span></div>
+
+  <div class="card" style="left:120px; top:936px; width:1680px; height:60px; padding:12px 36px;">
+    <p style="font-size:28px; line-height:1.3;"><b style="font-weight:600;">Error real (9 dic):</b> el QA dio verde sin probar el cambio. Con Metro en CI=1 no recargaba el código.</p>
+  </div>
+
+  <p class="pie">Fuentes: docs/AI-DEVELOPMENT-LOG.md, secciones 1, 2, 4 y 5. Cifras al 16 dic 2026.</p>
+</section>
+
+<!-- Lámina 4 · Cuatro entregables -->
+<section class="s4">
+  <p class="kicker">Evidencia</p>
+  <h2>Cuatro entregables que lo prueban</h2>
+
+  <div class="tarjeta card" style="left:120px;">
+    <p class="rotulo" style="margin-bottom:8px;">Especificaciones</p>
+    <div><span class="num">6</span><span class="unidad">documentos en docs/specs/</span></div>
+    <p>Outcome, architecture, business-rules, api, acceptance-criteria y data-model.</p>
+  </div>
+  <div class="tarjeta card" style="left:692px;">
+    <p class="rotulo" style="margin-bottom:8px;">Pruebas</p>
+    <div><span class="num">158</span><span class="unidad">pruebas unitarias</span></div>
+    <p>npm test: 158 pasan, 0 fallan. Además, 10 recorridos Playwright y mutaciones de críticos: cada prueba nueva falla si se quita su arreglo.</p>
+  </div>
+  <div class="tarjeta card" style="left:1264px;">
+    <p class="rotulo" style="margin-bottom:8px;">Historial</p>
+    <div><span class="num">75+</span><span class="unidad">commits locales</span></div>
+    <p>CHANGELOG.md y 21 issues: 13 cerrados y 8 abiertos.</p>
+  </div>
+
+  <div class="modelo card">
+    <div class="texto">
+      <p class="rotulo" style="margin-bottom:8px;">Modelo de datos</p>
+      <div><span class="num">8</span><span class="unidad">tablas</span></div>
+      <p>Esquema SQLite versión 7, con 7 migraciones en movil/src/datos/garaje.ts.</p>
+    </div>
+    <svg width="1100" height="370" viewBox="0 0 1100 370" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, -apple-system, system-ui, sans-serif" font-size="28">
+      <!-- conectores -->
+      <g stroke="#626469" stroke-width="2" fill="none">
+        <line x1="240" y1="180" x2="300" y2="180"/>
+        <line x1="300" y1="30" x2="300" y2="300"/>
+        <line x1="300" y1="30" x2="380" y2="30"/>
+        <line x1="300" y1="120" x2="380" y2="120"/>
+        <line x1="300" y1="210" x2="380" y2="210"/>
+        <line x1="300" y1="300" x2="380" y2="300"/>
+        <line x1="640" y1="30" x2="720" y2="30"/>
+        <line x1="720" y1="30" x2="720" y2="120"/>
+        <line x1="720" y1="30" x2="840" y2="30"/>
+        <line x1="720" y1="120" x2="840" y2="120"/>
+      </g>
+      <!-- carros (raíz) -->
+      <rect x="0" y="150" width="240" height="60" rx="8" fill="#292B2F"/>
+      <text x="120" y="180" fill="#FFFFFF" text-anchor="middle" dominant-baseline="middle">carros</text>
+      <!-- tablas con relación a carros -->
+      <rect x="380" y="0" width="260" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5"/>
+      <text x="510" y="30" fill="#202124" text-anchor="middle" dominant-baseline="middle">eventos</text>
+      <rect x="380" y="90" width="260" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5"/>
+      <text x="510" y="120" fill="#202124" text-anchor="middle" dominant-baseline="middle">recordatorios</text>
+      <rect x="380" y="180" width="260" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5"/>
+      <text x="510" y="210" fill="#202124" text-anchor="middle" dominant-baseline="middle">viajes</text>
+      <rect x="380" y="270" width="260" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5"/>
+      <text x="510" y="300" fill="#202124" text-anchor="middle" dominant-baseline="middle">mensajes_ia</text>
+      <!-- tablas hijas de eventos -->
+      <rect x="840" y="0" width="220" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5"/>
+      <text x="950" y="30" fill="#202124" text-anchor="middle" dominant-baseline="middle">items</text>
+      <rect x="840" y="90" width="220" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5"/>
+      <text x="950" y="120" fill="#202124" text-anchor="middle" dominant-baseline="middle">fotos</text>
+      <!-- ajustes: sin relaciones (punteado = tabla clave-valor) -->
+      <rect x="0" y="270" width="240" height="60" rx="8" fill="#FFFFFF" stroke="#626469" stroke-width="1.5" stroke-dasharray="8 6"/>
+      <text x="120" y="300" fill="#202124" text-anchor="middle" dominant-baseline="middle">ajustes</text>
+      <text x="0" y="362" fill="#626469">Punteado: tabla clave-valor (ajustes), no ligada a un carro.</text>
+    </svg>
+  </div>
+
+  <p class="pie">Fuentes: docs/specs/, movil/ (npm test), entregables/universidad/github/issues.json, movil/src/datos/garaje.ts. Cifras al 16 dic 2026.</p>
+</section>
+
+<!-- Lámina 5 · Demo y cierre -->
+<section class="s5">
+  <p class="kicker">Demo y cierre</p>
+  <h2>Una pregunta real y tres lecciones</h2>
+
+  <div class="pregunta">¿Cuánto gasté este mes y qué le toca a mi carro?</div>
+  <p class="rotulo-r">Respuesta real · copia demo (datos ficticios)</p>
+  <pre class="respuesta card">Corolla (Toyota Corolla 2019)
+Kilometraje: ≈ 45,106 km (estimado: tablero 45,070 km + 36 km de viajes).
+Gasto de este mes: $39.60.
+Consumo: 6.8 L/100 km (medido entre llenos).
+Costo por km: $0.07 (medido).
+Próximo servicio: Cambio de aceite: pendiente, faltan ≈ 414 km (estimado).
+
+Datos de la copia del 2026-12-14. Fecha de referencia: 2026-12-15.</pre>
+
+  <div class="lecciones card">
+    <p class="rotulo">Tres lecciones del log</p>
+    <ol>
+      <li><b>1</b><span>Un chequeo que nadie corre no protege. Por eso la regresión visual ahora corre en el CI.</span></li>
+      <li><b>2</b><span>La regresión completa va antes del commit, no después. Pasó dos veces.</span></li>
+      <li><b>3</b><span>Un crítico no es prueba: se acepta lo que el repo sostiene.</span></li>
+    </ol>
+  </div>
+  <div class="siguiente card">
+    <p class="rotulo">Siguiente</p>
+    <p>Revisión en iPhone y fase de suscripción.</p>
+  </div>
+
+  <p class="pie">Servidor: movil/mcp/garaje-mcp.mts · copia: entregables/universidad/demo/Garage Spaceboard demo.zip</p>
+</section>
+
+</body>
+</html>

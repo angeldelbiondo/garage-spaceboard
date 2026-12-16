@@ -26,3 +26,35 @@ jobs:
         run: npm run lint
       - name: test
         run: npm test
+  qa:
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            movil/package-lock.json
+            movil/qa/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix qa
+      - name: Chromium de Playwright
+        run: npx --prefix qa playwright install --with-deps chromium
+      - name: regresión visual (exporta la web y corre los 10 recorridos)
+        run: npm run qa:estatico
+        env:
+          # El valor por defecto es el Chrome de marca de Windows; en el CI se usa el Chromium que instaló Playwright.
+          QA_CHROMIUM_CHANNEL: chromium
+      - name: capturas de la regresión (si falla)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore

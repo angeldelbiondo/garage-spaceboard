@@ -51,10 +51,11 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "tipos": "tsc --noEmit",
-    "lint": "eslint . --quiet --max-warnings 41",
+    "tipos": "tsc --noEmit && tsc --noEmit -p tsconfig.pruebas.json",
+    "lint": "eslint . --quiet --max-warnings 7",
     "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.mts",
     "qa": "node qa/todo.cjs",
+    "qa:estatico": "node qa/estatico.cjs",
     "mcp": "node --disable-warning=ExperimentalWarning mcp/garaje-mcp.mts"
   },
   "private": true
