@@ -13,7 +13,7 @@ Garage Spaceboard es la bitácora privada de un carro (mantenimiento, combustibl
 | Commits identificables (humano, agente) | Tabla de autoría en [AI-DEVELOPMENT-LOG.md](../../docs/AI-DEVELOPMENT-LOG.md), generada con [autoria-commits.py](autoria-commits.py) | Hecho. Los commits no llevan firma de IA por regla del director; la autoría se documenta en el log |
 | PRs / equivalente | PR `docs/entrega-curso → main` ([cuerpo](github/pr-entrega.md)); Angel lo revisa y hace merge en GitHub | Listo; se abre con `publicar.ps1` |
 | Pruebas automatizadas | `npm run qa`: 10 recorridos de Playwright contra la app web ([movil/qa](../../movil/qa)) | Hecho |
-| Pruebas unitarias | `npm test`: 112+ pruebas con `node --test` ([movil/pruebas](../../movil/pruebas)) | Hecho |
+| Pruebas unitarias | `npm test`: 158 pruebas con `node --test` ([movil/pruebas](../../movil/pruebas)) | Hecho |
 | Historial de cambios | [CHANGELOG.md](../../CHANGELOG.md) | Hecho |
 | Modelo de datos | [docs/specs/data-model.md](../../docs/specs/data-model.md) | Hecho |
 | Diagrama de arquitectura (final) | [arquitectura-final.svg](arquitectura-final.svg) · original: [arquitectura-garage-spaceboard.svg](arquitectura-garage-spaceboard.svg) | Hecho |

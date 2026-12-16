@@ -9,7 +9,7 @@ Los commits no llevan firma de IA por regla del director del proyecto (Angel). L
 | Dato | Valor | Fuente |
 | --- | --- | --- |
 | Commits en ramas locales | 68, del 2026-11-13 al 2026-12-14 | `git log --branches` |
-| Pruebas unitarias | 112 pasan, 0 fallan | `npm test` en `movil/` |
+| Pruebas unitarias | 158 pasan, 0 fallan (16 dic 2026) | `npm test` en `movil/` |
 | Recorridos Playwright (QA) | 10 | [movil/qa/todo.cjs](../movil/qa/todo.cjs) |
 | Esquema SQLite | versión 7 (7 migraciones) | [movil/src/datos/garaje.ts](../movil/src/datos/garaje.ts) |
 | Herramientas MCP | 6 | [movil/mcp/garaje-mcp.mts](../movil/mcp/garaje-mcp.mts) |
@@ -48,7 +48,7 @@ flowchart LR
   D -->|aceptado| E[Commit local del bloque y merge a main]
 ```
 
-- **Señal determinista:** `npm run tipos` (TypeScript), `npm run lint` (tope de 41 avisos), `npm test` (112 pruebas) y `npm run qa` (10 recorridos contra Metro). Un subagente que dice «terminé» no cuenta: la salida se acepta solo si pasa el chequeo.
+- **Señal determinista:** `npm run tipos` (TypeScript), `npm run lint` (tope de 7 avisos), `npm test` (158 pruebas) y `npm run qa` (10 recorridos contra Metro). Un subagente que dice «terminé» no cuenta: la salida se acepta solo si pasa el chequeo.
 - **Crítico:** subagente de solo lectura con rúbrica. En el bloque mcp-garaje aplicó mutaciones al código para comprobar que las pruebas fallaran.
 - **Tope de subagentes:** 3 por tarea, contando implementador, crítico y rondas nuevas (libro b2).
 - **Libros de avance:** cada bloque tiene `plan.md`, `progreso.md` y los briefs y reportes de tarea en `.emprender/`. Esos archivos no están en GitHub (ver sección 6).

@@ -465,13 +465,13 @@ Convenciones:
 | Hoja de vida | CA-56 a CA-58 | `hoja-de-vida`, `mcp` | `historial` (T6) | Ninguno |
 | IA y MCP | CA-59 a CA-71 | `mcp` | Ninguno propio para IA | IA (fase 6, sin construir); cliente MCP distinto de `StdioClientTransport` |
 
-Las 112 pruebas unitarias se reparten en 15 archivos: 92 tests con nombre fijo y 20 generados en bucle por `limites-lint.test.mts` (verificado el 14 dic 2026).
+Las 158 pruebas unitarias (16 dic 2026) incluyen 20 generadas en bucle por `limites-lint.test.mts` (verificado el 14 dic 2026).
 
 ## Cómo correr las pruebas
 
 ```powershell
 cd movil
-npm test                          # node --test pruebas/*.test.mts: 112 pruebas
+npm test                          # node --test pruebas/*.test.mts: 158 pruebas
 npm run tipos                     # tsc --noEmit
 npm run lint                      # eslint con el tope de avisos
 npm --prefix qa ci                # una vez: dependencias de los guiones Playwright
@@ -483,7 +483,7 @@ npm run qa -- dark                # tema oscuro donde aplica
 node qa/carga-rapida.cjs light    # un guion suelto
 ```
 
-Resultado verificado: `npm test` pasó 112 de 112 (14 dic 2026), con 0 fallos. `npm run qa` no se ejecutó en esta tarea porque necesita Metro y Chrome en marcha.
+Resultado verificado: `npm test` pasó 158 de 158 (16 dic 2026), con 0 fallos; `npm run qa` (Metro) y `npm run qa:estatico` dieron 10 de 10. Nota anterior: necesita Metro y Chrome en marcha.
 
 ## Qué no está verificado
 

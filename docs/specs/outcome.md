@@ -56,7 +56,7 @@ La persona conserva en un solo historial privado la información de cada carro y
 
 | Resultado | Dónde está en el código | Verificación automatizada | Pendiente |
 |---|---|---|---|
-| Registrar combustible, kilometraje, mantenimiento, reparación y recordatorio | `movil/src/registrar.tsx`, `movil/src/app/evento.tsx`, `movil/src/app/panel.tsx`, `movil/src/app/aviso.tsx` | `npm test` (112 pruebas); QA `qa/carga-rapida.cjs` | Comprobar con personas que lo encuentran sin ayuda |
+| Registrar combustible, kilometraje, mantenimiento, reparación y recordatorio | `movil/src/registrar.tsx`, `movil/src/app/evento.tsx`, `movil/src/app/panel.tsx`, `movil/src/app/aviso.tsx` | `npm test` (158 pruebas); QA `qa/carga-rapida.cjs` | Comprobar con personas que lo encuentran sin ayuda |
 | Historial por carro con fecha, km y costo | `movil/src/app/(pestanas)/index.tsx`, `movil/src/datos/bitacora.ts` | QA `qa/historial.cjs` | Ninguno técnico; falta uso real |
 | Fotos del evento | `movil/src/fotos.ts`, `movil/src/app/encuadre.tsx` | QA `qa/fotos.cjs` | Selector de fotos y borrado de archivos en iPhone |
 | Próximo servicio por fecha o km | `movil/src/app/(pestanas)/recordatorios.tsx`, `movil/src/datos/panel.ts` | QA `qa/servicio-estimado.cjs` | Avisos verificados en emulador Android; iPhone pendiente |
@@ -104,7 +104,7 @@ Se pueden comprobar sin personas.
 |---|---|---|
 | Tipos | `npm run tipos` en `movil/` | Sin errores (código de salida 0). |
 | Lint | `npm run lint` en `movil/` | 0 errores y 41 avisos. El tope en `package.json` es 41. |
-| Pruebas unitarias | `npm test` en `movil/` | 112 de 112 pasan. |
+| Pruebas unitarias | `npm test` en `movil/` | 158 de 158 pasan (16 dic 2026). |
 | Esquema SQLite | `movil/src/datos/garaje.ts` (lista `migraciones`) | 7 migraciones. La versión final es 7. |
 | Herramientas MCP | `movil/mcp/garaje-mcp.mts` (`registerTool`) | 6 herramientas de solo lectura. |
 | Recorridos QA | `movil/qa/todo.cjs` | 10 recorridos. **No se ejecutaron en esta sesión**; requieren Metro (`QA_BASE_URL`). |

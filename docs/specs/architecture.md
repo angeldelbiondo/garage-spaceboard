@@ -187,7 +187,7 @@ Versiones tomadas de `movil/package.json`. El lockfile fija las exactas.
 |---|---|---|---|
 | Tipos | `npm run tipos` (`tsc --noEmit`) | CI, pre-commit y local | Pasa. Código de salida 0. |
 | Lint | `npm run lint` (`eslint . --quiet --max-warnings 41`) | CI, pre-commit y local | Pasa. 0 errores y 41 avisos, igual al tope. El tope solo puede bajar. |
-| Pruebas unitarias | `npm test` (`node --test pruebas/*.test.mts`) | CI y local | 112 de 112 pasan. |
+| Pruebas unitarias | `npm test` (`node --test pruebas/*.test.mts`) | CI y local | 158 de 158 pasan (16 dic 2026). |
 | Límites de capa | Reglas `no-restricted-imports` en `eslint.config.js` y `pruebas/limites-lint.test.mts` | Lint y pruebas | Activos. |
 | QA visual | `npm run qa`: 10 recorridos Playwright contra Metro (`QA_BASE_URL`) | Solo local | No se ejecutó en esta sesión. No está en CI. |
 | Dispositivo | Expo Go en iPhone, emulador Android y navegador | Manual | iPhone pendiente. Android y web verificados (README). |
