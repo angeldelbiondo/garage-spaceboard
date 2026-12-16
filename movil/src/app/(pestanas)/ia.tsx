@@ -10,7 +10,7 @@ import { leerViajesDelCarro } from "../../rutas/datos";
 import { recorridosDe } from "../../rutas/semanal";
 import { Boton, Pantalla, Texto, Universo, estilos } from "../../visual";
 
-// El asistente llega en la fase 7 (PLAN-INICIO.md). Mientras tanto esta pestaña no es un callejón:
+// El asistente llega en la fase 6 (PLAN-INICIO.md). Mientras tanto esta pestaña no es un callejón:
 // ofrece lo que ya sirve hoy, el resumen del carro para el mecánico (DISENO.md, regla 2).
 export default function IA() {
   const router = useRouter();

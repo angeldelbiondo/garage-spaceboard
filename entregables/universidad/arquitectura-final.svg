@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura de alto nivel de Garage Spaceboard</title>
+  <desc id="desc">Aplicación móvil local-first con Expo, React Native, TypeScript y SQLite para gestionar el historial del carro. Ubicación, avisos locales y archivos del dispositivo son integraciones actuales. La copia ZIP alimenta un servidor MCP local de solo lectura que consulta un asistente de IA en la computadora. La función en la nube y DeepSeek aparecen como propuesta futura no conectada: la IA está prevista para la fase 6.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#17212b" flood-opacity=".08"/></filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#536270"/></marker>
+    <marker id="arrowFuture" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6L1 11Z" fill="#7a68a6"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#18232d}
+      .eyebrow{font-size:15px;font-weight:700;letter-spacing:2px;fill:#b65b28}
+      .title{font-size:36px;font-weight:750;letter-spacing:-.6px}
+      .subtitle{font-size:17px;fill:#5e6a75}
+      .section{font-size:17px;font-weight:700;letter-spacing:.2px}
+      .label{font-size:16px;font-weight:700}
+      .body{font-size:14px;fill:#586570}
+      .small{font-size:12px;fill:#66727d}
+      .tiny{font-size:11px;fill:#66727d}
+      .card{fill:#fff;stroke:#dce1e3;stroke-width:1.5}
+      .currentLine{fill:none;stroke:#536270;stroke-width:2.5;marker-end:url(#arrow)}
+      .futureLine{fill:none;stroke:#7a68a6;stroke-width:2.5;stroke-dasharray:8 7;marker-end:url(#arrowFuture)}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#f5f4f0"/>
+  <circle cx="1450" cy="90" r="190" fill="#eee9df" opacity=".58"/>
+  <text x="70" y="62" class="eyebrow">PROYECTO FINAL · PANAMÁ</text>
+  <text x="70" y="111" class="title">Garage Spaceboard</text>
+  <text x="70" y="143" class="subtitle">Arquitectura de alto nivel · aplicación móvil para el historial del carro</text>
+  <g transform="translate(1110 45)">
+    <rect width="205" height="37" rx="18" fill="#e6f1eb"/>
+    <circle cx="19" cy="18.5" r="5" fill="#35825e"/>
+    <text x="34" y="23" class="small" style="font-weight:700;fill:#286849">Corte actual</text>
+    <rect x="219" width="222" height="37" rx="18" fill="#eeeaf5"/>
+    <path d="M237 19h18" stroke="#7a68a6" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="263" y="23" class="small" style="font-weight:700;fill:#66558f">Propuesta futura</text>
+  </g>
+
+  <!-- User -->
+  <g filter="url(#shadow)">
+    <rect x="65" y="355" width="225" height="145" rx="20" class="card"/>
+  </g>
+  <circle cx="105" cy="402" r="17" fill="#f7e6d7"/>
+  <circle cx="105" cy="397" r="6" fill="#b65b28"/>
+  <path d="M92 417c2-9 24-9 26 0" fill="none" stroke="#b65b28" stroke-width="4" stroke-linecap="round"/>
+  <text x="135" y="399" class="label">Persona dueña</text>
+  <text x="88" y="448" class="body">Registra, consulta, edita</text>
+  <text x="88" y="469" class="body">y conserva su historial.</text>
+  <path d="M290 425H342" class="currentLine"/>
+
+  <!-- Main application boundary -->
+  <rect x="350" y="185" width="790" height="650" rx="26" fill="#fbfaf7" stroke="#cfd5d8" stroke-width="2"/>
+  <rect x="350" y="185" width="790" height="65" rx="26" fill="#263744"/>
+  <path d="M350 224v26h790v-26" fill="#263744"/>
+  <text x="382" y="225" style="font-size:18px;font-weight:700;fill:#fff">APLICACIÓN MÓVIL · iOS Y ANDROID</text>
+  <text x="1035" y="225" text-anchor="end" class="small" style="fill:#d2dbe0">Expo · React Native</text>
+
+  <!-- UI layer -->
+  <rect x="385" y="275" width="720" height="112" rx="17" class="card"/>
+  <rect x="385" y="275" width="8" height="112" rx="4" fill="#df7a3c"/>
+  <text x="415" y="307" class="section">1 · Interfaz y navegación</text>
+  <text x="415" y="335" class="body">Expo Router · TypeScript · componentes React Native</text>
+  <g transform="translate(415 351)">
+    <rect width="113" height="24" rx="12" fill="#f5eee7"/><text x="56" y="16" text-anchor="middle" class="tiny">Garaje</text>
+    <rect x="122" width="113" height="24" rx="12" fill="#f5eee7"/><text x="178" y="16" text-anchor="middle" class="tiny">Rutas</text>
+    <rect x="244" width="143" height="24" rx="12" fill="#f5eee7"/><text x="315" y="16" text-anchor="middle" class="tiny">Recordatorios</text>
+    <rect x="396" width="113" height="24" rx="12" fill="#f5eee7"/><text x="452" y="16" text-anchor="middle" class="tiny">IA</text>
+  </g>
+  <g transform="translate(935 347)">
+    <rect width="150" height="32" rx="16" fill="#df7a3c"/><text x="75" y="20" text-anchor="middle" class="tiny" style="fill:#fff;font-weight:700">Registrar (flotante)</text>
+  </g>
+  <path d="M745 389v20" class="currentLine"/>
+
+  <!-- Domain layer -->
+  <rect x="385" y="410" width="720" height="137" rx="17" class="card"/>
+  <rect x="385" y="410" width="8" height="137" rx="4" fill="#df7a3c"/>
+  <text x="415" y="442" class="section">2 · Funciones y reglas del producto</text>
+  <text x="415" y="470" class="body">Bitácora por carro · costos · fotos · recordatorios por fecha o km</text>
+  <text x="415" y="493" class="body">Consumo: referencias marcadas como estimadas + cargas reales</text>
+  <rect x="415" y="510" width="315" height="24" rx="12" fill="#e8f2ec"/>
+  <text x="572" y="526" text-anchor="middle" class="tiny" style="fill:#286849;font-weight:700">Reglas y cálculos locales · TypeScript + Zod</text>
+  <path d="M745 549v20" class="currentLine"/>
+
+  <!-- Data layer -->
+  <rect x="385" y="570" width="720" height="190" rx="17" class="card"/>
+  <rect x="385" y="570" width="8" height="190" rx="4" fill="#df7a3c"/>
+  <text x="415" y="602" class="section">3 · Datos en el dispositivo</text>
+  <rect x="415" y="620" width="322" height="82" rx="13" fill="#f2f5f5" stroke="#e0e5e5"/>
+  <text x="435" y="648" class="label" style="font-size:15px">SQLite</text>
+  <text x="435" y="671" class="small">Carros · eventos · viajes · recordatorios</text>
+  <text x="435" y="689" class="tiny">Expo SQLite · almacenamiento local</text>
+  <rect x="753" y="620" width="322" height="82" rx="13" fill="#f2f5f5" stroke="#e0e5e5"/>
+  <text x="773" y="648" class="label" style="font-size:15px">Archivos y referencias</text>
+  <text x="773" y="671" class="small">Fotos locales · catálogo de vehículos</text>
+  <text x="773" y="689" class="tiny">JSON incluido · fuente por versión</text>
+  <text x="415" y="735" class="small" style="font-weight:700;fill:#286849">Sin cuenta ni servidor propio en el corte actual</text>
+
+  <!-- Device services (incluye avisos locales) -->
+  <g filter="url(#shadow)"><rect x="65" y="555" width="225" height="245" rx="20" class="card"/></g>
+  <text x="88" y="589" class="section">Servicios del teléfono</text>
+  <text x="88" y="618" class="body">iOS · Android</text>
+  <text x="88" y="645" class="small">Ubicación en primer plano</text>
+  <text x="88" y="665" class="small">con permiso de la persona</text>
+  <text x="88" y="697" class="tiny">Expo Location · no seguimiento</text>
+  <text x="88" y="712" class="tiny">en segundo plano</text>
+  <text x="88" y="744" class="small">Avisos locales</text>
+  <text x="88" y="763" class="small">con permiso de la persona</text>
+  <text x="88" y="782" class="tiny">Expo Notifications · local</text>
+  <path d="M290 635C320 635 320 490 350 490" class="currentLine"/>
+
+  <!-- Future AI (propuesta, fase 5 y fase 6) -->
+  <rect x="1180" y="185" width="345" height="160" rx="20" fill="#f6f3fa" stroke="#b9add0" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <text x="1210" y="216" class="section" style="fill:#66558f">Integración futura · no conectada</text>
+  <rect x="1210" y="230" width="285" height="46" rx="12" fill="#fff" stroke="#d8d0e5" stroke-dasharray="5 4"/>
+  <text x="1352" y="249" text-anchor="middle" class="label" style="font-size:14px;fill:#66558f">Función en la nube · fase 5</text>
+  <text x="1352" y="266" text-anchor="middle" class="tiny">protege la llave y limita el costo</text>
+  <path d="M1352 276v16" class="futureLine"/>
+  <rect x="1210" y="292" width="285" height="44" rx="12" fill="#fff" stroke="#d8d0e5" stroke-dasharray="5 4"/>
+  <text x="1352" y="312" text-anchor="middle" class="label" style="font-size:14px;fill:#66558f">IA en la nube · DeepSeek</text>
+  <text x="1352" y="329" text-anchor="middle" class="tiny" style="font-weight:700;fill:#66558f">prevista, fase 6</text>
+  <path d="M1105 300H1170" class="futureLine"/>
+
+  <!-- Asistente del usuario (fuera del teléfono) -->
+  <g filter="url(#shadow)"><rect x="1180" y="363" width="345" height="110" rx="20" class="card"/></g>
+  <rect x="1180" y="363" width="8" height="110" rx="4" fill="#35825e"/>
+  <text x="1210" y="391" class="label">Asistente del usuario</text>
+  <text x="1210" y="410" class="small">Claude Desktop / Claude Code</text>
+  <text x="1210" y="430" class="tiny">La persona le pregunta en lenguaje natural</text>
+  <text x="1210" y="448" class="tiny">Si el modelo corre en la nube, la respuesta</text>
+  <text x="1210" y="462" class="tiny">viaja a ese proveedor.</text>
+  <path d="M1352 503V474" class="currentLine"/>
+  <text x="1366" y="492" class="tiny">respuestas por MCP</text>
+
+  <!-- Servidor MCP del garaje (solo lectura, en la computadora) -->
+  <g filter="url(#shadow)"><rect x="1180" y="503" width="345" height="100" rx="20" class="card"/></g>
+  <rect x="1180" y="503" width="8" height="100" rx="4" fill="#35825e"/>
+  <text x="1210" y="530" class="label" style="font-size:14px">Servidor MCP del garaje (solo lectura)</text>
+  <text x="1210" y="550" class="small">Node · stdio · 6 herramientas de consulta</text>
+  <text x="1210" y="568" class="tiny">SQLite en memoria · solo lectura · sin red</text>
+  <text x="1210" y="584" class="tiny">Corre en la computadora, fuera del teléfono</text>
+  <path d="M1352 634V604" class="currentLine"/>
+  <text x="1366" y="622" class="tiny">lee la copia</text>
+
+  <!-- File backup (Copia ZIP) -->
+  <g filter="url(#shadow)"><rect x="1180" y="634" width="345" height="166" rx="20" class="card"/></g>
+  <rect x="1180" y="634" width="8" height="166" rx="4" fill="#35825e"/>
+  <text x="1210" y="664" class="section">Copia ZIP</text>
+  <text x="1210" y="688" class="body">Exportar o importar historial</text>
+  <text x="1210" y="708" class="small">ZIP · expo-file-system · fflate</text>
+  <text x="1210" y="726" class="small">Compartir / elegir archivo</text>
+  <text x="1210" y="744" class="small">expo-sharing · expo-document-picker</text>
+  <text x="1210" y="768" class="tiny">La persona decide dónde guardar la copia</text>
+  <text x="1210" y="784" class="tiny">y la pasa a su computadora para el MCP</text>
+  <path d="M1105 668H1170" class="currentLine"/>
+  <path d="M1180 712H1140" class="currentLine"/>
+
+  <!-- Footer -->
+  <path d="M70 882H1530" stroke="#d9d8d2" stroke-width="1.5"/>
+  <circle cx="82" cy="920" r="5" fill="#35825e"/>
+  <text x="98" y="925" class="small">Integraciones presentes en el prototipo documentado</text>
+  <path d="M445 920h35" stroke="#7a68a6" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="491" y="925" class="small">Componentes planeados; requieren implementación y validación</text>
+  <text x="1530" y="925" text-anchor="end" class="tiny">Garage Spaceboard · 14 dic 2026</text>
+</svg>

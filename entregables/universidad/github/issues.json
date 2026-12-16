@@ -1,0 +1,128 @@
+[
+ {
+  "titulo": "Mi garaje: carros, registros y recordatorios",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Bitácora local del carro: alta de carros, eventos (combustible, mantenimiento, reparación, km, falla, nota) y recordatorios.\n\nHecho en: 62e8615, f1e7ae8, a99d50c.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Alta de carro por marca y modelo con catálogo combinado",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Catálogo VehiclesDB + Wikidata, ilustración por carrocería y siglas de marca que distinguen.\n\nHecho en: b218bf2, a99d50c, 6afc056.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Ficha del carro con look adulto (pantalla patrón)",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Ficha con cifras grandes, filas finas y encuadre de foto propia.\n\nHecho en: 9a31864, 62b2a31, cfff736.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Guardar y restaurar una copia del garaje",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Copia ZIP con datos.json y fotos, vista previa, restauración en una transacción y Deshacer. Spec: movil/COPIAS.md.\n\nHecho en: 3b45ed6, 62d3ee2.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Consumo por versión con fuente y consumo medido",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Referencias de Canadá, México y Australia con fuente; consumo medido entre llenos. Spec: movil/CONSUMO.md.\n\nHecho en: b2c7326, 9c3f1a4.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Rutas: viajes con GPS, resumen semanal y km estimado",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Medición en primer plano, resumen por semana y km estimado con viajes confirmados.\n\nHecho en: e1b4b5a, 262697e, 92e93c7, 242dafc.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Avisos locales con hechos reales del carro",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Plan de avisos y notificaciones locales con permiso pedido en contexto; prohibidas las frases de culpa.\n\nHecho en: 4f57e15, 55ac360, 829f9ca.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Hoja de vida para el mecánico y precio anterior por trabajo",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Texto compartible con el historial y el último precio de cada trabajo.\n\nHecho en: 8dbab7a, cbb1e1f, 75b6cbe.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Look adulto en toda la app",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Sistema de diseño compartido aplicado a todas las pantallas; crítico de 80 capturas.\n\nHecho en: bc6234b, e58f7a8, 1e3d1c4, 8e260ef, 09b1643.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Guardarraíles: ESLint por capas, CI, pre-commit y regresión visual",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "Límites entre capas, CI, pre-commit y npm run qa con 10 recorridos Playwright.\n\nHecho en: db14900, 4ebc761, 69f7f39, 63f6a53.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Servidor MCP de solo lectura para consultar el garaje",
+  "etiqueta": "enhancement",
+  "estado": "cerrado",
+  "cuerpo": "6 herramientas MCP sobre una copia ZIP. Spec: movil/MCP.md.\n\nHecho en: c37ddc1, 4e45acb.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Bug: servicio vencido solo por km de viajes no se marcaba como estimado",
+  "etiqueta": "bug",
+  "estado": "cerrado",
+  "cuerpo": "El estado «Ya toca» debía decir «(estimado)» cuando depende de km de viajes.\n\nHecho en: 185f485, c75a818, 9180b15.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Bug: npm run qa pasaba el tema a copias y creaba una carpeta suelta",
+  "etiqueta": "bug",
+  "estado": "cerrado",
+  "cuerpo": "copias.cjs toma argv[2] como carpeta de salida.\n\nHecho en: 63f6a53.\n\n_Registrado el 14 dic 2026 para trazabilidad del curso; el trabajo se hizo antes de usar issues en GitHub._"
+ },
+ {
+  "titulo": "Revisión final en el iPhone de Angel",
+  "etiqueta": "question",
+  "estado": "abierto",
+  "cuerpo": "Guion: REVISION-IPHONE.md (20 min). Decide: aprobar el look adulto, mantener u ocultar IA."
+ },
+ {
+  "titulo": "Probar avisos locales en iPhone (Expo Go)",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "Permiso y aviso entregado en iOS; hoy solo verificado en el emulador Android."
+ },
+ {
+  "titulo": "Verificar la restauración desde iCloud en el primer dev build",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "Fase 2 de RUTA."
+ },
+ {
+  "titulo": "Fotos de más modelos (26 → ~60) y máscaras de pintura",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "Fase 0, piezas 4 y 5."
+ },
+ {
+  "titulo": "Servidor MCP: descartar fotos al cargar copias grandes",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "Hoy carga el ZIP completo en memoria aunque no usa las fotos."
+ },
+ {
+  "titulo": "Pruebas: revisar tipos de pruebas/ con tsc",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "tsconfig excluye pruebas/; npm run tipos no revisa los .test.mts."
+ },
+ {
+  "titulo": "IA dentro de la app (fase 6): suscripción y función en la nube con tope de costo",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "Prevista; requiere decisión de precio y gasto de Angel."
+ },
+ {
+  "titulo": "Borrar la rama no sobria de registrar.tsx tras aprobar el look",
+  "etiqueta": "enhancement",
+  "estado": "abierto",
+  "cuerpo": "Código sin uso marcado con ponytail."
+ }
+]
