@@ -5,7 +5,7 @@ import { Share } from "react-native";
 import { hoyLocal, leerEventos } from "../../datos/bitacora";
 import { hojaDeVida } from "../../datos/hoja-de-vida";
 import { useGaraje } from "../../garaje-contexto";
-import { Fila } from "../../garaje-ui";
+import { EstadoLectura, Fila } from "../../garaje-ui";
 import { leerViajesDelCarro } from "../../rutas/datos";
 import { recorridosDe } from "../../rutas/semanal";
 import { Boton, Pantalla, Texto, Universo, estilos } from "../../visual";
@@ -15,7 +15,7 @@ import { Boton, Pantalla, Texto, Universo, estilos } from "../../visual";
 export default function IA() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const { activo } = useGaraje();
+  const { activo, cargando, fallo, recargar } = useGaraje();
   const [error, ponerError] = useState("");
   async function compartir() {
     if (!activo) return;
@@ -29,8 +29,8 @@ export default function IA() {
   }
   return (
     <Pantalla flotante>
-      <Universo nombre="ia" titulo="IA" bajada="Pronto podrás dictarle a tu garaje: «le cambié el aceite, $57» y quedará anotado." />
-      {activo ? <>
+      <Universo nombre="ia" titulo="IA" bajada="Lo que tu garaje ya puede contarte." />
+      {cargando || fallo ? <EstadoLectura fallo={fallo} reintentar={() => void recargar()} /> : activo ? <>
         <Texto style={estilos.nota}>El asistente todavía no está disponible. Lo que ya puedes hacer:</Texto>
         <Fila titulo="Resumen para tu mecánico" detalle={`La hoja de vida de ${activo.apodo}, lista para WhatsApp`} abrir={() => void compartir()} />
         <Fila titulo="Lo que le toca" detalle="Tus recordatorios por fecha y por km" abrir={() => router.navigate("/recordatorios")} />

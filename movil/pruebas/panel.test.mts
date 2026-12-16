@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consumoDelCarro, costoPorKm, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, textoServicio } from "../src/datos/panel.ts";
+import { consumoDelCarro, costoPorKm, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, revisarLectura, textoServicio } from "../src/datos/panel.ts";
 import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
 import { identidadConsumo, kilometrosPorLitro, litrosPorCien, versionesDe } from "../src/datos/consumo.ts";
 import { referenciasConsumo, type ReferenciaConsumo } from "../src/datos/consumo-referencias.ts";
@@ -169,4 +169,24 @@ test("costoPorKm usa el consumo y el precio por litro de la última carga con li
   assert.deepEqual(costoPorKm(eventos, carro, hoy), { centavosKm: 8, precioLitro: 120, fecha: "2026-11-10", etiqueta: "medido" });
   assert.equal(costoPorKm([], carro, hoy), null);
   assert.equal(costoPorKm(eventos, { ...carro, combustible: "electrico" }, hoy), null);
+});
+
+test("H10: revisarLectura marca una baja o un salto contra la lectura anterior, y nada si es normal", () => {
+  const lecturas = [evento("uno", { fecha: "2026-12-01", odometro: 15000 }), evento("cinco", { fecha: "2026-12-05", odometro: 15500 })];
+  assert.deepEqual(revisarLectura(lecturas, 15200, "2026-12-10"), { tipo: "baja", anterior: { km: 15500, fecha: "2026-12-05" } });
+  assert.equal(revisarLectura(lecturas, 15700, "2026-12-10"), null);
+  const unica = [evento("uno", { fecha: "2026-12-01", odometro: 15000 })];
+  assert.deepEqual(revisarLectura(unica, 150000, "2026-12-05"), { tipo: "salto", anterior: { km: 15000, fecha: "2026-12-01" }, dias: 4 });
+  // 2,000 km por día exactos no son salto; un km más sí.
+  assert.equal(revisarLectura(unica, 23000, "2026-12-05"), null);
+  assert.deepEqual(revisarLectura(unica, 23001, "2026-12-05"), { tipo: "salto", anterior: { km: 15000, fecha: "2026-12-01" }, dias: 4 });
+});
+
+test("H10: revisarLectura no mira la primera lectura, ignora la edición y cuenta lecturas del mismo día", () => {
+  assert.equal(revisarLectura([], 15000, "2026-12-05"), null);
+  const conError = [evento("uno", { fecha: "2026-12-01", odometro: 15000 }), evento("error", { fecha: "2026-12-05", odometro: 150000 })];
+  assert.deepEqual(revisarLectura(conError, 15500, "2026-12-05"), { tipo: "baja", anterior: { km: 150000, fecha: "2026-12-05" } });
+  assert.equal(revisarLectura(conError, 15500, "2026-12-05", "error"), null);
+  assert.deepEqual(revisarLectura([evento("cinco", { fecha: "2026-12-05", odometro: 15500 })], 15000, "2026-12-05"),
+    { tipo: "baja", anterior: { km: 15500, fecha: "2026-12-05" } });
 });

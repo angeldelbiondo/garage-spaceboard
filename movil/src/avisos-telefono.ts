@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import Storage from "expo-sqlite/kv-store";
 import { Linking, Platform } from "react-native";
 import { hoyLocal, leerAvisos, leerCarros, leerEventos } from "./datos/bitacora";
-import { notificacionesDelCarro, planDeAvisos, type Notificacion } from "./datos/notificaciones";
+import { migrarEnviados, notificacionesDelCarro, sincronizar, type Notificacion, type Programado } from "./datos/notificaciones";
 import { kmEstimado } from "./datos/panel";
 import { leerViajesDelCarro } from "./rutas/datos";
 import { recorridosDe } from "./rutas/semanal";
@@ -12,7 +12,8 @@ import { recorridosDe } from "./rutas/semanal";
 export type EstadoAvisos = "activos" | "sin-pedir" | "negados" | "no-disponible";
 
 const canal = "recordatorios";
-const claveEnviados = "avisos-enviados";
+const claveProgramados = "avisos-programados";
+const claveEnviados = "avisos-enviados"; // formato viejo (solo ids): se lee una vez para migrar.
 const claveAhoraNo = "avisos-ahora-no";
 
 Notifications.setNotificationHandler({
@@ -61,18 +62,24 @@ export async function sincronizarAvisos(db: SQLiteDatabase) {
   await crearCanal();
   const deseadas = await notificacionesDelGaraje(db);
   const ids = new Set(deseadas.map((n) => n.id));
-  for (const programada of await Notifications.getAllScheduledNotificationsAsync()) {
-    if (!ids.has(programada.identifier)) await Notifications.cancelScheduledNotificationAsync(programada.identifier);
-  }
-  const enviados = new Set<string>(JSON.parse((await Storage.getItem(claveEnviados)) ?? "[]"));
-  for (const aviso of planDeAvisos(deseadas, enviados, new Date())) {
+  const pendientes = new Set((await Notifications.getAllScheduledNotificationsAsync()).map((p) => p.identifier));
+  const plan = sincronizar(await leerRegistro(), deseadas, new Date());
+  // Se cancela lo que ya no tiene hecho, lo que cambió de texto, lo que se va a reprogramar y lo que el teléfono tiene sin hecho.
+  const cancelar = new Set([...plan.cancelar, ...plan.programar.map((a) => a.id), ...[...pendientes].filter((id) => !ids.has(id))]);
+  for (const id of cancelar) if (pendientes.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
+  for (const aviso of plan.programar) {
     await Notifications.scheduleNotificationAsync({
       identifier: aviso.id,
       content: { title: aviso.titulo, body: aviso.cuerpo },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: aviso.cuando, channelId: canalListo ? canal : undefined },
     });
-    enviados.add(aviso.id);
   }
-  // ponytail: la lista crece un id por aviso enviado; recortarla si algún día llega a miles.
-  await Storage.setItem(claveEnviados, JSON.stringify([...enviados]));
+  await Storage.setItem(claveProgramados, JSON.stringify([...plan.programadosNuevos]));
+}
+
+/** Registro de lo programado. Si todavía no existe, migra el formato viejo (solo ids). */
+async function leerRegistro(): Promise<Map<string, Programado>> {
+  const actual = await Storage.getItem(claveProgramados);
+  if (actual !== null) return new Map(JSON.parse(actual));
+  return migrarEnviados(JSON.parse((await Storage.getItem(claveEnviados)) ?? "[]"));
 }

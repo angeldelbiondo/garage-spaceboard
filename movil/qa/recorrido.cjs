@@ -120,6 +120,18 @@ const indice = [];
     assert.equal(await page.getByTestId('carga-repetida').count(), 0, 'con «Ayer» ya no es la misma carga');
     await page.getByText('Nueva carga · 2 ene 2027. Kilometraje y tanque quedan sin anotar.').waitFor();
     await foto('cargar-combustible-ayer', 'En el atajo, toca «Ayer»: la nueva carga queda para el 2 ene');
+    // H10: una lectura del tablero menor que la de un día anterior no se guarda sin confirmar: el aviso va en línea.
+    await page.goto(base + '/evento?carroId=uno&tipo=odometro');
+    await page.getByLabel('¿Cuántos km marca el tablero?').fill('44000');
+    await b('Guardar').click();
+    await page.getByTestId('lectura-por-revisar').waitFor();
+    await page.getByText('Esta lectura es menor que la del 25 dic (45,000 km). ¿Es correcta?', { exact: true }).waitFor();
+    assert.equal(await b('Sí, guardar').count(), 1, 'el botón principal confirma la lectura sospechosa');
+    assert.equal(await page.getByText('¡Registro guardado!').count(), 0, 'la lectura menor todavía no se guarda');
+    await foto('lectura-menor', 'Escribe una lectura menor que la del 25 dic y toca «Guardar»: aviso en línea con «Sí, guardar»');
+    // Cambiar el km borra el aviso; con 45,500 km la lectura ya no baja ni sube de golpe.
+    await page.getByLabel('¿Cuántos km marca el tablero?').fill('45500');
+    assert.equal(await page.getByTestId('lectura-por-revisar').count(), 0, 'cambiar el km borra el aviso');
     await page.goto(base + '/evento?carroId=uno&tipo=mantenimiento');
     await b('+ Cambio de aceite').click();
     // Un solo trabajo: una sola casilla de dinero.
@@ -141,6 +153,15 @@ const indice = [];
     await page.getByLabel('¿Cuánto pagaste en total?').fill('57');
     await page.getByText('Coincide con la suma de los trabajos.', { exact: true }).waitFor();
     await foto('mantenimiento-dos-trabajos', 'Toca también «+ Filtro de aceite»: costo de cada uno y total');
+    // H09: con el total vacío, al quitar uno de los dos trabajos el monto del que queda pasa al total y no se pierde.
+    await page.getByLabel('¿Cuánto pagaste en total?').fill('');
+    await b('Quitar Filtro de aceite').click();
+    await page.getByText('¿Cuánto pagaste?', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('¿Cuánto pagaste?', { exact: true }).inputValue(), '45', 'el monto del trabajo que queda pasa al total');
+    // H14: un monto que no se entiende («45.678») se avisa en la casilla y no se guarda.
+    await page.getByLabel('¿Cuánto pagaste?', { exact: true }).fill('45.678');
+    await page.getByText('Revisa los montos: usa números como 45.50.', { exact: true }).waitFor();
+    await page.getByLabel('¿Cuánto pagaste?', { exact: true }).fill('45');
     await page.goto(base + '/ficha?carroId=uno');
     await foto('ficha', 'Toca el carro en Mi garaje: la Ficha');
     await page.getByTestId('compartir-hoja').click();
@@ -182,6 +203,19 @@ const indice = [];
     await b(/^Resumen para tu mecánico/).click();
     await page.waitForFunction(() => window.__compartido !== null);
     assert.match(await page.evaluate(() => window.__compartido), /Kilometraje del tablero/);
+    // H19: un registro o un carro que ya no está en el garaje dice por qué y tiene salida: «Volver al garaje».
+    for (const [ruta, aviso] of [
+      ['/evento?carroId=uno&id=no-existe', 'Este registro ya no está en tu garaje.'],
+      ['/aviso?carroId=no-existe', 'Este carro ya no está en tu garaje.'],
+    ]) {
+      await page.goto(base + ruta);
+      await page.getByText(aviso, { exact: true }).waitFor();
+      assert.equal(await b('Volver al garaje').count(), 1, `${ruta}: sale «Volver al garaje»`);
+    }
+    // H23: la pestaña IA no promete un dictado que todavía no existe; su bajada dice lo que ya puede hacer.
+    await page.goto(base + '/ia');
+    await page.getByText('Lo que tu garaje ya puede contarte.', { exact: true }).waitFor();
+    assert.equal(await page.getByText(/Pronto podrás dictarle/).count(), 0, 'IA no promete el dictado');
     fs.writeFileSync(path.join(out, 'indice.json'), JSON.stringify(indice, null, 2));
     console.log(`Recorrido ${tema}: ${indice.length} piezas en ${out}`);
   } catch (error) {

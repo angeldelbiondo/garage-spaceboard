@@ -52,7 +52,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "tipos": "tsc --noEmit",
-    "lint": "eslint . --quiet --max-warnings 41",
+    "lint": "eslint . --quiet --max-warnings 7",
     "test": "node --disable-warning=ExperimentalWarning --test pruebas/*.test.mts",
     "qa": "node qa/todo.cjs",
     "mcp": "node --disable-warning=ExperimentalWarning mcp/garaje-mcp.mts"

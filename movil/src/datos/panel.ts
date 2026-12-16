@@ -37,6 +37,29 @@ export function gastoDelMes(eventos: Evento[], hoy = hoyLocal()) {
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 const acotar = (n: number) => Math.max(0, Math.min(1, n));
 
+export type LecturaAnterior = { km: number; fecha: string };
+export type RevisionLectura = { tipo: "baja"; anterior: LecturaAnterior } | { tipo: "salto"; anterior: LecturaAnterior; dias: number } | null;
+
+/**
+ * Revisa una lectura del tablero antes de guardarla, contra las lecturas de la misma fecha o anteriores (sin el registro que se edita):
+ * - baja: es menor que una lectura anterior; se reporta la más reciente que la supera.
+ * - salto: sube más de 2,000 km por día desde la lectura anterior (mínimo 1 día).
+ * Las lecturas posteriores a la fecha no se miran. Devuelve null si es normal o si es la primera.
+ */
+export function revisarLectura(eventos: Evento[], km: number, fecha: string, excluirId?: string): RevisionLectura {
+  const previas = eventos
+    .filter((e) => e.id !== excluirId && e.odometro !== null && e.fecha <= fecha)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.odometro! - a.odometro!);
+  if (!previas.length) return null;
+  const mayor = previas.find((e) => e.odometro! > km);
+  if (mayor) return { tipo: "baja", anterior: { km: mayor.odometro!, fecha: mayor.fecha } };
+  const anterior = previas[0];
+  const dias = Math.max(1, diasEntre(anterior.fecha, fecha));
+  return km - anterior.odometro! > 2000 * dias
+    ? { tipo: "salto", anterior: { km: anterior.odometro!, fecha: anterior.fecha }, dias }
+    : null;
+}
+
 export function vencimientos(avisos: Aviso[], eventos: Evento[], hoy = hoyLocal(), km = kmActual(eventos, hoy)) {
   return avisos.flatMap((aviso) => {
     // leerEventos ya entrega el orden; también funciona con fixtures sin ordenar.

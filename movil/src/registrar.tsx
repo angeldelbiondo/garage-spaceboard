@@ -63,8 +63,8 @@ export function Registrar({ fondoVidrio, carro, ancho = false, sobrio = true }: 
   const ancla = useRef<ComponentRef<typeof View>>(null);
   const [rect, medir] = useState<Rect>();
   const [abierto, abrir] = useState(false);
-  const giro = useRef(new Animated.Value(0)).current;
-  const salidas = useRef(opciones.map(() => new Animated.Value(0))).current;
+  const [giro] = useState(() => new Animated.Value(0));
+  const [salidas] = useState(() => opciones.map(() => new Animated.Value(0)));
   const TextoMenu = sobrio ? TextoFicha : Texto;
   const etiqueta = sobrio ? ficha.etiqueta : local.etiqueta;
 

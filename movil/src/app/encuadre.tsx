@@ -110,7 +110,7 @@ function EditorEncuadre({ carro, origen, extension }: { carro: Carro; origen?: s
       {!!error && <Texto accessibilityRole="alert" style={estilos.error}>{error}</Texto>}
       {guardado ? <>
         {limpieza && <Boton titulo="Volver a intentar la limpieza" secundario bloqueado={ocupado} alPulsar={() => void limpiar()} />}
-        <Boton titulo="Volver a la ficha" bloqueado={ocupado || limpieza} alPulsar={volver} />
+        <Boton titulo="Volver a la ficha" bloqueado={ocupado} alPulsar={volver} />
       </> : <>
         <Boton titulo={ocupado ? "Guardando…" : "Guardar encuadre"} bloqueado={!lista || ocupado} alPulsar={() => void guardar()} />
         <Pressable accessibilityRole="button" disabled={ocupado} accessibilityState={{ disabled: ocupado }} onPress={volver} style={local.cancelar}><Texto style={{ color: tonos.enlace }}>Cancelar</Texto></Pressable>

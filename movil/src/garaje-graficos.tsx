@@ -1,6 +1,6 @@
-﻿import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, useWindowDimensions } from "react-native";
+import Svg, { Circle, G, Path } from "react-native-svg";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { CarroIlustrado } from "./carro-ilustrado";
@@ -22,13 +22,13 @@ export function SiluetaCarro({ carroceria, ancho }: { carroceria: Carro["carroce
 
 export function EscenaCarro({ carro }: { carro: Carro }) {
   const router = useRouter();
-  const presion = useRef(new Animated.Value(1)).current;
+  const [presion] = useState(() => new Animated.Value(1));
   const reducido = useRef(true);
   const referencia = fotoModelo(carro.marca, carro.modelo);
   const { width } = useWindowDimensions();
   const ancho = Math.min(width - 48, 430);
 
-  const rebote = useRef(new Animated.Value(0)).current;
+  const [rebote] = useState(() => new Animated.Value(0));
   const { celebracion, celebrar } = useGaraje();
   useEffect(() => {
     if (celebracion !== carro.id) return;
@@ -78,27 +78,6 @@ export function Anillo({ progreso }: { progreso: number | null }) {
       strokeWidth={5} strokeLinecap="round" strokeDasharray={`${119.38 * progreso} 119.38`} /></G>}
     {/* Lleno = ya toca: «!» de alerta, nunca la palomita de «cumplido». */}
     <Path d={progreso === 1 ? "M24 15 L24 26 M24 32 L24 32.5" : "M24 16 L24 24 L29 27"} stroke={tonos.universos.recordatorios.tinta} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-  </Svg>;
-}
-
-export function AccionIlustrada({ tipo, tamano = 64 }: { tipo: "combustible" | "odometro" | "mantenimiento"; tamano?: number }) {
-  const u = tonos.universos[tipo === "mantenimiento" ? "garaje" : "rutas"];
-  return <Svg width={tamano} height={tamano} viewBox="0 0 72 72" aria-hidden>
-    <Ellipse cx={36} cy={63} rx={29} ry={5} fill={u.tinta} opacity={0.12} />
-    {tipo === "combustible" ? <G stroke={u.tinta} strokeWidth={3} strokeLinejoin="round">
-      <Rect x={15} y={9} width={32} height={52} rx={8} fill={u.suave} />
-      <Rect x={22} y={17} width={18} height={17} rx={4} fill={tonos.fondo} />
-      <Path d="M47 28 Q59 28 59 40 L59 48 Q59 57 53 54 L53 23 L49 18" fill="none" strokeLinecap="round" />
-      <Path d="M23 44 L39 44 M13 62 L49 62" strokeLinecap="round" />
-    </G> : tipo === "odometro" ? <G stroke={u.tinta} strokeWidth={3} strokeLinecap="round">
-      <Path d="M9 48 A27 27 0 1 1 63 48 L59 56 L13 56Z" fill={u.suave} strokeLinejoin="round" />
-      <Path d="M18 37 L23 39 M24 24 L27 29 M36 20 L36 26 M49 25 L46 30 M55 37 L51 39 M36 45 L49 33" />
-      <Circle cx={36} cy={45} r={4} fill={u.tinta} />
-    </G> : <G stroke={u.tinta} strokeWidth={3} strokeLinejoin="round">
-      <Rect x={12} y={29} width={48} height={31} rx={9} fill={u.suave} />
-      <Path d="M25 29 L25 20 Q25 15 30 15 L42 15 Q47 15 47 20 L47 29 M12 40 L60 40" fill="none" />
-      <Rect x={30} y={35} width={12} height={12} rx={3} fill={tonos.fondo} />
-    </G>}
   </Svg>;
 }
 

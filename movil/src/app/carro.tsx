@@ -8,7 +8,7 @@ import { CarroIlustrado } from "../carro-ilustrado";
 import { carrocerias, coloresCarro, type Carroceria, type ColorCarro } from "../datos/apariencia";
 import { fotoModelo, tienePintura } from "../datos/foto-modelo";
 import { especificacionesDe } from "../datos/especificaciones-carga";
-import { borrarCarro, cantidad, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
+import { borrarCarro, cantidadSegura, combustibles, guardarCarro, leerCarro, type Carro, type Combustible } from "../datos/bitacora";
 import { identidadConsumo, referenciaDe, versionesDe } from "../datos/consumo";
 import {
   aniosPara, cilindradas, crearCatalogo, leerMotor, motorTexto, nombreSugerido, generacionPara, nombreGeneracion,
@@ -118,7 +118,7 @@ function Asistente({ carro, abrirConsumo, destino }: { carro?: Carro; abrirConsu
   };
 
   async function guardarNuevo(conKm: boolean) {
-    const lectura = conKm ? cantidad(km) : null;
+    const lectura = conKm ? cantidadSegura(km) : null;
     if (conKm && (lectura === null || !Number.isFinite(lectura))) return ponerError("Escribe los km del tablero, solo con números.");
     guardar(true);
     ponerError("");

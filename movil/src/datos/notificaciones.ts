@@ -49,16 +49,61 @@ export function notificacionesDelCarro(
 
 export type AvisoProgramado = { id: string; titulo: string; cuerpo: string; cuando: Date };
 
+/** Lo que quedó programado en el teléfono: el texto con que se programó y su hora en ms. Si la hora ya pasó, ya se entregó. */
+export type Programado = { cuerpo: string; cuando: number };
+
+/** Hora de envío: a las `hora` del día del hecho. Si esa hora ya pasó, sale en un minuto y con su texto de hoy (H15). */
+function cuandoDe(n: Notificacion, ahora: Date, hora: number): Date {
+  const [a, m, d] = n.dia.split("-").map(Number);
+  const cuando = new Date(a, m - 1, d, hora);
+  return cuando > ahora ? cuando : new Date(ahora.getTime() + 60_000);
+}
+
 /**
  * Qué avisos programar en el teléfono y a qué hora. Cada id se avisa una sola vez (`enviados` guarda los ya programados).
- * Hora fija de la mañana; si esa hora ya pasó, el aviso sale mañana a la misma hora, no ahora mismo.
+ * Hora fija de la mañana; si esa hora ya pasó, el aviso sale en un minuto, nunca mañana con el texto de hoy.
  */
 // ponytail: hora fija a las 9:00; hacerla elegible solo si los probadores lo piden.
 export function planDeAvisos(notificaciones: Notificacion[], enviados: ReadonlySet<string>, ahora: Date, hora = 9): AvisoProgramado[] {
-  const manana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, hora);
-  return notificaciones.filter((n) => !enviados.has(n.id)).map((n) => {
-    const [a, m, d] = n.dia.split("-").map(Number);
-    const cuando = new Date(a, m - 1, d, hora);
-    return { id: n.id, titulo: n.titulo, cuerpo: n.cuerpo, cuando: cuando > ahora ? cuando : manana };
-  });
+  return notificaciones.filter((n) => !enviados.has(n.id)).map((n) => ({ id: n.id, titulo: n.titulo, cuerpo: n.cuerpo, cuando: cuandoDe(n, ahora, hora) }));
+}
+
+export type PlanSincronizacion = {
+  /** Avisos nuevos o con texto nuevo que hay que programar. */
+  programar: AvisoProgramado[];
+  /** Ids que hay que cancelar antes de programar (si siguen pendientes en el teléfono). */
+  cancelar: string[];
+  /** Registro a guardar después de aplicar el plan. */
+  programadosNuevos: Map<string, Programado>;
+};
+
+/**
+ * Compara lo programado con lo que debe estar (H01, H02 y H15 de la auditoría):
+ * (1) un id que ya no tiene hecho se cancela y sale del registro, así vuelve a programarse si el hecho regresa;
+ * (2) si el texto cambió antes de sonar, se cancela y se reprograma con el texto nuevo;
+ * (3) un aviso ya entregado (su hora pasó) no se repite.
+ */
+export function sincronizar(registro: ReadonlyMap<string, Programado>, deseados: Notificacion[], ahora: Date, hora = 9): PlanSincronizacion {
+  const programar: AvisoProgramado[] = [];
+  const cancelar: string[] = [];
+  const programadosNuevos = new Map<string, Programado>();
+  const ids = new Set(deseados.map((n) => n.id));
+  for (const id of registro.keys()) if (!ids.has(id)) cancelar.push(id);
+  for (const n of deseados) {
+    const previo = registro.get(n.id);
+    if (previo && (previo.cuerpo === n.cuerpo || previo.cuando <= ahora.getTime())) {
+      programadosNuevos.set(n.id, previo);
+      continue;
+    }
+    if (previo) cancelar.push(n.id);
+    const cuando = cuandoDe(n, ahora, hora);
+    programar.push({ id: n.id, titulo: n.titulo, cuerpo: n.cuerpo, cuando });
+    programadosNuevos.set(n.id, { cuerpo: n.cuerpo, cuando: cuando.getTime() });
+  }
+  return { programar, cancelar, programadosNuevos };
+}
+
+/** Formato viejo (`avisos-enviados`: solo ids, sin texto ni hora). Se tratan como ya entregados: no se repiten. */
+export function migrarEnviados(ids: readonly string[]): Map<string, Programado> {
+  return new Map(ids.map((id): [string, Programado] => [id, { cuerpo: "", cuando: 0 }]));
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Aviso, Evento } from "../src/datos/bitacora.ts";
-import { frasesProhibidas, notificacionesDelCarro, planDeAvisos } from "../src/datos/notificaciones.ts";
+import { frasesProhibidas, migrarEnviados, notificacionesDelCarro, planDeAvisos, sincronizar } from "../src/datos/notificaciones.ts";
 import { proximoVencimiento, vencimientos } from "../src/datos/panel.ts";
 
 const hoy = "2026-11-15";
@@ -62,9 +62,55 @@ test("plan: id igual todos los días, una sola vez por hecho y nunca en una hora
   const [aTiempo] = planDeAvisos(deHoy, new Set(), temprano);
   assert.equal(aTiempo.cuando.getTime(), new Date(2026, 10, 15, 9).getTime());
   const tarde = new Date(2026, 10, 15, 15, 0);
-  const [manana] = planDeAvisos(deHoy, new Set(), tarde);
-  assert.equal(manana.cuando.getTime(), new Date(2026, 10, 16, 9).getTime());
+  const [pronto] = planDeAvisos(deHoy, new Set(), tarde);
+  assert.equal(pronto.cuando.getTime(), tarde.getTime() + 60_000);
   assert.deepEqual(planDeAvisos(deHoy, new Set(["aceite:km15000"]), temprano), []);
   const [futuro] = planDeAvisos(notificacionesDelCarro(carro, [placa], [], hoy, real(null)), new Set(), tarde);
   assert.equal(futuro.cuando.getTime(), new Date(2026, 11, 20, 9).getTime());
+});
+
+test("H01: un aviso que sale del registro al desaparecer el hecho vuelve a programarse si el hecho regresa", () => {
+  const ocho = new Date(2026, 10, 15, 8, 0);
+  const deseados = notificacionesDelCarro(carro, [placa], [], hoy, real(null));
+  const primera = sincronizar(new Map(), deseados, ocho);
+  assert.deepEqual(primera.programar.map((p) => p.id), ["placa:2026-12-20"]);
+  const sinHecho = sincronizar(primera.programadosNuevos, [], ocho);
+  assert.deepEqual(sinHecho.cancelar, ["placa:2026-12-20"]);
+  assert.equal(sinHecho.programadosNuevos.size, 0);
+  const vuelve = sincronizar(sinHecho.programadosNuevos, deseados, ocho);
+  assert.deepEqual(vuelve.programar.map((p) => p.id), ["placa:2026-12-20"]);
+});
+
+test("H02: si el texto cambia antes de sonar, se cancela y se reprograma con el texto nuevo", () => {
+  const ocho = new Date(2026, 10, 15, 8, 0);
+  const primera = sincronizar(new Map(), notificacionesDelCarro(carro, [aceite], [], hoy, real(14700)), ocho);
+  assert.equal(primera.programar[0].cuerpo, "Faltan 300 km para los 15,000 km.");
+  const cambio = sincronizar(primera.programadosNuevos, notificacionesDelCarro(carro, [aceite], [], hoy, real(15050)), new Date(2026, 10, 15, 8, 30));
+  assert.deepEqual(cambio.cancelar, ["aceite:km15000"]);
+  assert.deepEqual(cambio.programar.map((p) => [p.id, p.cuerpo, p.cuando.getTime()]),
+    [["aceite:km15000", "Llegó a su meta de 15,000 km.", new Date(2026, 10, 15, 9).getTime()]]);
+});
+
+test("regla 3: un aviso ya entregado no se repite, ni aunque cambie el texto", () => {
+  const diez = new Date(2026, 10, 15, 10, 0);
+  const entregado = new Map([["aceite:km15000", { cuerpo: "Faltan 300 km para los 15,000 km.", cuando: new Date(2026, 10, 15, 9).getTime() }]]);
+  assert.deepEqual(sincronizar(entregado, notificacionesDelCarro(carro, [aceite], [], hoy, real(14700)), diez).programar, []);
+  assert.deepEqual(sincronizar(entregado, notificacionesDelCarro(carro, [aceite], [], hoy, real(15050)), diez).programar, []);
+});
+
+test("H15: un hecho de hoy con las 9:00 ya pasadas sale en un minuto, con su texto de hoy", () => {
+  const marchamo: Aviso = { id: "marchamo", carroId: "ficticio", titulo: "Pagar el marchamo", cadaDias: null, cadaKm: null, fecha: hoy, desdeKm: null };
+  const ocho = new Date(2026, 10, 15, 20, 0);
+  const deseados = notificacionesDelCarro(carro, [marchamo], [], hoy, real(null));
+  assert.equal(deseados[0].cuerpo, "Vence el 15 nov 2026.");
+  const [plan] = sincronizar(new Map(), deseados, ocho).programar;
+  assert.equal(plan.cuando.getTime(), ocho.getTime() + 60_000);
+});
+
+test("migración: los ids del formato viejo no se repiten y los que ya no tienen hecho salen", () => {
+  const diez = new Date(2026, 10, 15, 10, 0);
+  const plan = sincronizar(migrarEnviados(["aceite:km15000", "placa:2026-12-20"]), notificacionesDelCarro(carro, [aceite], [], hoy, real(14700)), diez);
+  assert.deepEqual(plan.programar, []);
+  assert.deepEqual(plan.cancelar, ["placa:2026-12-20"]);
+  assert.deepEqual([...plan.programadosNuevos.keys()], ["aceite:km15000"]);
 });

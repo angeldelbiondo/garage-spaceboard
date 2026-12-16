@@ -1,11 +1,11 @@
-﻿import Svg, { Defs, Ellipse, G, Path, Rect, Circle, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Defs, Ellipse, G, Path, Rect, Circle, RadialGradient, Stop } from "react-native-svg";
 import type { Carroceria, ColorCarro } from "./datos/apariencia";
 import { Image } from "expo-image";
 import { useId } from "react";
 import { Platform, View } from "react-native";
 import { fotoModelo } from "./datos/foto-modelo";
 import { useFotoReferencia } from "./foto-referencia";
-import { Texto, crearEstilos, estilos, tonos } from "./visual";
+import { Texto, crearEstilos, tonos } from "./visual";
 
 // Geometría original: el frente a la derecha deja ver el lateral y la cara delantera.
 const formas = {
