@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Aviso, Evento } from "../src/datos/bitacora.ts";
-import { frasesProhibidas, migrarEnviados, notificacionesDelCarro, planDeAvisos, sincronizar } from "../src/datos/notificaciones.ts";
+import {
+  ejecutarSincronizacion, entregaDe, frasesProhibidas, migrarEnviados, notificacionesDelCarro, planDeAvisos, sincronizar,
+  type Notificacion, type OperacionesAvisos, type Programado,
+} from "../src/datos/notificaciones.ts";
 import { proximoVencimiento, vencimientos } from "../src/datos/panel.ts";
 
 const hoy = "2026-11-15";
@@ -169,4 +172,77 @@ test("horario silencioso: a las 23:59:30 sale a las 9:00 del día siguiente, con
   assert.equal(n.dia, "2026-11-16");
   assert.equal(n.cuerpo, "Venció el 15 nov 2026.");
   assert.equal(sincronizar(new Map(), [n], casiMedianoche, nada).programar[0].cuando.getTime(), new Date(2026, 10, 16, 9).getTime());
+});
+
+test("R3 horario: la ventana efectiva es 09:00–21:00; 06:59:30 sale a las 9:00 de hoy", () => {
+  assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 6, 59, 30)), { dia: hoy, cuando: new Date(2026, 10, 15, 9) });
+});
+
+test("R3 horario: 20:58:30 sale en un minuto; 20:59:30 ya es de mañana a las 9:00", () => {
+  assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 20, 58, 30)), { dia: hoy, cuando: new Date(2026, 10, 15, 20, 59, 30) });
+  assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 20, 59, 30)), { dia: "2026-11-16", cuando: new Date(2026, 10, 16, 9) });
+});
+
+test("R3 horario: 21:00:30 sale a las 9:00 de mañana", () => {
+  assert.deepEqual(entregaDe(hoy, new Date(2026, 10, 15, 21, 0, 30)), { dia: "2026-11-16", cuando: new Date(2026, 10, 16, 9) });
+});
+
+const deseado = (id: string): Notificacion => ({ id, carroId: "ficticio", avisoId: id, dia: hoy, titulo: `${id} · Mi carro`, cuerpo: `Texto de ${id}` });
+
+/** Teléfono y registro en memoria. `fallaEn` y `fallaCancelarEn` simulan un error de expo para ese id. */
+function telefonoFalso() {
+  const tel = {
+    pendientes: new Set<string>(),
+    programados: [] as string[],
+    cancelados: [] as string[],
+    intentosCancelar: [] as string[],
+    registro: new Map<string, Programado>(),
+    fallaEn: null as string | null,
+    fallaCancelarEn: null as string | null,
+  };
+  const ops: OperacionesAvisos = {
+    pendientes: async () => new Set(tel.pendientes),
+    cancelar: async (id) => {
+      tel.intentosCancelar.push(id);
+      if (id === tel.fallaCancelarEn) throw new Error("no se pudo cancelar");
+      tel.pendientes.delete(id);
+      tel.cancelados.push(id);
+    },
+    programar: async (aviso) => {
+      if (aviso.id === tel.fallaEn) throw new Error("sin espacio");
+      tel.programados.push(aviso.id);
+      tel.pendientes.add(aviso.id);
+    },
+    leerRegistro: async () => new Map(tel.registro),
+    guardarRegistro: async (registro) => {
+      tel.registro = new Map(registro);
+    },
+  };
+  return { tel, ops };
+}
+
+test("R3 sincronización: si programar falla en el tercer aviso, los dos primeros quedan registrados y no se reprograman", async () => {
+  const { tel, ops } = telefonoFalso();
+  const deseados = [deseado("uno"), deseado("dos"), deseado("tres")];
+  tel.fallaEn = "tres";
+  await assert.rejects(ejecutarSincronizacion(ops, deseados, ahora), /sin espacio/);
+  assert.deepEqual(tel.programados, ["uno", "dos"]);
+  assert.deepEqual([...tel.registro.keys()], ["uno", "dos"]);
+  tel.fallaEn = null;
+  await ejecutarSincronizacion(ops, deseados, ahora);
+  assert.deepEqual(tel.programados, ["uno", "dos", "tres"], "uno y dos no se reprograman");
+  assert.deepEqual([...tel.registro.keys()], ["uno", "dos", "tres"]);
+});
+
+test("R3 sincronización: un error al cancelar un id no detiene los demás; ese id queda pendiente y se cancela la vez siguiente", async () => {
+  const { tel, ops } = telefonoFalso();
+  for (const id of ["a", "b", "c"]) tel.pendientes.add(id);
+  tel.fallaCancelarEn = "a";
+  await ejecutarSincronizacion(ops, [], ahora);
+  assert.deepEqual(tel.intentosCancelar, ["a", "b", "c"]);
+  assert.deepEqual(tel.cancelados, ["b", "c"]);
+  assert.deepEqual([...tel.pendientes], ["a"]);
+  tel.fallaCancelarEn = null;
+  await ejecutarSincronizacion(ops, [], ahora);
+  assert.deepEqual([...tel.pendientes], []);
 });

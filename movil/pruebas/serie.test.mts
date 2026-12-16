@@ -27,3 +27,17 @@ test("un fallo no detiene la cola: la llamada siguiente corre igual", async () =
   await segunda;
   assert.deepEqual(bitacora, ["falla", "corre"]);
 });
+
+test("una tarea que nunca resuelve vence a su tiempo máximo y la siguiente corre", { timeout: 2000 }, async () => {
+  const bitacora: string[] = [];
+  const tarea = enSerie(async (nombre: string, colgar: boolean) => {
+    bitacora.push(`inicio ${nombre}`);
+    if (colgar) await new Promise<void>(() => {});
+    bitacora.push(`fin ${nombre}`);
+  }, 20);
+  const colgada = tarea("colgada", true);
+  const siguiente = tarea("siguiente", false);
+  await assert.rejects(colgada, /tardó más de 20 ms/);
+  await siguiente;
+  assert.deepEqual(bitacora, ["inicio colgada", "inicio siguiente", "fin siguiente"]);
+});

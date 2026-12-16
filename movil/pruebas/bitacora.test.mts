@@ -213,6 +213,13 @@ test("H09: al quedar un solo trabajo con monto, su monto pasa al total; avisa so
     { total: "", ajustado: false });
 });
 
+test("R3: si el total ya es el monto que queda, no cambia de valor y no avisa de ajuste", () => {
+  const anteriores = [{ costo: "20" }, { costo: "10" }];
+  const queda = [{ costo: "20" }];
+  assert.deepEqual(totalTrasQuitar("20", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("20.00", anteriores, queda), { total: "20", ajustado: false });
+});
+
 test("R2: odometroActual ignora lecturas con fecha posterior a hoy, como kmActual", async () => {
   const { db, sqlite } = abrirMemoria();
   try {

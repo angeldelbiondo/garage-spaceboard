@@ -130,14 +130,16 @@ export function totalItems(items: Item[]) {
 /**
  * Al quitar un trabajo y quedar uno solo con monto, su casilla de monto se oculta y su monto pasa al total para no perderlo.
  * Si el total estaba vacío o era la suma de los trabajos anteriores, pasa sin aviso. Si era otro valor escrito a mano,
- * también pasa y `ajustado` es true para avisarlo. Sin monto en el trabajo que queda, o si quedan varios, el total no se toca.
+ * también pasa y `ajustado` es true para avisarlo, salvo que ya fuera el monto que queda (el total no cambia de valor).
+ * Sin monto en el trabajo que queda, o si quedan varios, el total no se toca.
  */
 export function totalTrasQuitar(total: string, anteriores: { costo: string }[], restantes: { costo: string }[]) {
   const [unico] = restantes;
   if (restantes.length !== 1 || centavosSeguros(unico.costo) === null) return { total, ajustado: false };
   const suma = totalItems(anteriores.map(({ costo }) => ({ descripcion: "", costo: centavosSeguros(costo) })));
   const vacio = total.trim() === "";
-  return { total: unico.costo, ajustado: !vacio && centavosSeguros(total) !== suma };
+  const escrito = centavosSeguros(total);
+  return { total: unico.costo, ajustado: !vacio && escrito !== suma && escrito !== centavosSeguros(unico.costo) };
 }
 
 export function leerCarros(db: SQLiteDatabase) {

@@ -23,9 +23,8 @@ export const anticipoKm = 500;
 /** Frases que ningún aviso puede decir (culpa, urgencia inventada, presión por volver). Se comparan en minúsculas. */
 export const frasesProhibidas = ["te extrañamos", "te echamos de menos", "vuelve", "racha", "no te olvides", "última oportunidad", "urgente"];
 
-// ponytail: hora fija de envío y horario de 07:00 a 21:00; hacerlo elegible solo si los probadores lo piden.
+// ponytail: hora fija de envío y horario de 09:00 a 21:00; hacerlo elegible solo si los probadores lo piden.
 const horaEnvio = 9;
-const horaInicio = 7;
 const horaFin = 21;
 /** Un aviso entregado se conserva este tiempo aunque su hecho desaparezca: si el hecho vuelve, no se repite. */
 const diasConservado = 30;
@@ -58,7 +57,8 @@ export function notificacionesDelCarro(
 
 /**
  * Cuándo y en qué día sale un aviso, con un solo instante `ahora` para todo el cálculo: a las 9:00 del día del hecho;
- * si esa hora ya pasó, en un minuto; si ese minuto cae fuera de 07:00–21:00, a las 9:00 del día siguiente (H15).
+ * si esa hora ya pasó, en un minuto; si ese minuto cae fuera de 09:00–21:00, a las 9:00 del día siguiente (H15).
+ * Antes de las 9:00 el aviso ya sale a las 9:00 por la primera rama, así que 09:00 es el inicio real de la ventana.
  * El día devuelto es con el que se redacta el texto.
  */
 export function entregaDe(diaDelHecho: string, ahora: Date): { dia: string; cuando: Date } {
@@ -67,7 +67,7 @@ export function entregaDe(diaDelHecho: string, ahora: Date): { dia: string; cuan
   if (previsto > ahora) return { dia: diaDelHecho, cuando: previsto };
   const enUnMinuto = new Date(ahora.getTime() + 60_000);
   const hora = enUnMinuto.getHours();
-  if (hora >= horaInicio && hora < horaFin) return { dia: hoyLocal(enUnMinuto), cuando: enUnMinuto };
+  if (hora >= horaEnvio && hora < horaFin) return { dia: hoyLocal(enUnMinuto), cuando: enUnMinuto };
   const manana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, horaEnvio);
   return { dia: hoyLocal(manana), cuando: manana };
 }
@@ -142,4 +142,45 @@ export function sincronizar(
  */
 export function migrarEnviados(ids: readonly string[], ahora: Date): Map<string, Programado> {
   return new Map(ids.map((id): [string, Programado] => [id, { cuerpo: "", cuando: ahora.getTime() }]));
+}
+
+/** Lo que el teléfono y el almacén local hacen en una sincronización. Se inyecta para probar la lógica sin Expo. */
+export type OperacionesAvisos = {
+  /** Ids que el teléfono tiene programados ahora. */
+  pendientes: () => Promise<Set<string>>;
+  cancelar: (id: string) => Promise<void>;
+  programar: (aviso: AvisoProgramado) => Promise<void>;
+  leerRegistro: () => Promise<Map<string, Programado>>;
+  guardarRegistro: (registro: Map<string, Programado>) => Promise<void>;
+};
+
+/**
+ * Aplica `sincronizar` en el teléfono. El registro se guarda después de cada programación exitosa: si una falla a mitad,
+ * lo ya programado queda registrado y no se reprograma en la siguiente sincronización.
+ * Un error al cancelar un id no detiene los demás: ese id sigue pendiente y la siguiente sincronización lo vuelve a cancelar.
+ * Un error al programar detiene la sincronización: lo que falta sale en la siguiente.
+ */
+export async function ejecutarSincronizacion(ops: OperacionesAvisos, deseados: Notificacion[], ahora: Date): Promise<void> {
+  const pendientes = await ops.pendientes();
+  const plan = sincronizar(await ops.leerRegistro(), deseados, ahora, pendientes);
+  const ids = new Set(deseados.map((n) => n.id));
+  // Se cancela lo que ya no tiene hecho, lo que cambió de texto, lo que se va a reprogramar y lo que el teléfono tiene sin hecho.
+  const cancelar = new Set([...plan.cancelar, ...plan.programar.map((a) => a.id), ...[...pendientes].filter((id) => !ids.has(id))]);
+  for (const id of cancelar) {
+    if (!pendientes.has(id)) continue;
+    try {
+      await ops.cancelar(id);
+    } catch {
+      // Sigue con los demás: un id que no se pudo cancelar sigue pendiente y la siguiente sincronización lo intenta otra vez.
+    }
+  }
+  // Un aviso que se va a programar entra al registro solo cuando el teléfono lo confirma.
+  const registro = new Map(plan.programadosNuevos);
+  for (const aviso of plan.programar) registro.delete(aviso.id);
+  await ops.guardarRegistro(new Map(registro));
+  for (const aviso of plan.programar) {
+    await ops.programar(aviso);
+    registro.set(aviso.id, { cuerpo: aviso.cuerpo, cuando: aviso.cuando.getTime() });
+    await ops.guardarRegistro(new Map(registro));
+  }
 }

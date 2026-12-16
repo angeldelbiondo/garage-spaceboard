@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import Storage from "expo-sqlite/kv-store";
 import { Linking, Platform } from "react-native";
 import { hoyLocal, leerAvisos, leerCarros, leerEventos } from "./datos/bitacora";
-import { migrarEnviados, notificacionesDelCarro, sincronizar, type Notificacion, type Programado } from "./datos/notificaciones";
+import { ejecutarSincronizacion, migrarEnviados, notificacionesDelCarro, type Notificacion, type OperacionesAvisos, type Programado } from "./datos/notificaciones";
 import { kmEstimado } from "./datos/panel";
 import { enSerie } from "./datos/serie";
 import { leerViajesDelCarro } from "./rutas/datos";
@@ -63,20 +63,26 @@ async function sincronizarAhora(db: SQLiteDatabase) {
   // Un solo instante para todo el cálculo: horario, día del texto y registro salen de la misma lectura del reloj.
   const ahora = new Date();
   const deseadas = await notificacionesDelGaraje(db, ahora);
-  const ids = new Set(deseadas.map((n) => n.id));
-  const pendientes = new Set((await Notifications.getAllScheduledNotificationsAsync()).map((p) => p.identifier));
-  const plan = sincronizar(await leerRegistro(ahora), deseadas, ahora, pendientes);
-  // Se cancela lo que ya no tiene hecho, lo que cambió de texto, lo que se va a reprogramar y lo que el teléfono tiene sin hecho.
-  const cancelar = new Set([...plan.cancelar, ...plan.programar.map((a) => a.id), ...[...pendientes].filter((id) => !ids.has(id))]);
-  for (const id of cancelar) if (pendientes.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
-  for (const aviso of plan.programar) {
-    await Notifications.scheduleNotificationAsync({
-      identifier: aviso.id,
-      content: { title: aviso.titulo, body: aviso.cuerpo },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: aviso.cuando, channelId: canalListo ? canal : undefined },
-    });
-  }
-  await Storage.setItem(claveProgramados, JSON.stringify([...plan.programadosNuevos]));
+  await ejecutarSincronizacion(operacionesDelTelefono(ahora), deseadas, ahora);
+}
+
+/** Lo que expo y el almacén de la app hacen por la sincronización. La lógica vive en src/datos/notificaciones.ts. */
+function operacionesDelTelefono(ahora: Date): OperacionesAvisos {
+  return {
+    pendientes: async () => new Set((await Notifications.getAllScheduledNotificationsAsync()).map((p) => p.identifier)),
+    cancelar: async (id) => {
+      await Notifications.cancelScheduledNotificationAsync(id);
+    },
+    programar: async (aviso) => {
+      await Notifications.scheduleNotificationAsync({
+        identifier: aviso.id,
+        content: { title: aviso.titulo, body: aviso.cuerpo },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: aviso.cuando, channelId: canalListo ? canal : undefined },
+      });
+    },
+    leerRegistro: () => leerRegistro(ahora),
+    guardarRegistro: (registro) => Storage.setItem(claveProgramados, JSON.stringify([...registro])),
+  };
 }
 
 /** Una sincronización a la vez: si llega otra mientras corre, espera su turno para no pisar el registro. */

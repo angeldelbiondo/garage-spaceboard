@@ -183,6 +183,15 @@ const indice = [];
     await foto('mantenimiento-ajuste-total', 'Total escrito a mano y quitas «Filtro de aceite»: el total pasa a $45.00 y se dice en línea');
     await page.getByLabel('¿Cuánto pagaste?', { exact: true }).fill('50');
     assert.equal(await page.getByText(/Ajustamos el total/).count(), 0, 'editar el total borra el aviso');
+    // R3 (H09): si el total ya es el monto que queda (y no es la suma), quitar el otro trabajo no cambia el total ni avisa.
+    await b('+ Filtro de aceite').click();
+    await page.getByLabel('Costo de Cambio de aceite en dólares (opcional)').fill('45');
+    await page.getByLabel('Costo de Filtro de aceite en dólares (opcional)').fill('12');
+    await page.getByLabel('¿Cuánto pagaste en total?').fill('45');
+    await b('Quitar Filtro de aceite').click();
+    await page.getByText('¿Cuánto pagaste?', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('¿Cuánto pagaste?', { exact: true }).inputValue(), '45', 'el total ya era el monto que queda');
+    assert.equal(await page.getByText(/Ajustamos el total/).count(), 0, 'si el total no cambia de valor, no hay aviso');
     await page.goto(base + '/ficha?carroId=uno');
     await foto('ficha', 'Toca el carro en Mi garaje: la Ficha');
     await page.getByTestId('compartir-hoja').click();

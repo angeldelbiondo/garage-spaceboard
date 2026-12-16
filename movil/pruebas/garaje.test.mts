@@ -135,7 +135,9 @@ test("H05: una base nueva usa las listas de su migración, no las listas vivas q
   try {
     const { db, sqlite } = abrirMemoria();
     try {
-      const garajeNuevo = await import("../src/datos/garaje.ts?listas-vivas=1");
+      // Node carga otra copia del módulo usando el query como llave de caché; tsc no resuelve ese specifier, así que el tipo viene de la ruta sin query.
+      const rutaViva = "../src/datos/garaje.ts?listas-vivas=1";
+      const garajeNuevo: typeof import("../src/datos/garaje.ts") = await import(rutaViva);
       await garajeNuevo.iniciarDatos(db);
       const todo = sqlite.prepare("SELECT group_concat(sql, ' ') AS todo FROM sqlite_master").get()!.todo as string;
       assert.equal(todo.includes(futuro), false, "La migración sigue la lista viva en vez de su literal");
