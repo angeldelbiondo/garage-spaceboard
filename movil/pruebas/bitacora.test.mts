@@ -196,12 +196,37 @@ test("H14: totalItems no produce NaN con montos de Panamá", () => {
   assert.equal(totalItems([{ descripcion: "Aceite", costo: centavos("1,250.00") }, { descripcion: "Filtro", costo: null }]), 125000);
 });
 
-test("H09: al quedar un solo trabajo, su monto pasa al total vacío y no se pierde", () => {
-  assert.equal(totalTrasQuitar("", [{ costo: "45" }]), "45");
-  assert.equal(totalTrasQuitar("  ", [{ costo: "45.50" }]), "45.50");
-  assert.equal(totalTrasQuitar("60", [{ costo: "45" }]), "60");
-  assert.equal(totalTrasQuitar("", [{ costo: "" }]), "");
-  assert.equal(totalTrasQuitar("", [{ costo: "45" }, { costo: "12" }]), "");
+test("H09: al quedar un solo trabajo con monto, su monto pasa al total; avisa solo si el total era otro valor escrito a mano", () => {
+  const anteriores = [{ costo: "20" }, { costo: "10" }];
+  const queda = [{ costo: "20" }];
+  // Total vacío o igual a la suma anterior: pasa sin aviso.
+  assert.deepEqual(totalTrasQuitar("", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("  ", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("30", anteriores, queda), { total: "20", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("30.00", anteriores, queda), { total: "20", ajustado: false });
+  // Otro valor escrito a mano: pasa y se avisa.
+  assert.deepEqual(totalTrasQuitar("60", anteriores, queda), { total: "20", ajustado: true });
+  // Sin monto en el trabajo que queda, o con más de uno: el total no se toca.
+  assert.deepEqual(totalTrasQuitar("60", anteriores, [{ costo: "" }]), { total: "60", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("", [{ costo: "" }, { costo: "" }], [{ costo: "" }]), { total: "", ajustado: false });
+  assert.deepEqual(totalTrasQuitar("", [{ costo: "20" }, { costo: "10" }, { costo: "5" }], [{ costo: "20" }, { costo: "10" }]),
+    { total: "", ajustado: false });
+});
+
+test("R2: odometroActual ignora lecturas con fecha posterior a hoy, como kmActual", async () => {
+  const { db, sqlite } = abrirMemoria();
+  try {
+    await iniciarDatos(db);
+    await guardarCarro(db, carro("A"));
+    const lectura = (id: string, fecha: string, odometro: number): DetalleEvento => ({
+      id, carroId: "A", tipo: "odometro", fecha, odometro, costo: null, titulo: null, notas: null, litros: null, lleno: null,
+      recordatorioId: null, items: [], fotos: [],
+    });
+    await guardarEvento(db, lectura("pasada", "2026-12-10", 15500), false, "2026-12-10");
+    await guardarEvento(db, lectura("futura", "2026-12-20", 99999), false, "2026-12-20");
+    assert.equal(await odometroActual(db, "A", "2026-12-15"), 15500);
+    assert.equal(await odometroActual(db, "A", "2026-12-20"), 99999);
+  } finally { sqlite.close(); }
 });
 
 test("H14: dinero de un valor no finito no imprime $NaN", () => {

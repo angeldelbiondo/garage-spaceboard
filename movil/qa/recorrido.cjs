@@ -120,18 +120,30 @@ const indice = [];
     assert.equal(await page.getByTestId('carga-repetida').count(), 0, 'con «Ayer» ya no es la misma carga');
     await page.getByText('Nueva carga · 2 ene 2027. Kilometraje y tanque quedan sin anotar.').waitFor();
     await foto('cargar-combustible-ayer', 'En el atajo, toca «Ayer»: la nueva carga queda para el 2 ene');
+    // R2: la ayuda de litros pide punto para los decimales, como lo dice la bomba.
+    await b('+ Litros y kilometraje, para calcular tu consumo').click();
+    await page.getByText('Lo dice la bomba o el recibo. Usa punto para los decimales, por ejemplo 32.5.', { exact: true }).waitFor();
+    await foto('cargar-combustible-litros', 'Abre «Litros y kilometraje, para calcular tu consumo»: la ayuda pide punto para los decimales');
     // H10: una lectura del tablero menor que la de un día anterior no se guarda sin confirmar: el aviso va en línea.
     await page.goto(base + '/evento?carroId=uno&tipo=odometro');
     await page.getByLabel('¿Cuántos km marca el tablero?').fill('44000');
     await b('Guardar').click();
     await page.getByTestId('lectura-por-revisar').waitFor();
-    await page.getByText('Esta lectura es menor que la del 25 dic (45,000 km). ¿Es correcta?', { exact: true }).waitFor();
+    await page.getByText('Esta lectura es menor que la del 25 dic 2026 (45,000 km). ¿Es correcta?', { exact: true }).waitFor();
     assert.equal(await b('Sí, guardar').count(), 1, 'el botón principal confirma la lectura sospechosa');
     assert.equal(await page.getByText('¡Registro guardado!').count(), 0, 'la lectura menor todavía no se guarda');
     await foto('lectura-menor', 'Escribe una lectura menor que la del 25 dic y toca «Guardar»: aviso en línea con «Sí, guardar»');
     // Cambiar el km borra el aviso; con 45,500 km la lectura ya no baja ni sube de golpe.
     await page.getByLabel('¿Cuántos km marca el tablero?').fill('45500');
     assert.equal(await page.getByTestId('lectura-por-revisar').count(), 0, 'cambiar el km borra el aviso');
+    // R2: 45,500 km con fecha 1 dic 2026 es mayor que la lectura del 5 dic (44,620 km): aviso en línea, con el año, y no se guarda.
+    await b('Otra fecha').click();
+    await page.getByLabel('¿Cuándo lo viste? Día, mes y año').fill('01/12/2026');
+    await b('Guardar').click();
+    await page.getByTestId('lectura-por-revisar').waitFor();
+    await page.getByText('Esta lectura es mayor que la del 5 dic 2026 (44,620 km). ¿Es correcta?', { exact: true }).waitFor();
+    assert.equal(await page.getByText('¡Registro guardado!').count(), 0, 'la lectura posterior tampoco se guarda sin confirmar');
+    await foto('lectura-posterior', 'Cambia la fecha a 1 dic 2026 con 45,500 km y toca «Guardar»: aviso por la lectura del 5 dic');
     await page.goto(base + '/evento?carroId=uno&tipo=mantenimiento');
     await b('+ Cambio de aceite').click();
     // Un solo trabajo: una sola casilla de dinero.
@@ -162,6 +174,15 @@ const indice = [];
     await page.getByLabel('¿Cuánto pagaste?', { exact: true }).fill('45.678');
     await page.getByText('Revisa los montos: usa números como 45.50.', { exact: true }).waitFor();
     await page.getByLabel('¿Cuánto pagaste?', { exact: true }).fill('45');
+    // R2 (H09): con el total escrito a mano, quitar un trabajo pasa su monto al total y se dice en línea; editar el total borra el aviso.
+    await b('+ Filtro de aceite').click();
+    await page.getByLabel('¿Cuánto pagaste en total?').fill('60');
+    await b('Quitar Filtro de aceite').click();
+    await page.getByText('Ajustamos el total a $45.00, el monto del trabajo que queda.', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('¿Cuánto pagaste?', { exact: true }).inputValue(), '45', 'el total ajustado es el monto del trabajo que queda');
+    await foto('mantenimiento-ajuste-total', 'Total escrito a mano y quitas «Filtro de aceite»: el total pasa a $45.00 y se dice en línea');
+    await page.getByLabel('¿Cuánto pagaste?', { exact: true }).fill('50');
+    assert.equal(await page.getByText(/Ajustamos el total/).count(), 0, 'editar el total borra el aviso');
     await page.goto(base + '/ficha?carroId=uno');
     await foto('ficha', 'Toca el carro en Mi garaje: la Ficha');
     await page.getByTestId('compartir-hoja').click();

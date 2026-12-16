@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { consumoDelCarro, costoPorKm, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, revisarLectura, textoServicio } from "../src/datos/panel.ts";
+import { consumoDelCarro, costoPorKm, decidirGuardado, gastoDelMes, grupoFecha, kmActual, kmEstimado, proximoVencimiento, revisarLectura, textoServicio } from "../src/datos/panel.ts";
 import type { Aviso, Carro, Evento } from "../src/datos/bitacora.ts";
 import { identidadConsumo, kilometrosPorLitro, litrosPorCien, versionesDe } from "../src/datos/consumo.ts";
 import { referenciasConsumo, type ReferenciaConsumo } from "../src/datos/consumo-referencias.ts";
@@ -189,4 +189,28 @@ test("H10: revisarLectura no mira la primera lectura, ignora la edición y cuent
   assert.equal(revisarLectura(conError, 15500, "2026-12-05", "error"), null);
   assert.deepEqual(revisarLectura([evento("cinco", { fecha: "2026-12-05", odometro: 15500 })], 15000, "2026-12-05"),
     { tipo: "baja", anterior: { km: 15500, fecha: "2026-12-05" } });
+});
+
+test("R2: revisarLectura marca una lectura mayor que una posterior, con la más cercana en fecha", () => {
+  const posteriores = [evento("diez", { fecha: "2026-12-10", odometro: 15500 }), evento("doce", { fecha: "2026-12-12", odometro: 15600 })];
+  assert.deepEqual(revisarLectura(posteriores, 16000, "2026-12-05"), { tipo: "posterior", siguiente: { km: 15500, fecha: "2026-12-10" } });
+  assert.deepEqual(revisarLectura(posteriores, 15600, "2026-12-05"), { tipo: "posterior", siguiente: { km: 15500, fecha: "2026-12-10" } });
+  assert.equal(revisarLectura(posteriores, 15400, "2026-12-05"), null);
+  assert.equal(revisarLectura(posteriores, 15500, "2026-12-05"), null);
+  assert.deepEqual(revisarLectura([posteriores[0]], 16000, "2026-12-05"), { tipo: "posterior", siguiente: { km: 15500, fecha: "2026-12-10" } });
+});
+
+test("R2: revisarLectura no cuenta el registro editado al mirar posteriores, y la baja tiene prioridad", () => {
+  const posteriores = [evento("diez", { fecha: "2026-12-10", odometro: 15500 }), evento("doce", { fecha: "2026-12-12", odometro: 15600 })];
+  assert.deepEqual(revisarLectura(posteriores, 16000, "2026-12-05", "diez"), { tipo: "posterior", siguiente: { km: 15600, fecha: "2026-12-12" } });
+  const mixto = [evento("uno", { fecha: "2026-12-01", odometro: 16000 }), evento("diez", { fecha: "2026-12-10", odometro: 15500 })];
+  assert.deepEqual(revisarLectura(mixto, 15200, "2026-12-05"), { tipo: "baja", anterior: { km: 16000, fecha: "2026-12-01" } });
+});
+
+test("R2: decidirGuardado deja en revisión una lectura sospechosa hasta que la persona la confirma", () => {
+  const revision = { tipo: "baja" as const, anterior: { km: 15500, fecha: "2026-12-05" } };
+  assert.equal(decidirGuardado(null, false), "guardar");
+  assert.equal(decidirGuardado(null, true), "guardar");
+  assert.equal(decidirGuardado(revision, false), "revisar");
+  assert.equal(decidirGuardado(revision, true), "guardar");
 });

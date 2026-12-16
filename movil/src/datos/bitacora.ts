@@ -128,12 +128,16 @@ export function totalItems(items: Item[]) {
 }
 
 /**
- * Al quitar un trabajo y quedar uno solo, su casilla de monto se oculta: si el total está vacío, su monto pasa al total
- * para no perderlo. Si el total ya tiene valor, no se toca.
+ * Al quitar un trabajo y quedar uno solo con monto, su casilla de monto se oculta y su monto pasa al total para no perderlo.
+ * Si el total estaba vacío o era la suma de los trabajos anteriores, pasa sin aviso. Si era otro valor escrito a mano,
+ * también pasa y `ajustado` es true para avisarlo. Sin monto en el trabajo que queda, o si quedan varios, el total no se toca.
  */
-export function totalTrasQuitar(total: string, restantes: { costo: string }[]) {
-  const unico = restantes.length === 1 ? restantes[0].costo : "";
-  return total.trim() === "" && unico.trim() !== "" ? unico : total;
+export function totalTrasQuitar(total: string, anteriores: { costo: string }[], restantes: { costo: string }[]) {
+  const [unico] = restantes;
+  if (restantes.length !== 1 || centavosSeguros(unico.costo) === null) return { total, ajustado: false };
+  const suma = totalItems(anteriores.map(({ costo }) => ({ descripcion: "", costo: centavosSeguros(costo) })));
+  const vacio = total.trim() === "";
+  return { total: unico.costo, ajustado: !vacio && centavosSeguros(total) !== suma };
 }
 
 export function leerCarros(db: SQLiteDatabase) {
@@ -180,9 +184,10 @@ export async function leerEvento(db: SQLiteDatabase, id: string, carroId: string
   return { ...evento, items, fotos: fotos.map((foto) => foto.archivo) };
 }
 
-export async function odometroActual(db: SQLiteDatabase, carroId: string) {
+/** Lectura más alta del tablero hasta hoy: las de fecha posterior no cuentan, igual que en `kmActual`. */
+export async function odometroActual(db: SQLiteDatabase, carroId: string, hoy = hoyLocal()) {
   const fila = await db.getFirstAsync<{ km: number | null }>(
-    "SELECT MAX(odometro_km) AS km FROM eventos WHERE carro_id = ?", carroId
+    "SELECT MAX(odometro_km) AS km FROM eventos WHERE carro_id = ? AND fecha <= ?", carroId, hoy
   );
   return fila?.km ?? null;
 }
@@ -347,7 +352,7 @@ export async function guardarAviso(db: SQLiteDatabase, aviso: Aviso) {
 
 /** `km`: el que muestra la pantalla (puede ser estimado con viajes). Sin él, la lectura más alta del tablero. */
 export async function avisosVisibles(db: SQLiteDatabase, carroId: string, hoy = hoyLocal(), km?: number | null): Promise<AvisoVisible[]> {
-  const [avisos, kmActual] = await Promise.all([leerAvisos(db, carroId), km !== undefined ? km : odometroActual(db, carroId)]);
+  const [avisos, kmActual] = await Promise.all([leerAvisos(db, carroId), km !== undefined ? km : odometroActual(db, carroId, hoy)]);
   const lista = await Promise.all(avisos.map(async (aviso) => {
     const vence = proximoAviso(aviso, await ultimoCumplimiento(db, aviso.id, hoy));
     const fecha = vence?.fecha;

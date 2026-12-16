@@ -6,6 +6,7 @@ import { Linking, Platform } from "react-native";
 import { hoyLocal, leerAvisos, leerCarros, leerEventos } from "./datos/bitacora";
 import { migrarEnviados, notificacionesDelCarro, sincronizar, type Notificacion, type Programado } from "./datos/notificaciones";
 import { kmEstimado } from "./datos/panel";
+import { enSerie } from "./datos/serie";
 import { leerViajesDelCarro } from "./rutas/datos";
 import { recorridosDe } from "./rutas/semanal";
 
@@ -47,23 +48,24 @@ export const abrirAjustes = () => Linking.openSettings();
 export const tarjetaOculta = async () => (await Storage.getItem(claveAhoraNo)) !== null;
 export const ocultarTarjeta = () => Storage.setItem(claveAhoraNo, hoyLocal());
 
-export async function notificacionesDelGaraje(db: SQLiteDatabase): Promise<Notificacion[]> {
-  const hoy = hoyLocal();
+export async function notificacionesDelGaraje(db: SQLiteDatabase, ahora = new Date()): Promise<Notificacion[]> {
   const porCarro = await Promise.all((await leerCarros(db)).map(async (carro) => {
     const [eventos, viajes, avisos] = await Promise.all([leerEventos(db, carro.id), leerViajesDelCarro(db, carro.id), leerAvisos(db, carro.id)]);
-    return notificacionesDelCarro(carro, avisos, eventos, hoy, kmEstimado(eventos, recorridosDe(viajes)));
+    return notificacionesDelCarro(carro, avisos, eventos, ahora, kmEstimado(eventos, recorridosDe(viajes), hoyLocal(ahora)));
   }));
   return porCarro.flat().sort((a, b) => a.dia.localeCompare(b.dia) || a.id.localeCompare(b.id));
 }
 
 /** Deja programados los avisos que tienen un hecho detrás y quita los que ya no lo tienen. Cada hecho se avisa una sola vez. */
-export async function sincronizarAvisos(db: SQLiteDatabase) {
+async function sincronizarAhora(db: SQLiteDatabase) {
   if (await estadoAvisos() !== "activos") return;
   await crearCanal();
-  const deseadas = await notificacionesDelGaraje(db);
+  // Un solo instante para todo el cálculo: horario, día del texto y registro salen de la misma lectura del reloj.
+  const ahora = new Date();
+  const deseadas = await notificacionesDelGaraje(db, ahora);
   const ids = new Set(deseadas.map((n) => n.id));
   const pendientes = new Set((await Notifications.getAllScheduledNotificationsAsync()).map((p) => p.identifier));
-  const plan = sincronizar(await leerRegistro(), deseadas, new Date());
+  const plan = sincronizar(await leerRegistro(ahora), deseadas, ahora, pendientes);
   // Se cancela lo que ya no tiene hecho, lo que cambió de texto, lo que se va a reprogramar y lo que el teléfono tiene sin hecho.
   const cancelar = new Set([...plan.cancelar, ...plan.programar.map((a) => a.id), ...[...pendientes].filter((id) => !ids.has(id))]);
   for (const id of cancelar) if (pendientes.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
@@ -77,9 +79,12 @@ export async function sincronizarAvisos(db: SQLiteDatabase) {
   await Storage.setItem(claveProgramados, JSON.stringify([...plan.programadosNuevos]));
 }
 
+/** Una sincronización a la vez: si llega otra mientras corre, espera su turno para no pisar el registro. */
+export const sincronizarAvisos = enSerie(sincronizarAhora);
+
 /** Registro de lo programado. Si todavía no existe, migra el formato viejo (solo ids). */
-async function leerRegistro(): Promise<Map<string, Programado>> {
+async function leerRegistro(ahora: Date): Promise<Map<string, Programado>> {
   const actual = await Storage.getItem(claveProgramados);
   if (actual !== null) return new Map(JSON.parse(actual));
-  return migrarEnviados(JSON.parse((await Storage.getItem(claveEnviados)) ?? "[]"));
+  return migrarEnviados(JSON.parse((await Storage.getItem(claveEnviados)) ?? "[]"), ahora);
 }

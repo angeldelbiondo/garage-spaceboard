@@ -9,7 +9,7 @@ import {
   leerEventos, leerUltimaCarga, MENSAJE_MONTO, montoValido, preciosAnteriores, resumirTrabajos,
   sumarDias, tiposEvento, totalItems, totalTrasQuitar, type Aviso, type Carro, type DetalleEvento, type Evento, type TipoEvento,
 } from "../datos/bitacora";
-import { revisarLectura, type RevisionLectura } from "../datos/panel";
+import { decidirGuardado, revisarLectura, type RevisionLectura } from "../datos/panel";
 import { Adjuntos, limpiarFotos, useFotos } from "../fotos-ui";
 import { useGaraje } from "../garaje-contexto";
 import { Campo, Cuando, Editor, EstadoLectura, Opcion, Opciones, Opcionales, useLectura } from "../garaje-ui";
@@ -18,11 +18,13 @@ import { crearEstilos, Boton, Pantalla, Texto, estilos, tonos, universoDe } from
 const dineroTexto = (costo: number | null | undefined) => costo == null ? "" : (costo / 100).toFixed(2);
 type UltimaCarga = NonNullable<Awaited<ReturnType<typeof leerUltimaCarga>>>;
 
-/** «5 dic»: la fecha corta del aviso de lectura, sin el año. */
-const diaMes = (fecha: string) => fechaLegible(fecha).replace(/ \d{4}$/, "");
-const textoLectura = (revision: NonNullable<RevisionLectura>, km: number) => revision.tipo === "baja"
-  ? `Esta lectura es menor que la del ${diaMes(revision.anterior.fecha)} (${new Intl.NumberFormat("es-PA").format(revision.anterior.km)} km). ¿Es correcta?`
-  : `Esta lectura sube ${new Intl.NumberFormat("es-PA").format(km - revision.anterior.km)} km en ${revision.dias === 1 ? "1 día" : `${revision.dias} días`}. ¿Es correcta?`;
+const numero = new Intl.NumberFormat("es-PA");
+/** Aviso de una lectura del tablero que no cuadra con otra. Las fechas van con año: «5 dic 2026». */
+const textoLectura = (revision: NonNullable<RevisionLectura>, km: number) => {
+  if (revision.tipo === "baja") return `Esta lectura es menor que la del ${fechaLegible(revision.anterior.fecha)} (${numero.format(revision.anterior.km)} km). ¿Es correcta?`;
+  if (revision.tipo === "posterior") return `Esta lectura es mayor que la del ${fechaLegible(revision.siguiente.fecha)} (${numero.format(revision.siguiente.km)} km). ¿Es correcta?`;
+  return `Esta lectura sube ${numero.format(km - revision.anterior.km)} km en ${revision.dias === 1 ? "1 día" : `${revision.dias} días`}. ¿Es correcta?`;
+};
 
 /*
  * Cada tipo pregunta solo lo que tiene sentido para él. Regla: si alguien sin contexto lee un campo,
@@ -100,6 +102,8 @@ function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultim
   const [costoInicial] = useState(() => evento?.items.length === 1 ? dineroTexto(evento.costo)
     : evento?.costo === totalItems(evento?.items ?? []) && evento?.items.length ? "" : dineroTexto(evento?.costo));
   const [costo, cambiarCosto] = useState(costoInicial);
+  // Se enciende al quitar un trabajo si el total era otro valor escrito a mano; se apaga al editar el total.
+  const [totalAjustado, ponerTotalAjustado] = useState(false);
   const [tocados, tocar] = useState(false);
   // Clave («km|fecha») de la lectura que ya se advirtió al guardar; si cambia el km o la fecha, el aviso deja de aplicar.
   const [lecturaEnRevision, ponerLecturaEnRevision] = useState<string | null>(null);
@@ -127,6 +131,7 @@ function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultim
     return primera === indice ? ` (servicio completo: ${dinero(anterior.total)})` : "";
   };
   const con = <T,>(cambio: (valor: T) => void) => (valor: T) => { cambio(valor); tocar(true); };
+  const cambiarTotal = con((valor: string) => { cambiarCosto(valor); ponerTotalAjustado(false); });
   const confirmacion = (limpiar?: () => Promise<void>) => {
     celebrar(carro.id);
     return { titulo: evento ? "Cambios guardados" : "¡Registro guardado!",
@@ -164,7 +169,7 @@ function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultim
     if (!costosOk) throw new Error(MENSAJE_MONTO);
     if (!montoValido(odometro)) throw new Error("Escribe los km que marca el tablero, solo con números.");
     if (!montoValido(litros, 3)) throw new Error("Escribe una cantidad válida de litros.");
-    if (revision && !revisada) {
+    if (decidirGuardado(revision, revisada) === "revisar") {
       ponerLecturaEnRevision(`${odometro}|${fecha}`);
       return null;
     }
@@ -230,7 +235,8 @@ function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultim
         <Campo etiqueta="¿Cuánto pagaste?" ayuda="En dólares." valor={costo} modo="decimal" grande cambiar={con(cambiarCosto)} />
         <Cuando etiqueta="¿Cuándo cargaste?" valor={fecha} cambiar={con(cambiarFecha)} />
         <Opcionales titulo="Litros y kilometraje, para calcular tu consumo" abierto={Boolean(evento?.litros || evento?.lleno || evento?.odometro != null)}>
-          <Campo etiqueta="¿Cuántos litros cargaste?" ayuda="Lo dice la bomba o el recibo." valor={litros} modo="decimal" cambiar={con(cambiarLitros)} />
+          <Campo etiqueta="¿Cuántos litros cargaste?" ayuda="Lo dice la bomba o el recibo. Usa punto para los decimales, por ejemplo 32.5."
+            valor={litros} modo="decimal" cambiar={con(cambiarLitros)} />
           <View style={local.fila}>
             <View style={{ flex: 1, gap: 4 }}>
               <Texto style={local.rotulo}>¿Llenaste el tanque?</Texto>
@@ -282,7 +288,8 @@ function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultim
             <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${nombre}`} hitSlop={6} style={local.quitar}
               onPress={() => {
                 const restantes = trabajos.filter((item) => item.clave !== trabajo.clave);
-                cambiarCosto(totalTrasQuitar(costo, restantes)); cambiarTrabajos(restantes); tocar(true);
+                const ajuste = totalTrasQuitar(costo, trabajos, restantes);
+                cambiarCosto(ajuste.total); ponerTotalAjustado(ajuste.ajustado); cambiarTrabajos(restantes); tocar(true);
               }}>
               <X color={tonos.secundario} size={20} />
             </Pressable>
@@ -295,9 +302,9 @@ function FormularioEvento({ carro, tipo, evento, eventos, avisos, avisoId, ultim
           alPulsar={() => agregarTrabajo("", true)} />
         <Cuando etiqueta="¿Cuándo fue?" valor={fecha} cambiar={con(cambiarFecha)} />
         {km}
-        <Campo etiqueta={unSolo ? "¿Cuánto pagaste?" : "¿Cuánto pagaste en total?"} modo="decimal" valor={costo} cambiar={con(cambiarCosto)}
+        <Campo etiqueta={unSolo ? "¿Cuánto pagaste?" : "¿Cuánto pagaste en total?"} modo="decimal" valor={costo} cambiar={cambiarTotal}
           ayuda={!montoValido(costo, 2) ? MENSAJE_MONTO
-            : unSolo ? "En dólares, si lo sabes."
+            : unSolo ? (totalAjustado ? `Ajustamos el total a ${dinero(centavosSeguros(costo) ?? 0)}, el monto del trabajo que queda.` : "En dólares, si lo sabes.")
             : calculado === null ? "En dólares, si lo sabes."
             : totalEscrito === null ? `Si lo dejas vacío, usamos la suma de arriba: ${dinero(calculado)}.`
             : totalEscrito === calculado ? "Coincide con la suma de los trabajos."
